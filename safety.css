@@ -1,0 +1,22 @@
+/* Emoji Secret - Stage 8: report / block / delete-account dialogs. Same purple look as the account modal. */
+.sf-body{display:grid;gap:12px}
+.sf-lead{margin:0;color:#e5dafa;font-size:14px;line-height:1.6}
+.sf-opts{display:grid;gap:8px}
+.sf-opt{display:flex;align-items:center;gap:10px;background:#1b1430;border:1px solid #34264e;border-radius:12px;padding:12px;color:#e5dafa;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+.sf-opt input{width:18px;height:18px;flex:none;accent-color:#facc15}
+.sf-list-text{margin:0;padding-inline-start:20px;color:#c9bfda;font-size:13px;line-height:1.7}
+.sf-warn{margin:0;color:#ff8eaa;font-size:13px;font-weight:700}
+.sf-list{display:grid;gap:8px}
+.sf-row{display:flex;align-items:center;gap:10px;background:#1b1430;border:1px solid #34264e;border-radius:14px;padding:10px}
+.sf-av{width:36px;height:36px;flex:none}
+.sf-name{display:grid;min-width:0;flex:1}
+.sf-name strong,.sf-name small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-name small{color:#aaa0c2;font-size:11px}
+.sf-row .soft-btn{flex:none}
+/* destructive buttons stay red, not yellow */
+.sf-card .soft-btn.sf-danger,.game-tools .soft-btn.sf-danger,.soft-btn.sf-danger{background:#2a1530;border:1.5px solid #ff8eaa99;color:#ff8eaa}
+.sf-card .soft-btn.sf-danger:hover,.game-tools .soft-btn.sf-danger:hover,.soft-btn.sf-danger:hover{background:#ff8eaa1a;border-color:#ff8eaa}
+.sf-card .soft-btn.sf-danger:disabled{opacity:.45}
+.acct-safety{display:flex;gap:9px;flex-wrap:wrap}
+.acct-safety .soft-btn{flex:1 1 calc(50% - 5px)}
+.cm-cflag{color:#aaa0c2}

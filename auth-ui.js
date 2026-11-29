@@ -277,7 +277,10 @@
         h("button", { class: "soft-btn", type: "button", onclick: function () { tmp = {}; go("password"); } }, "🔑 " + t("changePassword")),
         h("button", { class: "soft-btn", type: "button", onclick: function () {
           A.logout().then(function () { close(); showToast(t("signedOut")); });
-        } }, "↩ " + t("logout"))));
+        } }, "↩ " + t("logout"))),
+      window.ESSafety ? h("div", { class: "acct-safety" },
+        h("button", { class: "soft-btn", type: "button", onclick: function () { window.ESSafety.openBlocked(); } }, "🚫 " + window.ESSafety.t("blockedUsers")),
+        h("button", { class: "soft-btn sf-danger", type: "button", onclick: function () { window.ESSafety.openDelete(); } }, "🗑 " + window.ESSafety.t("delAccount"))) : null);
     tmp.msg = "";
   }
 

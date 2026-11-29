@@ -124,6 +124,7 @@
   }
   function err(code, ctx) {
     if (ctx === "comment" && code === "rate_limited") return t("err_slow");
+    if (code === "blocked" && window.ESSafety) return window.ESSafety.t("err_blocked");
     var k = "err_" + code; return C.en[k] ? t(k) : t("err_server");
   }
 
@@ -323,6 +324,12 @@
     }
     function onReport() {
       if (!A.isLoggedIn()) { A.open("login"); return; }
+      if (window.ESSafety) {                               // Stage 8: pick a reason, optionally block the author
+        window.ESSafety.report({ type: "puzzle", id: it.id, author: it.creator_username, onDone: function (blockedToo) {
+          fb(out, t("reported"), "good"); if (blockedToo) load(true);
+        } });
+        return;
+      }
       if (!window.confirm(t("reportAsk"))) return;
       A.call("report_puzzle", { p_session_token: A.getToken(), p_puzzle_id: it.id, p_reason: null }).then(function (r) {
         if (!r.ok) { fb(out, err(r.error), "bad"); if (r.error === "invalid_session") sessionLost(); return; }
@@ -346,7 +353,9 @@
       if (!it._comments) { panel.append(h("p", { class: "cm-note" }, t("loading"))); return; }
       var me = A.isLoggedIn() ? A.getProfile() : null;
       if (!it._comments.length) panel.append(h("p", { class: "cm-note" }, t("noComments")));
-      it._comments.forEach(function (c) {
+      var shownComments = it._comments.filter(function (c) { return !(window.ESSafety && window.ESSafety.isBlocked(c.author_id)); });
+      if (!shownComments.length && it._comments.length) panel.append(h("p", { class: "cm-note" }, t("noComments")));
+      shownComments.forEach(function (c) {
         var cname = c.author_display_name || c.author_username;
         var canDelete = me && (me.id === c.author_id || it.is_mine);
         panel.append(h("div", { class: "cm-comment" },
@@ -355,7 +364,8 @@
             h("div", { class: "cm-chead" },
               h("button", { class: "cm-link", type: "button", onclick: function () { openProfile(c.author_username); } }, h("strong", null, cname)),
               h("small", null, "@" + c.author_username + " · " + ago(c.created_at)),
-              canDelete ? h("button", { class: "cm-link cm-del", type: "button", onclick: function () { delComment(c); } }, "🗑 " + t("del")) : null),
+              canDelete ? h("button", { class: "cm-link cm-del", type: "button", onclick: function () { delComment(c); } }, "🗑 " + t("del")) : null,
+              (me && me.id !== c.author_id && window.ESSafety) ? h("button", { class: "cm-link cm-cflag", type: "button", "aria-label": t("report"), onclick: function () { reportComment(c); } }, "⚑ " + t("report")) : null),
             h("p", null, c.body))));
       });
       if (!me) {
@@ -377,6 +387,11 @@
           fetchComments();
         });
       } }, cin, send), cout);
+    }
+    function reportComment(c) {
+      window.ESSafety.report({ type: "comment", id: c.id, author: c.author_username, onDone: function () {
+        it._comments = (it._comments || []).filter(function (x) { return x.id !== c.id; }); renderComments();
+      } });
     }
     function delComment(c) {
       if (!window.confirm(t("delAsk"))) return;
@@ -537,6 +552,7 @@
     var id = A.isLoggedIn() && A.getProfile() ? A.getProfile().id : null;
     if (id !== lastId) { lastId = id; if (visible()) load(true); }     // login/logout: refresh liked/solved flags
   });
+  document.addEventListener("emojisecret:blocks", function () { if (visible()) load(true); else st.items = []; });   // Stage 8: a block changes what the feed may show
   var langSel = document.getElementById("language");
   if (langSel) langSel.addEventListener("change", function () { paintStatic(); if (visible()) paint(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && pubOverlay) closePublish(); });
