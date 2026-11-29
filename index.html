@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="./leaderboard.css?v=1">
   <link rel="stylesheet" href="./safety.css?v=1">
   <link rel="stylesheet" href="./polish.css?v=5">
+  <link rel="stylesheet" href="./word.css?v=1">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -84,7 +85,7 @@
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="game-tools">
           <button class="soft-btn" id="hintBtn">💡 <span data-i18n="hint">Hint</span></button>
-          <button class="soft-btn" id="revealBtn">👀 <span data-i18n="reveal">Reveal</span></button>
+          <button class="soft-btn" id="revealBtn">👀 <span data-i18n="reveal">Reveal</span> <b class="rv-count" id="revealCount">2</b></button>
           <button class="soft-btn" id="nextBtn">➡ <span data-i18n="next">Next</span></button>
           <button class="soft-btn" id="shareDailyBtn">↗ <span data-i18n="share">Share</span></button>
         </div>
@@ -137,5 +138,6 @@
   <script src="leaderboard.js"></script>
   <script src="store.js"></script>
   <script src="avatar-creator.js"></script>
+  <script src="word-mode.js"></script>
 </body>
 </html>

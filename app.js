@@ -75,6 +75,9 @@ const puzzles=[
 {c:"logic",l:3,q:"I am a number. Double me and add 6 to get 20. What am I?~أنا عدد. إذا ضاعفتني وأضفت 6 أحصل على 20. ما هو العدد؟~Je suis un nombre. Doublez-moi et ajoutez 6 pour obtenir 20. Quel est ce nombre ?",a:"7",h:"Work backwards.~ابدأ من النتيجة.~Partez du résultat."},
 {c:"logic",l:3,q:"A bat and a ball cost 110 cents. The bat costs 100 cents more than the ball. How many cents is the ball?~مضرب وكرة يكلفان معاً 110 سنتات. المضرب أغلى من الكرة بـ 100 سنت. كم سنتاً تكلف الكرة؟~Une batte et une balle coûtent 110 centimes. La batte coûte 100 centimes de plus que la balle. Combien de centimes coûte la balle ?",a:"5",h:"It is not 10.~ليس 10.~Ce n'est pas 10."}
 ];
+Object.assign(translations.en,{noReveals:"No Reveal uses left. Get more in the Store.",revealCardTitle:"Reveal Answer uses",revealCardDesc:"Each use shows the answer of one puzzle. You have {n} left.",buyReveals:"Buy +{n} for {p} ⭐",needStars:"Not enough stars. Solve puzzles to earn more.",boughtReveals:"+{n} Reveal uses added!",yourStars:"Your stars"});
+Object.assign(translations.ar,{noReveals:"انتهت مرات كشف الحل. احصل على المزيد من المتجر.",revealCardTitle:"مرات كشف الحل",revealCardDesc:"كل مرة تكشف جواب لغز واحد. تبقّى لديك {n}.",buyReveals:"اشترِ +{n} مقابل {p} ⭐",needStars:"نجومك غير كافية. حلّ ألغازاً لتكسب المزيد.",boughtReveals:"تمت إضافة +{n} مرات كشف!",yourStars:"نجومك"});
+Object.assign(translations.fr,{noReveals:"Plus de révélations. Obtenez-en dans la boutique.",revealCardTitle:"Utilisations de Révéler",revealCardDesc:"Chaque utilisation montre la réponse d'une énigme. Il vous en reste {n}.",buyReveals:"Acheter +{n} pour {p} ⭐",needStars:"Pas assez d'étoiles. Résolvez des énigmes pour en gagner.",boughtReveals:"+{n} révélations ajoutées !",yourStars:"Vos étoiles"});
 const LI={en:0,ar:1,fr:2};
 function localDateKey(date=new Date()){
  const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
@@ -85,7 +88,7 @@ const yesterdayDate=new Date();yesterdayDate.setDate(yesterdayDate.getDate()-1);
 const yesterdayKey=localDateKey(yesterdayDate);
 let lang=localStorage.getItem("es_lang")||"en";
 if(!LI[lang])lang="en";
-const DEFAULT_STATE={points:0,solved:0,best:0,streak:0,lastSolved:"",done:[],daily:null};
+const DEFAULT_STATE={points:0,solved:0,best:0,streak:0,lastSolved:"",done:[],daily:null,reveals:2};
 let state;
 try{state={...DEFAULT_STATE,...JSON.parse(localStorage.getItem("es_state")||"{}")};}catch(e){state={...DEFAULT_STATE};}
 if(!Array.isArray(state.done))state.done=[];
@@ -93,6 +96,7 @@ if(!Number.isFinite(state.points))state.points=0;
 if(!Number.isFinite(state.solved))state.solved=0;
 if(!Number.isFinite(state.best))state.best=0;
 if(!Number.isFinite(state.streak))state.streak=0;
+if(!Number.isFinite(state.reveals)||state.reveals<0)state.reveals=2;state.reveals=Math.floor(state.reveals);
 let cat="emoji",lvl=1,pos=Math.floor(Date.now()/86400000),cur=null,activeShared=null,sharedMode=!!new URLSearchParams(location.search).get("p");
 function t(key){return (translations[lang]||translations.en)[key]||translations.en[key]||key}
 function L(s){const a=s.split("~");return a[LI[lang]]??a[0]}
@@ -113,7 +117,7 @@ function save(){
  try{localStorage.setItem("es_state",JSON.stringify(state));}catch(e){toast("Could not save progress on this device.");}
  renderStats();
 }
-function renderStats(){$("points").textContent=state.points;$("solved").textContent=state.solved;$("best").textContent=state.best;$("streak").textContent=state.streak}
+function renderStats(){$("points").textContent=state.points;$("solved").textContent=state.solved;$("best").textContent=state.best;$("streak").textContent=state.streak;renderReveals()}
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function applyLanguage(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{el.innerHTML=t(el.dataset.i18n)});$("language").value=lang;$("answerInput").placeholder=t("placeholder")}
 function setView(view){["play","create","how"].forEach(v=>{$(v+"View").classList.toggle("hidden",v!==view)});document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
@@ -201,7 +205,20 @@ function encodePuzzle(obj){return btoa(unescape(encodeURIComponent(JSON.stringif
 async function shareText(text,url){try{if(navigator.share){await navigator.share({title:t("sharedTitle"),text,url});return true}}catch(e){if(e.name==="AbortError")return false}try{await navigator.clipboard.writeText(url);toast(t("copied"));return true}catch(e){toast(t("shareFailed"));return false}}
 $("answerForm").addEventListener("submit",e=>{e.preventDefault();checkAnswer($("answerInput").value)});
 $("hintBtn").addEventListener("click",()=>{$("hintText").textContent=t("hintUsed")+hintOf(cur)});
-$("revealBtn").addEventListener("click",()=>{$("hintText").textContent=t("answerIs")+shown(cur)});
+/* ---- Reveal Answer credits: start with 2, saved in localStorage (state.reveals), more can be bought in the Store with stars ---- */
+const REVEAL_PACKS=[{n:3,cost:30},{n:10,cost:90}];
+let revealedCur=null;                                   // the puzzle already revealed (showing it again is free)
+function renderReveals(){const el=document.getElementById("revealCount");if(!el)return;el.textContent=state.reveals;el.classList.toggle("zero",state.reveals<=0);const b=document.getElementById("revealBtn");if(b)b.setAttribute("aria-label",t("reveal")+" ("+state.reveals+")")}
+function buyReveals(i){const p=REVEAL_PACKS[i];if(!p)return false;if(state.points<p.cost){toast(t("needStars"));return false}state.points-=p.cost;state.reveals+=p.n;save();toast(t("boughtReveals").replace("{n}",p.n));return true}
+function goToStore(){const b=document.querySelector('.tab[data-view="store"]');if(b)b.click()}
+window.ESReveal={count:()=>state.reveals,stars:()=>state.points,packs:REVEAL_PACKS,buy:buyReveals,text:(k,v)=>{let s=t(k);if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s}};
+$("revealBtn").addEventListener("click",()=>{
+ if(!cur)return;
+ if(revealedCur===cur){$("hintText").textContent=t("answerIs")+shown(cur);return}      // same puzzle again: no extra charge
+ if(state.reveals<=0){$("hintText").textContent=t("noReveals");toast(t("noReveals"));goToStore();return}
+ state.reveals--;revealedCur=cur;save();
+ $("hintText").textContent=t("answerIs")+shown(cur);
+});
 $("nextBtn").addEventListener("click",()=>{
  sharedMode=false;
  if(cat==="daily"){if(state.daily&&state.daily.r.length>=5){toast(t("comeBack"));return;}}

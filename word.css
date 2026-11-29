@@ -1,0 +1,24 @@
+/* Emoji Secret - Words mode + Reveal counter. Same purple look as the rest of the game. */
+.wc{display:grid;gap:12px;margin:4px 0 14px}
+.wc-slots{display:flex;justify-content:center;gap:6px;direction:inherit}
+.wc-slot{flex:1 1 0;max-width:46px;min-width:22px;aspect-ratio:5/6;display:grid;place-items:center;background:#110d20;border:1px solid #47345f;border-radius:12px;color:#fff;font-weight:800;font-size:clamp(16px,6vw,26px);line-height:1}
+.wc-slot.first{background:linear-gradient(145deg,#8b5cf6,#d946ef);border-color:transparent}
+.wc-slot.next{border-color:var(--yellow,#facc15);box-shadow:0 0 0 2px #facc1544}
+.wc-keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.wc-key{min-height:42px;padding:0;border-radius:10px;border:1px solid #493660;background:#2a2040;color:#fff;font:700 17px inherit;cursor:pointer;transition:transform .12s,background .12s}
+.wc-key:active{transform:scale(.94);background:#3b285e}
+.wc-key:disabled{opacity:.45}
+.wc-back{grid-column:span 2;color:#facc15;border-color:#facc1566}
+.wc-tip{margin:0;text-align:center;color:var(--muted,#aaa0c2);font-size:12px}
+.wc.good .wc-slot{border-color:#65e6b1;box-shadow:0 0 0 2px #65e6b144}
+.wc.shake .wc-slots{animation:wcShake .35s}
+@keyframes wcShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@media(prefers-reduced-motion:reduce){.wc.shake .wc-slots{animation:none}.wc-key{transition:none}}
+@media(min-width:561px){.wc-keys{grid-template-columns:repeat(10,minmax(0,1fr))}}
+/* remaining Reveal uses, shown on the button */
+.rv-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:#facc15;color:#1f1235;font-size:12px;font-weight:800;line-height:1}
+.rv-count.zero{background:#ff8eaa;color:#2a1530}
+/* Store: Reveal credits card (bought with stars) */
+.st-reveal{margin-bottom:12px;border-color:#facc1555}
+.st-reveal .st-act{max-width:52%}
+.st-stars{color:var(--muted,#aaa0c2);font-size:11px}

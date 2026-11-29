@@ -228,6 +228,20 @@
       h("div", { class: "st-act" }, actions));
   }
 
+  // Reveal Answer uses are local to this device and cost stars (the points you earn by solving), so no account is needed
+  function revealCard() {
+    var R = window.ESReveal;
+    if (!R) return null;
+    return h("div", { class: "st-item st-reveal" },
+      h("span", { class: "st-icon" }, "👀"),
+      h("div", { class: "st-info" },
+        h("strong", null, R.text("revealCardTitle")), h("p", null, R.text("revealCardDesc", { n: R.count() })),
+        h("small", { class: "st-stars" }, R.text("yourStars") + ": ⭐ " + R.stars())),
+      h("div", { class: "st-act" }, R.packs.map(function (p, i) {
+        return h("button", { class: "primary-btn st-buy", type: "button", onclick: function () { if (R.buy(i)) render(); } }, R.text("buyReveals", { n: p.n, p: p.cost }));
+      })));
+  }
+
   function render() {
     if (!visible()) return;
     var head = h("div", { class: "st-balance" }, h("span", null, t("yourCoins")), h("strong", null, "🪙 " + coins()));
@@ -260,7 +274,7 @@
     }
     view.replaceChildren(
       h("div", { class: "section-heading" }, h("div", null, h("span", { class: "eyebrow" }, t("eyebrow")), h("h2", null, "🛒 " + t("title")))),
-      head, tabs, pane);
+      revealCard(), head, tabs, pane);
   }
 
   // Any shortcut (🛒 buttons) just selects the Store tab; the tab click handler below shows the section.
