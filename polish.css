@@ -63,3 +63,16 @@
 .tabs .tab:hover{filter:brightness(1.05)}
 .tabs .tab.active{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:var(--on-yellow);box-shadow:0 0 0 2px #fff,0 6px 20px #f59e0b66,inset 0 -2px 0 #0000002e}
 .tabs .tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---- Stage 9: Arabic mobile fix + app-like feel ---- */
+/* style.css stacks the answer form on phones, but [dir=rtl] .answer-form{row-reverse} (more specific) kept it in one row,
+   squeezing the input next to a full-width button. Re-stack it on phones in RTL too. */
+@media(max-width:560px){
+  [dir=rtl] .answer-form{flex-direction:column}
+  .answer-form input{width:100%}
+}
+/* feels like an app, not a web page: no pinch/double-tap zoom, no text-selection or tap flash on controls, no pull-to-refresh bounce */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y;overscroll-behavior-y:none}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,.tab,.chip,.stat-card,.hero,.card-top,.acct-title,.section-heading{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
