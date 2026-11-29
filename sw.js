@@ -1,5 +1,5 @@
-const CACHE="emoji-secret-v19";
-const ASSETS=["./","./index.html","./style.css","./app.js","./manifest.json","./icon.svg","./auth.css","./config.js","./auth-api.js","./auth-ui.js","./community.css","./community.js","./social.js","./friends.css","./friends.js","./avatar.css","./avatar-art.js","./avatar-creator.js","./store.css","./store.js","./leaderboard.css","./polish.css","./safety.css","./safety.js","./delete-account.html","./privacy.html","./leaderboard.js"];
+const CACHE="emoji-secret-v20";
+const ASSETS=["./","./index.html","./style.css","./app.js","./manifest.json","./icon.svg","./auth.css","./config.js","./auth-api.js","./auth-ui.js","./community.css","./community.js","./social.js","./friends.css","./friends.js","./avatar.css","./avatar-art.js","./avatar-creator.js","./store.css","./store.js","./leaderboard.css","./polish.css","./safety.css","./safety.js","./delete-account.html","./privacy.html","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./apple-touch-icon.png","./leaderboard.js"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Network first (always fresh when online), cache as offline fallback
