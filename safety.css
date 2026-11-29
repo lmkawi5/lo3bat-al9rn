@@ -20,3 +20,4 @@
 .acct-safety{display:flex;gap:9px;flex-wrap:wrap}
 .acct-safety .soft-btn{flex:1 1 calc(50% - 5px)}
 .cm-cflag{color:#aaa0c2}
+.acct-safety .acct-link{flex:1 1 100%;text-align:center;text-decoration:none;display:block;padding:8px}

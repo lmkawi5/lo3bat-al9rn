@@ -20,7 +20,7 @@
       delGo: "Delete permanently", delDone: "Your account was deleted.", delWait: "Please wait…",
       err_invalid_credentials: "Wrong password.", err_invalid_session: "Your session expired. Please log in again.", err_blocked: "This is not possible because of a block.",
       err_own_puzzle: "You cannot report your own puzzle.", err_own_comment: "You cannot report your own comment.", err_not_found: "Not found.",
-      err_rate_limited: "Too many reports. Try again later.", err_network: "No connection. Please try again.", err_server: "Something went wrong. Please try again."
+      err_rate_limited: "Too many reports. Try again later.", err_network: "No connection. Please try again.", err_server: "Something went wrong. Please try again.", privacy: "Privacy policy"
     },
     ar: {
       reportTitle: "إبلاغ", reportWhy: "لماذا تبلّغ عن هذا المحتوى؟", r_spam: "سبام أو إعلانات", r_inappropriate: "محتوى غير لائق أو مسيء",
@@ -34,7 +34,7 @@
       delGo: "حذف نهائي", delDone: "تم حذف حسابك.", delWait: "يرجى الانتظار…",
       err_invalid_credentials: "كلمة المرور غير صحيحة.", err_invalid_session: "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.", err_blocked: "هذا غير ممكن بسبب الحظر.",
       err_own_puzzle: "لا يمكنك الإبلاغ عن لغزك.", err_own_comment: "لا يمكنك الإبلاغ عن تعليقك.", err_not_found: "غير موجود.",
-      err_rate_limited: "بلاغات كثيرة. حاول لاحقاً.", err_network: "لا يوجد اتصال. حاول مرة أخرى.", err_server: "حدث خطأ. حاول مرة أخرى."
+      err_rate_limited: "بلاغات كثيرة. حاول لاحقاً.", err_network: "لا يوجد اتصال. حاول مرة أخرى.", err_server: "حدث خطأ. حاول مرة أخرى.", privacy: "سياسة الخصوصية"
     },
     fr: {
       reportTitle: "Signaler", reportWhy: "Pourquoi signalez-vous ce contenu ?", r_spam: "Spam ou publicité", r_inappropriate: "Inapproprié ou offensant",
@@ -48,7 +48,7 @@
       delGo: "Supprimer définitivement", delDone: "Votre compte a été supprimé.", delWait: "Veuillez patienter…",
       err_invalid_credentials: "Mot de passe incorrect.", err_invalid_session: "Votre session a expiré. Reconnectez-vous.", err_blocked: "Impossible à cause d'un blocage.",
       err_own_puzzle: "Vous ne pouvez pas signaler votre propre énigme.", err_own_comment: "Vous ne pouvez pas signaler votre propre commentaire.", err_not_found: "Introuvable.",
-      err_rate_limited: "Trop de signalements. Réessayez plus tard.", err_network: "Pas de connexion. Réessayez.", err_server: "Une erreur est survenue. Réessayez."
+      err_rate_limited: "Trop de signalements. Réessayez plus tard.", err_network: "Pas de connexion. Réessayez.", err_server: "Une erreur est survenue. Réessayez.", privacy: "Politique de confidentialité"
     }
   };
   function t(k, v) {

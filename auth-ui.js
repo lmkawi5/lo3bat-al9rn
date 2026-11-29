@@ -280,7 +280,8 @@
         } }, "↩ " + t("logout"))),
       window.ESSafety ? h("div", { class: "acct-safety" },
         h("button", { class: "soft-btn", type: "button", onclick: function () { window.ESSafety.openBlocked(); } }, "🚫 " + window.ESSafety.t("blockedUsers")),
-        h("button", { class: "soft-btn sf-danger", type: "button", onclick: function () { window.ESSafety.openDelete(); } }, "🗑 " + window.ESSafety.t("delAccount"))) : null);
+        h("button", { class: "soft-btn sf-danger", type: "button", onclick: function () { window.ESSafety.openDelete(); } }, "🗑 " + window.ESSafety.t("delAccount")),
+        h("a", { class: "acct-link", href: "privacy.html", target: "_blank", rel: "noopener" }, "🔒 " + window.ESSafety.t("privacy"))) : null);
     tmp.msg = "";
   }
 

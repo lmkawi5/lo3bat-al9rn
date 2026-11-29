@@ -76,6 +76,7 @@
       <div class="msg" id="msg" aria-live="polite"></div>
     </form>
     <p class="small" id="foot" style="margin-top:16px"></p>
+    <p class="small"><a href="privacy.html" id="privLink"></a></p>
   </main>
 </div>
 
@@ -91,7 +92,7 @@
       formH: "Confirm it is you", userL: "Username", tabPw: "Password", tabRc: "Recovery code", pwL: "Password", rcL: "Recovery code (if you forgot your password)",
       sureL: "I understand my account will be deleted permanently", noUndo: "This cannot be undone.", go: "Delete my account permanently", wait: "Please wait…",
       done: "Your account has been deleted. Thank you for playing.", bad: "Wrong username or password / recovery code. After 5 wrong tries the account is locked for 15 minutes.",
-      net: "No connection. Please try again.", foot: "This page belongs to the Emoji Secret game."
+      net: "No connection. Please try again.", priv: "Privacy policy", foot: "This page belongs to the Emoji Secret game."
     },
     ar: {
       title: "حذف حسابك في الإيموجي السري", intro: "استخدم هذه الصفحة لحذف حسابك في الإيموجي السري وبياناته نهائياً. لا تحتاج إلى تثبيت التطبيق.",
@@ -100,7 +101,7 @@
       formH: "أكّد أنك صاحب الحساب", userL: "اسم المستخدم", tabPw: "كلمة المرور", tabRc: "رمز الاسترداد", pwL: "كلمة المرور", rcL: "رمز الاسترداد (إذا نسيت كلمة المرور)",
       sureL: "أفهم أن حسابي سيُحذف نهائياً", noUndo: "لا يمكن التراجع عن هذا.", go: "حذف حسابي نهائياً", wait: "يرجى الانتظار…",
       done: "تم حذف حسابك. شكراً للعب معنا.", bad: "اسم المستخدم أو كلمة المرور / رمز الاسترداد غير صحيح. بعد 5 محاولات خاطئة يُقفل الحساب 15 دقيقة.",
-      net: "لا يوجد اتصال. حاول مرة أخرى.", foot: "هذه الصفحة تابعة للعبة الإيموجي السري."
+      net: "لا يوجد اتصال. حاول مرة أخرى.", priv: "سياسة الخصوصية", foot: "هذه الصفحة تابعة للعبة الإيموجي السري."
     },
     fr: {
       title: "Supprimer votre compte Emoji Secret", intro: "Utilisez cette page pour supprimer définitivement votre compte Emoji Secret et ses données. L'application n'a pas besoin d'être installée.",
@@ -109,7 +110,7 @@
       formH: "Confirmez que c'est bien vous", userL: "Nom d'utilisateur", tabPw: "Mot de passe", tabRc: "Code de récupération", pwL: "Mot de passe", rcL: "Code de récupération (si vous avez oublié le mot de passe)",
       sureL: "Je comprends que mon compte sera supprimé définitivement", noUndo: "Cette action est irréversible.", go: "Supprimer mon compte définitivement", wait: "Veuillez patienter…",
       done: "Votre compte a été supprimé. Merci d'avoir joué.", bad: "Nom d'utilisateur ou mot de passe / code de récupération incorrect. Après 5 essais erronés, le compte est verrouillé 15 minutes.",
-      net: "Pas de connexion. Réessayez.", foot: "Cette page appartient au jeu Emoji Secret."
+      net: "Pas de connexion. Réessayez.", priv: "Politique de confidentialité", foot: "Cette page appartient au jeu Emoji Secret."
     }
   };
   var cfg = window.EMOJI_SECRET_CONFIG || {};
@@ -126,7 +127,7 @@
     $("whatList").replaceChildren.apply($("whatList"), d.what.map(function (x) { var li = document.createElement("li"); li.textContent = x; return li; }));
     $("formH").textContent = d.formH; $("userL").textContent = d.userL; $("tabPw").textContent = d.tabPw; $("tabRc").textContent = d.tabRc;
     $("pwL").textContent = d.pwL; $("rcL").textContent = d.rcL; $("sureL").textContent = d.sureL; $("noUndo").textContent = d.noUndo;
-    $("go").textContent = "🗑 " + d.go; $("foot").textContent = d.foot;
+    $("go").textContent = "🗑 " + d.go; $("foot").textContent = d.foot; $("privLink").textContent = d.priv;
     sync();
   }
   function sync() {
