@@ -45,7 +45,7 @@
   ];
 
   /* ---------- register the category + puzzles (appended at the END, so saved progress indexes never move) ---------- */
-  var order = ["daily", "word", "riddle", "emoji", "quiz", "logic", "picture"], old = Object.assign({}, CATS);
+  var order = ["daily", "word", "riddle", "emoji", "quiz", "math"], old = Object.assign({}, CATS);
   Object.keys(CATS).forEach(function (k) { delete CATS[k]; });
   order.forEach(function (k) { if (k === "word") CATS.word = "🔤"; else if (old[k] !== undefined) CATS[k] = old[k]; });
   Object.keys(old).forEach(function (k) { if (CATS[k] === undefined) CATS[k] = old[k]; });
@@ -158,7 +158,11 @@
 
   /* ---------- hook into the game (outermost wrappers; the original functions still run first) ---------- */
   var _show = window.showPuzzle;
-  window.showPuzzle = function () { _show.apply(this, arguments); try { build(); } catch (e) { remove(); } };
+  window.showPuzzle = function () {
+    _show.apply(this, arguments);
+    try { $("answerInput").setAttribute("inputmode", cur && cur.c === "math" ? "numeric" : "text"); } catch (e) {}   // Math: numeric keyboard
+    try { build(); } catch (e) { remove(); }
+  };
 
   var _check = window.checkAnswer;
   window.checkAnswer = function () {

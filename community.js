@@ -13,7 +13,7 @@
     en: {
       tab: "Community", eyebrow: "COMMUNITY", title: "Puzzle feed", newPuzzle: "+ New puzzle",
       m_new: "New", m_top: "Top", m_open: "Unsolved", m_solved: "Solved", m_following: "Following", m_mine: "Mine",
-      c_all: "All", c_emoji: "Emoji", c_riddle: "Riddles", c_quiz: "Quiz", c_logic: "Logic",
+      c_all: "All", c_emoji: "Emoji", c_riddle: "Riddles", c_quiz: "Quiz", c_logic: "Math",
       d1: "EASY", d2: "MEDIUM", d3: "HARD",
       empty: "No puzzles here yet. Be the first to publish one!", emptyFollowing: "No puzzles from people you follow yet. Tap a creator's name to follow them.",
       emptyMine: "You have not published any puzzle yet.", needLogin: "Log in to see this section.", loginBtn: "Log in",
@@ -48,7 +48,7 @@
     ar: {
       tab: "المجتمع", eyebrow: "المجتمع", title: "ألغاز اللاعبين", newPuzzle: "＋ لغز جديد",
       m_new: "الأحدث", m_top: "الأكثر إعجاباً", m_open: "غير محلولة", m_solved: "محلولة", m_following: "أتابعهم", m_mine: "ألغازي",
-      c_all: "الكل", c_emoji: "إيموجي", c_riddle: "ألغاز", c_quiz: "أسئلة", c_logic: "منطق",
+      c_all: "الكل", c_emoji: "إيموجي", c_riddle: "ألغاز", c_quiz: "أسئلة", c_logic: "رياضيات",
       d1: "سهل", d2: "متوسط", d3: "صعب",
       empty: "لا توجد ألغاز هنا بعد. كن أول من ينشر!", emptyFollowing: "لا توجد ألغاز بعد من اللاعبين الذين تتابعهم. اضغط على اسم صاحب لغز لمتابعته.",
       emptyMine: "لم تنشر أي لغز بعد.", needLogin: "سجّل الدخول لعرض هذا القسم.", loginBtn: "تسجيل الدخول",
@@ -83,7 +83,7 @@
     fr: {
       tab: "Communauté", eyebrow: "COMMUNAUTÉ", title: "Fil d'énigmes", newPuzzle: "+ Nouvelle énigme",
       m_new: "Récentes", m_top: "Top", m_open: "Non résolues", m_solved: "Résolues", m_following: "Abonnements", m_mine: "Les miennes",
-      c_all: "Tout", c_emoji: "Emoji", c_riddle: "Devinettes", c_quiz: "Quiz", c_logic: "Logique",
+      c_all: "Tout", c_emoji: "Emoji", c_riddle: "Devinettes", c_quiz: "Quiz", c_logic: "Maths",
       d1: "FACILE", d2: "MOYEN", d3: "DIFFICILE",
       empty: "Aucune énigme ici pour l'instant. Soyez le premier à en publier une !", emptyFollowing: "Pas encore d'énigmes des personnes que vous suivez. Touchez le nom d'un créateur pour le suivre.",
       emptyMine: "Vous n'avez publié aucune énigme.", needLogin: "Connectez-vous pour voir cette section.", loginBtn: "Se connecter",
