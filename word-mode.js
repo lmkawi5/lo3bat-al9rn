@@ -1,4 +1,4 @@
-/* Emoji Secret - "Words" mode: complete the word that starts with the letter you are given.
+/* Emoji Secret - "Words" mode: crossword-style word clues (no emojis/images); first and last letters are given, you fill the middle.
    Loaded after app.js. It adds a category ("word") to the existing game, so scoring, levels, hints, progress (state.done),
    streaks and the 3 languages all use the normal game code. The answer of each puzzle is stored as "EN~AR~FR". */
 (function () {
@@ -50,74 +50,102 @@
   order.forEach(function (k) { if (k === "word") CATS.word = "🔤"; else if (old[k] !== undefined) CATS[k] = old[k]; });
   Object.keys(old).forEach(function (k) { if (CATS[k] === undefined) CATS[k] = old[k]; });
 
-  var Q = "Complete the word~أكمل الكلمة~Complétez le mot";
+  // no emoji / image clue: the clue is the sentence (hint text of the table above); the Hint button gives the 2nd letter
+  function letters(x) { return Array.from(x.replace(/\s+/g, "")); }
+  function hint2(en, ar, fr) {
+    return "Letter 2 is “" + letters(en)[1] + "”.~الحرف الثاني «" + letters(ar)[1] + "»~La 2e lettre est « " + letters(fr)[1] + " »";
+  }
   W.forEach(function (w) {
-    puzzles.push({ c: "word", l: w[0], e: w[1], q: Q, a: w[3] + "~" + w[2] + "~" + w[4], h: w[6] + "~" + w[5] + "~" + w[7] });
+    puzzles.push({ c: "word", l: w[0], e: "", q: w[6] + "~" + w[5] + "~" + w[7], a: w[3] + "~" + w[2] + "~" + w[4], h: hint2(w[3], w[2], w[4]) });
   });
 
   var X = {
-    en: { cat_word: "Words", lead: "Complete the word that starts with “{l}”", tip: "Tap letters or type them. The first letter is given." },
-    ar: { cat_word: "كلمات", lead: "أكمل الكلمة التي تبدأ بحرف «{l}»", tip: "اضغط على الحروف أو اكتبها. الحرف الأول معطى." },
-    fr: { cat_word: "Mots", lead: "Complétez le mot qui commence par « {l} »", tip: "Touchez les lettres ou tapez-les. La première lettre est donnée." }
+    en: { cat_word: "Words", tip: "The first and last letters are given. Tap the letters to fill the empty slots (checked automatically), or type them." },
+    ar: { cat_word: "كلمات", tip: "الحرف الأول والأخير معطيان. املأ الخانات الفارغة بالحروف (يتم التحقق تلقائيًا) أو اكتبها." },
+    fr: { cat_word: "Mots", tip: "La première et la dernière lettre sont données. Remplissez les cases vides (vérification automatique) ou tapez-les." }
   };
   ["en", "ar", "fr"].forEach(function (l) { Object.assign(translations[l], { cat_word: X[l].cat_word }); });
   function tx(k, v) { var s = X[lang][k]; if (v) for (var x in v) s = s.split("{" + x + "}").join(v[x]); return s; }
 
-  /* ---------- letter picker ---------- */
+  /* ---------- letter tiles: the word's own letters (shuffled) + a few decoys ---------- */
   var KEYS = {
-    ar: "ابتثجحخدذرزسشصضطظعغفقكلمنهويةىئؤء".split(""),
+    ar: "ابتثجحخدذرزسشصضطظعغفقكلمنهويةى".split(""),
     en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""),
     fr: "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
   };
-  var box = null, word = [], typed = [];
+  var DECOYS = 2;
+  var box = null, word = [], tiles = [], typed = [], busy = false;
 
   function first() { return word[0]; }
+  function last() { return word[word.length - 1]; }
+  function mid() { return word.length - 2; }
   function isWordPuzzle() { return cur && cur.c === "word" && !$("answerForm").classList.contains("hidden"); }
-  function norm(s) { return typeof normalize === "function" ? normalize(s) : s.toLowerCase(); }
-  function value() { return [first()].concat(typed).join(""); }
+  function norm(s) { return typeof normalize === "function" ? normalize(s) : String(s).toLowerCase(); }
+  function up(c) { return lang === "ar" ? c : c.toUpperCase(); }
+  function value() { return [first()].concat(typed.map(function (i) { return tiles[i].ch; }), typed.length === mid() ? [last()] : []).join(""); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   function paint() {
     if (!box) return;
     var slots = box.querySelectorAll(".wc-slot");
     slots.forEach(function (el, i) {
-      el.textContent = i === 0 ? first() : (typed[i - 1] || "");
-      el.classList.toggle("next", i === typed.length + 1);
+      el.textContent = i === 0 ? first() : i === word.length - 1 ? last() : (typed[i - 1] !== undefined ? tiles[typed[i - 1]].ch : "");
+      el.classList.toggle("next", i === typed.length + 1 && i < word.length - 1);
     });
+    var locked = $("answerInput").disabled;
+    tiles.forEach(function (t, i) { t.btn.disabled = locked || typed.indexOf(i) >= 0; t.btn.classList.toggle("used", typed.indexOf(i) >= 0); });
     $("answerInput").value = value();
   }
-  function press(ch) { if (typed.length < word.length - 1 && !$("answerInput").disabled) { typed.push(ch); paint(); } }
-  function back() { if (typed.length && !$("answerInput").disabled) { typed.pop(); paint(); } }
+  function press(i) {
+    if ($("answerInput").disabled || busy || typed.indexOf(i) >= 0 || typed.length >= mid()) return;
+    typed.push(i); paint(); autoCheck();
+  }
+  function autoCheck() {                           // word complete: check it automatically
+    if (typed.length !== mid() || busy) return;
+    var b = box; busy = true;
+    setTimeout(function () { busy = false; if (box === b && !$("answerInput").disabled) window.checkAnswer($("answerInput").value); }, 220);
+  }
+  function back() { if (typed.length && !busy && !$("answerInput").disabled) { typed.pop(); paint(); } }
 
-  function remove() { if (box) { box.remove(); box = null; } }
+  function remove() { if (box) { box.remove(); box = null; } busy = false; }
 
   function build() {
     remove();
     if (!isWordPuzzle()) return;
-    word = Array.from(shown(cur).replace(/\s+/g, "")); typed = [];
-    var slots = word.map(function (_, i) { var d = document.createElement("div"); d.className = "wc-slot" + (i === 0 ? " first" : ""); return d; });
+    word = Array.from(shown(cur).replace(/\s+/g, "")).map(up); typed = [];
+    var letters = word.slice(1, -1), used = word.map(norm);
+    var pool = KEYS[lang].filter(function (k) { return used.indexOf(norm(k)) < 0; });
+    letters = letters.concat(shuffle(pool).slice(0, DECOYS));
+    var order = shuffle(letters.slice());
+    tiles = order.map(function (ch) { return { ch: ch, btn: null }; });
+    var slots = word.map(function (_, i) { var d = document.createElement("div"); d.className = "wc-slot" + (i === 0 ? " first" : i === word.length - 1 ? " last" : ""); return d; });
     var row = document.createElement("div"); row.className = "wc-slots"; slots.forEach(function (s) { row.appendChild(s); });
     var keys = document.createElement("div"); keys.className = "wc-keys" + (lang === "ar" ? " ar" : "");
-    KEYS[lang].forEach(function (ch) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "wc-key"; b.textContent = ch;
-      b.setAttribute("aria-label", ch); b.addEventListener("click", function () { press(ch); }); keys.appendChild(b);
+    tiles.forEach(function (t, i) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "wc-key"; b.textContent = t.ch;
+      b.setAttribute("aria-label", t.ch); b.addEventListener("click", function () { press(i); }); keys.appendChild(b); t.btn = b;
     });
     var bk = document.createElement("button"); bk.type = "button"; bk.className = "wc-key wc-back"; bk.textContent = "⌫"; bk.setAttribute("aria-label", "Backspace");
     bk.addEventListener("click", back); keys.appendChild(bk);
     var tip = document.createElement("p"); tip.className = "wc-tip"; tip.textContent = tx("tip");
     box = document.createElement("div"); box.className = "wc"; box.id = "wcBox"; box.append(row, keys, tip);
     $("answerForm").parentNode.insertBefore(box, $("answerForm"));
-    $("qText").textContent = tx("lead", { l: first() });
+    $("emojiLine").classList.add("hidden"); $("pic").classList.add("hidden");
     paint();
   }
 
-  // typing straight into the answer box keeps the slots in sync (the first letter is always kept)
+  // typing straight into the answer box uses the same tiles (letters not in the bank are ignored; first letter is always kept)
   $("answerInput").addEventListener("input", function () {
     if (!box) return;
-    var v = Array.from($("answerInput").value.replace(/\s+/g, ""));
-    if (lang !== "ar") v = v.map(function (c) { return c.toUpperCase(); });
-    if (!v.length || norm(v[0]) !== norm(first())) v.unshift(first());
-    typed = v.slice(1, word.length);
-    paint();
+    var v = Array.from($("answerInput").value.replace(/\s+/g, "")).map(up);
+    if (v.length && norm(v[0]) === norm(first())) v.shift();
+    if (v.length === word.length - 1 && norm(v[v.length - 1]) === norm(last())) v.pop();   // whole word typed incl. last letter
+    typed = [];
+    v.forEach(function (c) {
+      if (typed.length >= mid()) return;
+      for (var i = 0; i < tiles.length; i++) if (typed.indexOf(i) < 0 && norm(tiles[i].ch) === norm(c)) { typed.push(i); break; }
+    });
+    paint(); autoCheck();
   });
 
   // keep the Daily Challenge exactly as it was: same seed, same order, built from the original puzzles only
@@ -134,13 +162,21 @@
 
   var _check = window.checkAnswer;
   window.checkAnswer = function () {
+    var wasWord = cur && cur.c === "word", puz = cur, myBox = box;
     var r = _check.apply(this, arguments);
     if (box) {
       var fb = $("feedback").className, locked = $("answerInput").disabled;
       box.classList.toggle("done", locked);
-      box.querySelectorAll(".wc-key").forEach(function (k) { k.disabled = locked; });
+      tiles.forEach(function (t) { t.btn.disabled = locked || t.btn.classList.contains("used"); });
       if (/good/.test(fb)) box.classList.add("good");
       if (/bad/.test(fb)) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); }
+      // solved: go straight to the next puzzle (the game itself shows "level complete" when none are left)
+      if (wasWord && /good/.test(fb) && locked) {
+        setTimeout(function () {
+          if (cur !== puz || box !== myBox) return;      // the player already moved on
+          pos++; sharedMode = false; showPuzzle();
+        }, 1100);
+      }
     }
     return r;
   };
