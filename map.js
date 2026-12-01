@@ -87,75 +87,78 @@
   function art() {
     var s = '<svg class="mp-art" viewBox="0 0 ' + WW + ' ' + WH + '" width="' + WW + '" height="' + WH + '" aria-hidden="true">';
     s += '<defs>' +
-      '<linearGradient id="mpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77bce7"/><stop offset=".48" stop-color="#b4b8e6"/><stop offset="1" stop-color="#f3c6d9"/></linearGradient>' +
-      '<linearGradient id="mpWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8acde0" stop-opacity=".15"/><stop offset="1" stop-color="#547ea8" stop-opacity=".48"/></linearGradient>' +
-      '<linearGradient id="mpRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#426e70"/><stop offset=".48" stop-color="#244b5a"/><stop offset="1" stop-color="#142e43"/></linearGradient>' +
-      '<linearGradient id="mpGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#70a77b"/><stop offset="1" stop-color="#285b56"/></linearGradient>' +
-      '<filter id="mpCloud"><feGaussianBlur stdDeviation="12"/></filter>' +
-      '<filter id="mpGlow"><feGaussianBlur stdDeviation="5"/></filter>' +
-      '<filter id="mpShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>' +
+      '<linearGradient id="mpSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#75bce9"/><stop offset=".48" stop-color="#b4c5eb"/><stop offset="1" stop-color="#f6cddd"/></linearGradient>' +
+      '<linearGradient id="mpCliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#527d78"/><stop offset=".42" stop-color="#315d66"/><stop offset="1" stop-color="#18364d"/></linearGradient>' +
+      '<linearGradient id="mpMeadow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bcf91"/><stop offset=".42" stop-color="#57966d"/><stop offset="1" stop-color="#34745e"/></linearGradient>' +
+      '<linearGradient id="mpMeadow2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7d69a"/><stop offset="1" stop-color="#4d946a"/></linearGradient>' +
+      '<filter id="mpCloud"><feGaussianBlur stdDeviation="13"/></filter><filter id="mpSoft"><feGaussianBlur stdDeviation="6"/></filter>' +
+      '<filter id="mpDrop" x="-35%" y="-35%" width="170%" height="190%"><feGaussianBlur stdDeviation="9"/></filter>' +
       '</defs>';
     s += '<rect width="' + WW + '" height="' + WH + '" fill="url(#mpSky)"/>';
-    var rnd0 = rnd(741), i, z;
-    // distant clouds and soft sunlit haze
-    for (i = 0; i < ZONES * 3; i++) {
-      var cx0 = i * 205 + rnd0() * 130, cy0 = 35 + rnd0() * 135;
-      s += '<g filter="url(#mpCloud)" opacity=".72"><ellipse cx="' + cx0 + '" cy="' + cy0 + '" rx="' + (70 + rnd0()*55) + '" ry="' + (22 + rnd0()*20) + '" fill="' + (i%2 ? '#fff0df' : '#f5d5e4') + '"/></g>';
+    var r = rnd(20261201), i, z;
+    // distant pastel clouds, atmospheric layers and tiny floating cloudlets
+    for (i = 0; i < ZONES * 4; i++) {
+      var cx = i * 155 + r() * 90, cy = 35 + r() * 145;
+      s += '<g opacity=".72" filter="url(#mpCloud)"><ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + (62+r()*55).toFixed(1) + '" ry="' + (17+r()*22).toFixed(1) + '" fill="' + (i%2 ? '#fff0e9' : '#e9dcff') + '"/></g>';
     }
-    // faraway pine silhouettes
-    for (i = 0; i < ZONES * 13; i++) {
-      var fx = i * 48 + rnd0()*22, fh = 65 + rnd0()*80;
-      s += '<g opacity=".46"><path d="M' + fx + ' 295 l18 -' + fh + ' 18 ' + fh + ' Z" fill="#234e59"/><path d="M' + (fx+8) + ' 265 l10 -' + (fh*.65) + ' 10 ' + (fh*.65) + ' Z" fill="#315f63"/></g>';
+    for (i = 0; i < ZONES * 3; i++) {
+      var mx = i*205+80, my = 470+(i%3)*18;
+      s += '<g opacity=".72" fill="#fff7fb"><ellipse cx="'+mx+'" cy="'+my+'" rx="47" ry="13"/><circle cx="'+(mx-20)+'" cy="'+(my-7)+'" r="14"/><circle cx="'+(mx+5)+'" cy="'+(my-11)+'" r="18"/><circle cx="'+(mx+25)+'" cy="'+(my-5)+'" r="12"/></g>';
     }
     for (z = 0; z < ZONES; z++) {
-      var base = z * ZW, col = ZN[z], cx = base + 310;
-      // floating island shadow and rocky underside
-      s += '<ellipse cx="' + cx + '" cy="414" rx="285" ry="55" fill="#263e60" opacity=".22" filter="url(#mpShadow)"/>';
-      s += '<path d="M' + (base+18) + ' 284 Q' + (base+38) + ' 190 ' + (base+155) + ' 185 Q' + (base+260) + ' 128 ' + (base+365) + ' 172 Q' + (base+535) + ' 160 ' + (base+600) + ' 260 Q' + (base+625) + ' 322 ' + (base+548) + ' 360 L' + (base+492) + ' 424 Q' + (base+440) + ' 467 ' + (base+370) + ' 427 L' + (base+258) + ' 454 Q' + (base+178) + ' 474 ' + (base+122) + ' 414 L' + (base+45) + ' 370 Q' + (base+5) + ' 345 ' + (base+18) + ' 284Z" fill="url(#mpRock)" stroke="#4b8583" stroke-width="4"/>';
-      // irregular green island top
-      s += '<path d="M' + (base+20) + ' 282 Q' + (base+40) + ' 210 ' + (base+135) + ' 205 Q' + (base+220) + ' 160 ' + (base+310) + ' 190 Q' + (base+430) + ' 150 ' + (base+520) + ' 205 Q' + (base+605) + ' 225 ' + (base+590) + ' 290 Q' + (base+560) + ' 355 ' + (base+465) + ' 352 Q' + (base+355) + ' 390 ' + (base+265) + ' 358 Q' + (base+160) + ' 390 ' + (base+78) + ' 345 Q' + (base+8) + ' 330 ' + (base+20) + ' 282Z" fill="url(#mpGrass)" stroke="#8bc69a" stroke-width="3"/>';
-      // layered meadows
-      for (i = 0; i < 12; i++) {
-        var gx = base + 45 + rnd0()*520, gy = 220 + rnd0()*130;
-        s += '<ellipse cx="' + gx.toFixed(1) + '" cy="' + gy.toFixed(1) + '" rx="' + (20+rnd0()*35).toFixed(1) + '" ry="' + (8+rnd0()*14).toFixed(1) + '" fill="' + (i%2 ? '#a1c98a' : '#4c896f') + '" opacity=".28"/>';
+      var base = z*ZW, pal = ZN[z], warm = z===1 || z===5, blossom = z===0 || z===2 || z===3 || z===8;
+      // Deep floating rock shelf: a chain of three joined, irregular islands
+      s += '<ellipse cx="'+(base+310)+'" cy="438" rx="290" ry="46" fill="#284765" opacity=".22" filter="url(#mpDrop)"/>';
+      s += '<path d="M'+(base+8)+' 285 Q'+(base+25)+' 220 '+(base+95)+' 218 Q'+(base+125)+' 160 '+(base+210)+' 181 Q'+(base+265)+' 124 '+(base+337)+' 169 Q'+(base+405)+' 135 '+(base+470)+' 180 Q'+(base+570)+' 166 '+(base+612)+' 246 Q'+(base+638)+' 300 '+(base+575)+' 346 L'+(base+530)+' 402 Q'+(base+485)+' 455 '+(base+420)+' 417 Q'+(base+354)+' 469 '+(base+285)+' 419 Q'+(base+220)+' 463 '+(base+164)+' 408 Q'+(base+90)+' 441 '+(base+42)+' 376 Q'+(base-8)+' 346 '+(base+8)+' 285Z" fill="url(#mpCliff)" stroke="#548c8b" stroke-width="4"/>';
+      // Individual grassy island lobes create the floating archipelago silhouette
+      s += '<path d="M'+(base+12)+' 277 Q'+(base+25)+' 221 '+(base+91)+' 211 Q'+(base+122)+' 168 '+(base+184)+' 190 Q'+(base+228)+' 156 '+(base+278)+' 194 Q'+(base+320)+' 151 '+(base+374)+' 183 Q'+(base+429)+' 147 '+(base+485)+' 190 Q'+(base+575)+' 187 '+(base+606)+' 251 Q'+(base+626)+' 301 '+(base+562)+' 331 Q'+(base+504)+' 365 '+(base+438)+' 337 Q'+(base+372)+' 378 '+(base+312)+' 341 Q'+(base+247)+' 383 '+(base+183)+' 343 Q'+(base+111)+' 381 '+(base+57)+' 337 Q'+(base+2)+' 322 '+(base+12)+' 277Z" fill="url(#mpMeadow)" stroke="#a8dca0" stroke-width="3"/>';
+      // smaller satellite islets above and below the main route
+      s += '<path d="M'+(base+28)+' 151 Q'+(base+55)+' 112 '+(base+104)+' 126 Q'+(base+145)+' 105 '+(base+174)+' 143 Q'+(base+181)+' 174 '+(base+146)+' 187 Q'+(base+86)+' 199 '+(base+43)+' 178Z" fill="url(#mpMeadow2)" stroke="#c0e7b2" stroke-width="3"/>';
+      s += '<path d="M'+(base+405)+' 126 Q'+(base+444)+' 92 '+(base+488)+' 113 Q'+(base+536)+' 97 '+(base+568)+' 137 Q'+(base+574)+' 169 '+(base+533)+' 180 Q'+(base+464)+' 193 '+(base+421)+' 164Z" fill="url(#mpMeadow2)" stroke="#c0e7b2" stroke-width="3"/>';
+      // softly lit clearings
+      for (i=0;i<10;i++) {
+        var px=base+42+r()*535, py=205+r()*135;
+        s += '<ellipse cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" rx="'+(17+r()*35).toFixed(1)+'" ry="'+(7+r()*13).toFixed(1)+'" fill="'+(i%2?'#c5e6a1':'#d4e9a7')+'" opacity=".20"/>';
       }
-      // little pine trees
-      for (i = 0; i < 14; i++) {
-        var tx0 = base + 35 + rnd0()*550, ty = 205 + rnd0()*170, sc = .55+rnd0()*.8;
-        s += '<g transform="translate(' + tx0.toFixed(1) + ' ' + ty.toFixed(1) + ') scale(' + sc.toFixed(2) + ')"><path d="M0 0v28" stroke="#493e39" stroke-width="4"/><path d="M0 -48 L23 -5 H-23Z M0 -67 L17 -29 H-17Z" fill="' + (i%3===0 ? '#174e4b' : '#235b51') + '" stroke="#36745d" stroke-width="2"/></g>';
-      }
-      // flowering trees and round leafy clusters
-      for (i = 0; i < 7; i++) {
-        var tx1 = base + 70 + rnd0()*470, ty1 = 245 + rnd0()*95, rr = 17+rnd0()*15;
-        var blossom = z===2 || z===3 || z===8;
-        s += '<g><path d="M' + tx1 + ' ' + (ty1+rr) + ' q-5 18 -14 24" fill="none" stroke="#60463c" stroke-width="5" stroke-linecap="round"/><circle cx="' + tx1 + '" cy="' + ty1 + '" r="' + rr + '" fill="' + (blossom ? '#c35c9d' : '#276c58') + '"/><circle cx="' + (tx1-rr*.55) + '" cy="' + (ty1+rr*.1) + '" r="' + (rr*.63) + '" fill="' + (blossom ? '#e28ab7' : '#3d8965') + '"/><circle cx="' + (tx1+rr*.55) + '" cy="' + (ty1+rr*.1) + '" r="' + (rr*.62) + '" fill="' + (blossom ? '#a94789' : '#4b9568') + '"/>';
-        if (blossom) for (var f=0; f<5; f++) s += '<circle cx="' + (tx1+(rnd0()-.5)*rr*1.6).toFixed(1) + '" cy="' + (ty1+(rnd0()-.5)*rr*1.5).toFixed(1) + '" r="3.2" fill="#ffd2e7"/>';
+      // tall layered fir trees, kept toward the back and island edges
+      var treeSpots=[ [52,245,.85],[91,220,1.05],[135,265,.75],[185,222,.72],[242,210,.65],[405,215,.8],[468,225,1.05],[525,248,.82],[565,276,.7],[115,315,.62],[485,315,.7] ];
+      treeSpots.forEach(function(t,j){
+        var x=base+t[0], y=t[1], sc=t[2];
+        s += '<g transform="translate('+x+' '+y+') scale('+sc+')"><path d="M0 0v34" stroke="#59443b" stroke-width="5"/><path d="M0 -72 L29 -23 H-29Z M0 -52 L35 -4 H-35Z M0 -91 L21 -48 H-21Z" fill="'+(j%3===0?'#174f4c':'#216454')+'" stroke="#347d65" stroke-width="2"/></g>';
+      });
+      // rounded broadleaf trees and cherry blossom groves
+      for (i=0;i<6;i++) {
+        var tx=base+[72,158,230,388,475,548][i], ty=[286,302,255,292,270,315][i], rr=16+(i%3)*4;
+        var leaf=blossom && (i===1 || i===2 || i===4);
+        s += '<g><path d="M'+tx+' '+(ty+rr)+' q-4 19 -13 25" fill="none" stroke="#674a3b" stroke-width="5" stroke-linecap="round"/><circle cx="'+tx+'" cy="'+ty+'" r="'+rr+'" fill="'+(leaf?'#a94d8d':'#287354')+'"/><circle cx="'+(tx-rr*.58)+'" cy="'+(ty+rr*.08)+'" r="'+(rr*.68)+'" fill="'+(leaf?'#d875ad':'#459667')+'"/><circle cx="'+(tx+rr*.58)+'" cy="'+(ty+rr*.08)+'" r="'+(rr*.64)+'" fill="'+(leaf?'#c35c9e':'#39885e')+'"/>';
+        if(leaf) for(var f=0;f<6;f++) s+='<circle cx="'+(tx+(r()-.5)*rr*1.7).toFixed(1)+'" cy="'+(ty+(r()-.5)*rr*1.5).toFixed(1)+'" r="3" fill="#ffe0ed"/>';
         s += '</g>';
       }
-      // warm glowing lanterns
-      for (i = 0; i < 6; i++) {
-        var lx = base + 90 + rnd0()*440, ly = 265 + rnd0()*95;
-        s += '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="13" fill="#ffe58a" opacity=".24" filter="url(#mpGlow)"/><circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="4" fill="#ffe68a"/>';
+      // tiny flowers, mushrooms and glowing fireflies
+      for(i=0;i<18;i++) {
+        var fx=base+35+r()*545, fy=230+r()*125;
+        s += '<circle cx="'+fx.toFixed(1)+'" cy="'+fy.toFixed(1)+'" r="'+(i%4===0?3:1.8)+'" fill="'+(i%3===0?'#ffe9a1':'#f8d8ec')+'" opacity=".9"/>';
       }
-      // small cottages near the outer edge of selected islands
-      if (z%2===1 || z===3 || z===8) {
-        var hx=base+500, hy=245;
-        s += '<g transform="translate(' + hx + ' ' + hy + ')"><rect x="-26" y="0" width="52" height="37" rx="4" fill="#f0d5ad" stroke="#604b54" stroke-width="4"/><path d="M-34 3 L0 -29 L34 3Z" fill="#8e5a63" stroke="#513f55" stroke-width="4"/><rect x="-7" y="17" width="14" height="20" fill="#815c51"/><rect x="-20" y="10" width="9" height="10" fill="#ffe6a2"/><rect x="11" y="10" width="9" height="10" fill="#ffe6a2"/></g>';
+      for(i=0;i<5;i++) {
+        var lx=base+85+i*105, ly=320+(i%2)*24;
+        s += '<circle cx="'+lx+'" cy="'+ly+'" r="12" fill="#ffe68b" opacity=".22" filter="url(#mpSoft)"/><circle cx="'+lx+'" cy="'+ly+'" r="3.5" fill="#fff0a4"/>';
       }
-      // decorative zone symbol
-      s += '<text x="' + cx + '" y="380" text-anchor="middle" font-size="29" opacity=".75">' + ["🌲","🌻","🌸","🏡","☁️","🌋","❄️","⚓","🏰","⭐"][z] + '</text>';
+      // charming cottages / towers at the edge of the forest
+      if(z%2===0 || z===3 || z===8) {
+        var hx=base+505, hy=211;
+        s += '<g transform="translate('+hx+' '+hy+')"><rect x="-25" y="-1" width="50" height="38" rx="5" fill="#f4d6ad" stroke="#76515a" stroke-width="3"/><path d="M-32 3 L0 -30 L32 3Z" fill="#9b5964" stroke="#664650" stroke-width="3"/><rect x="-7" y="17" width="14" height="20" rx="2" fill="#87594c"/><rect x="-19" y="10" width="9" height="10" rx="1" fill="#ffe9a4"/><rect x="10" y="10" width="9" height="10" rx="1" fill="#ffe9a4"/><path d="M18 -22v-16" stroke="#684a50" stroke-width="3"/><path d="M18 -38l12 5-12 5Z" fill="#f6d36e"/></g>';
+      }
+      // landmark per zone
+      s += '<text x="'+(base+310)+'" y="392" text-anchor="middle" font-size="31" opacity=".8">'+["🌲","🌻","💎","🏘️","🌉","🌋","❄️","⚓","🏰","⭐"][z]+'</text>';
     }
-    // timber bridges between the floating islands
-    for (z = 0; z < ZONES-1; z++) {
-      var bx = z*ZW + 565, by = 330 + 28*Math.sin(z);
-      s += '<g opacity=".96"><path d="M' + bx + ' ' + by + ' q28 -38 65 -4" fill="none" stroke="#463d50" stroke-width="13"/><path d="M' + bx + ' ' + (by-7) + ' q28 -38 65 -4" fill="none" stroke="#b88b67" stroke-width="6"/><path d="M' + (bx+14) + ' ' + (by-2) + ' v45 M' + (bx+48) + ' ' + (by-4) + ' v45" stroke="#594b55" stroke-width="7"/></g>';
+    // wooden rope bridges between island groups, with planks and hanging supports
+    for(z=0;z<ZONES-1;z++) {
+      var bx=z*ZW+575, by=302+18*Math.sin(z*1.4);
+      s += '<g><path d="M'+bx+' '+(by-12)+' Q'+(bx+25)+' '+(by-45)+' '+(bx+65)+' '+(by-12)+'" fill="none" stroke="#51414a" stroke-width="12"/><path d="M'+bx+' '+(by-17)+' Q'+(bx+25)+' '+(by-50)+' '+(bx+65)+' '+(by-17)+'" fill="none" stroke="#d6ad79" stroke-width="5"/><path d="M'+(bx+4)+' '+by+' Q'+(bx+31)+' '+(by+13)+' '+(bx+62)+' '+by+'" fill="none" stroke="#8e634b" stroke-width="9"/><path d="M'+(bx+13)+' '+(by-22)+'v47 M'+(bx+52)+' '+(by-22)+'v47" stroke="#634c49" stroke-width="6"/>';
+      for(i=0;i<5;i++) s+='<path d="M'+(bx+8+i*12)+' '+(by-1)+'l3 7" stroke="#e8c18c" stroke-width="2"/>';
+      s += '</g>';
     }
-    // tiny clouds drifting between islands
-    for (i = 0; i < ZONES*2; i++) {
-      var qx = i*300+120, qy = 445+(i%3)*18;
-      s += '<g opacity=".65" fill="#fff4f4"><ellipse cx="' + qx + '" cy="' + qy + '" rx="35" ry="10"/><circle cx="' + (qx-16) + '" cy="' + (qy-6) + '" r="12"/><circle cx="' + (qx+5) + '" cy="' + (qy-9) + '" r="15"/></g>';
-    }
-    return s + '</svg>';
+    return s+'</svg>';
   }
 
   /* ---------- view ---------- */
