@@ -40,3 +40,10 @@ body.dr-open{overflow:hidden}
 /* narrow phones: keep ☰ + logo mark + points + language in one row */
 @media(max-width:480px){.brand span:not(.brand-mark){display:none}.topbar{gap:8px}.top-actions{gap:8px}.points-pill,select{padding:8px 9px}}
 @media(prefers-reduced-motion:reduce){.drawer,.dr-backdrop{transition:none}}
+
+/* map = home: full-screen, the header/footer/ambient glow give way to the map HUD */
+body[data-screen="map"]{overflow:hidden}
+body[data-screen="map"] .topbar,body[data-screen="map"] footer,body[data-screen="map"] .ambient{display:none}
+body[data-screen="map"] .shell{max-width:none;padding:0;margin:0}
+/* language picker lives in the drawer */
+.dr-lang{margin:4px 14px 18px;width:calc(100% - 28px)}

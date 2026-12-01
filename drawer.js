@@ -35,7 +35,10 @@
   var list = el("nav", "dr-list"); list.setAttribute("aria-label", "Menu");
   var head = el("div", "dr-head"), title = el("strong", "dr-title"), closeBtn = el("button", "dr-close", "✕"); closeBtn.type = "button";
   head.append(el("span", "dr-mark", "🤫"), title, closeBtn);
-  drawer.append(head, list);
+  var langSel = el("select", "dr-lang"); langSel.setAttribute("aria-label", "Language");
+  (function () { var src = $("language"); if (!src) return; for (var i = 0; i < src.options.length; i++) { var o = el("option"); o.value = src.options[i].value; o.textContent = src.options[i].textContent; langSel.appendChild(o); } })();
+  langSel.onchange = function () { var src = $("language"); if (!src) return; src.value = langSel.value; src.dispatchEvent(new Event("change", { bubbles: true })); };
+  drawer.append(head, list, langSel);
   document.body.append(backdrop, drawer);
 
   var ITEMS = [
@@ -52,7 +55,7 @@
 
   function paintDrawer() {
     title.textContent = tx("menu"); closeBtn.setAttribute("aria-label", tx("close")); menuBtn.setAttribute("aria-label", tx("open"));
-    var cur = screen(); list.innerHTML = "";
+    var cur = screen(); list.innerHTML = ""; var ls0 = $("language"); if (ls0) langSel.value = ls0.value;
     ITEMS.forEach(function (it) {
       if (!available(it[0])) return;
       var b = el("button", "dr-item" + (cur === it[0] || (it[0] === "map" && cur === "level") ? " on" : ""));
