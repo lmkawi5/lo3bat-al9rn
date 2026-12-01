@@ -49,3 +49,89 @@
 [dir=rtl] .mp-pill,[dir=rtl] .mp-zrow{direction:rtl}
 @media(max-width:560px){.mp-scroll{height:420px}.mp-pill{font-size:12px;padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.mp-node.now,.mp-balloon,.mp-banner.mp-fade,.mp-node.pop{animation:none}}
+
+
+/* Scenic floating-island map artwork */
+.mp-view .mp-stage{
+  border:0;
+  border-radius:20px;
+  background:#9bcde4;
+  box-shadow:0 16px 38px #132c4b55;
+}
+.mp-view .mp-scroll{
+  height:500px;
+  background:linear-gradient(180deg,#8cc9e8 0%,#c7c5e8 62%,#f4d2df 100%);
+}
+.mp-view .mp-art{
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.mp-view .mp-node{
+  width:44px;
+  height:44px;
+  border:3px solid #fff;
+  background:linear-gradient(180deg,#f8fbff,#c8d3df);
+  color:#34445a;
+  box-shadow:0 4px 0 #6e8797,0 7px 12px #172d4770;
+  text-shadow:0 1px 0 #fff;
+  z-index:1;
+}
+.mp-view .mp-node.locked{
+  background:linear-gradient(180deg,#fbfdff,#cbd5df);
+  border-color:#fff;
+  color:#526477;
+  font-size:17px;
+}
+.mp-view .mp-node.done{
+  background:linear-gradient(180deg,#b8f0bd,#43a978);
+  border-color:#f4fff4;
+  color:#fff;
+  box-shadow:0 4px 0 #27744e,0 7px 12px #172d4770;
+}
+.mp-view .mp-node.now{
+  background:linear-gradient(180deg,#ffe99a,#f7a92e);
+  border-color:#fff;
+  color:#71451b;
+  box-shadow:0 0 0 5px #fff5a855,0 5px 0 #b76c26,0 9px 16px #172d4770;
+}
+.mp-view .mp-node .mp-cat{
+  background:#fff;
+  border:1.5px solid #9fb4c1;
+  box-shadow:0 2px 5px #18344b55;
+}
+.mp-view .mp-node .mp-no{
+  color:#fff;
+  text-shadow:0 2px 4px #17344c,0 0 3px #17344c;
+  font-size:12px;
+}
+.mp-view .mp-balloon{
+  font-size:32px;
+  filter:drop-shadow(0 3px 3px #23364b66);
+}
+.mp-view .mp-arrow{
+  background:#fff9;
+  color:#35667b;
+  border:1px solid #fff;
+  box-shadow:0 3px 9px #25415b44;
+}
+.mp-view .mp-pill{
+  background:linear-gradient(180deg,#50b6b0,#25868e);
+  border:2px solid #eaffff;
+  box-shadow:0 4px 0 #226b78,0 7px 14px #183d5266;
+}
+.mp-view .mp-bar{position:relative;z-index:1}
+.mp-view .mp-chip{
+  background:#fff;
+  border:1px solid #d5e5eb;
+  color:#4b6474;
+  box-shadow:0 2px 6px #23465b18;
+}
+.mp-view .mp-chip b{color:#263e50}
+.mp-view .mp-back{margin-top:12px}
+@media(max-width:560px){
+  .mp-view .mp-scroll{height:490px}
+  .mp-view .mp-stage{border-radius:16px}
+  .mp-view .mp-node{width:40px;height:40px}
+  .mp-view .mp-node.now{width:50px;height:50px}
+}
