@@ -183,6 +183,7 @@
       if (wasWord && /good/.test(fb) && locked) {
         setTimeout(function () {
           if (cur !== puz || box !== myBox) return;      // the player already moved on
+          if (window.ESMap && window.ESMap.owns(puz)) return;   // opened from the level map: the map takes the player back
           pos++; sharedMode = false; showPuzzle();
         }, 1100);
       }

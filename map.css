@@ -1,0 +1,51 @@
+/* Emoji Secret - level map (new view; the rest of the UI is untouched). Uses the purple theme tokens + yellow accents. */
+.map-entry{display:flex;margin:0 0 var(--sp-3,12px)}
+.map-open{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#241a3d;border:1.5px solid #facc1599;color:var(--yellow,#facc15);font-weight:800}
+.map-open .mp-prog{background:#facc15;color:#1f1235;border-radius:999px;padding:1px 9px;font-size:11px}
+
+.mp-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.mp-chip{background:#241a3d;border:1px solid var(--line,#392b58);color:#d8c7ff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800}
+.mp-chip b{color:#fff}
+.mp-banner{background:linear-gradient(135deg,#facc15,#fbbf24);color:#1f1235;border-radius:14px;padding:10px 14px;font-weight:800;text-align:center;margin:0 0 12px}
+.mp-banner.mp-fade{animation:mpPop .5s ease}
+@keyframes mpPop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+
+.mp-stage{position:relative;border:1px solid #493564;border-radius:22px;overflow:hidden;box-shadow:0 14px 40px #0004;background:#2a1b52}
+.mp-scroll{overflow-x:auto;overflow-y:hidden;height:440px;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.mp-scroll::-webkit-scrollbar{display:none}
+.mp-scroll:focus-visible{outline:2px solid var(--purple,#a78bfa);outline-offset:-2px}
+.mp-world{position:relative}
+.mp-art{position:absolute;inset:0;display:block;pointer-events:none}
+
+.mp-node{position:absolute;width:48px;height:48px;margin:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font:800 17px inherit;color:#1f1235;box-shadow:0 5px 12px #0006;-webkit-tap-highlight-color:transparent}
+.mp-node .mp-num{line-height:1}
+.mp-node .mp-cat{position:absolute;top:-9px;inset-inline-end:-9px;width:22px;height:22px;border-radius:50%;background:#1a1030;border:1.5px solid #ffffff99;font-size:11px;display:flex;align-items:center;justify-content:center}
+.mp-node .mp-no{position:absolute;top:52px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}
+.mp-node.locked{background:linear-gradient(180deg,#d7d2e6,#a59fbd);border-color:#ffffffaa;font-size:15px}
+.mp-node.done{background:linear-gradient(180deg,#c4b5fd,#8b5cf6);color:#fff;border-color:#e9d5ff}
+.mp-node.now{background:linear-gradient(180deg,#fde047,#fbbf24);border-color:#fff;box-shadow:0 0 0 4px #facc1555,0 8px 18px #0007;animation:mpPulse 1.6s ease-in-out infinite;width:56px;height:56px;font-size:20px}
+.mp-node.pop{animation:mpDone .7s ease}
+.mp-balloon{position:absolute;top:-44px;left:50%;transform:translateX(-50%);font-size:30px;animation:mpFloat 2.2s ease-in-out infinite;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
+@keyframes mpPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.09)}}
+@keyframes mpFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}
+@keyframes mpDone{0%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1)}}
+
+.mp-arrow{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:44px;border:0;border-radius:10px;background:#1a1030cc;color:#facc15;font-size:15px;cursor:pointer;z-index:2}
+.mp-l{left:6px}.mp-r{right:6px}
+.mp-pill{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 100px);white-space:nowrap;background:linear-gradient(180deg,#2c6f7a,#1f4f66);border:2px solid #ffffffcc;color:#fff;border-radius:999px;padding:9px 16px;font:800 13px inherit;cursor:pointer;box-shadow:0 6px 16px #0005;z-index:2}
+.mp-pill b{overflow:hidden;text-overflow:ellipsis}
+.mp-pill i{font-style:normal;background:#facc15;color:#1f1235;border-radius:999px;padding:1px 8px;font-size:11px}
+.mp-pz{opacity:.8;font-size:11px}.mp-caret{font-size:10px}
+
+.mp-sheet{position:absolute;inset:auto 0 0 0;max-height:80%;overflow:auto;background:#1b1430;border-top:2px solid #facc15;border-radius:22px 22px 0 0;padding:14px;z-index:3;box-shadow:0 -10px 30px #0008}
+.mp-sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#fff}
+.mp-x{background:#241a3d;border:1px solid var(--line,#392b58);color:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer}
+.mp-zrow{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#392b58);background:#241a3d;color:#fff;font:700 13px inherit;cursor:pointer;text-align:start}
+.mp-zrow.off{opacity:.55}
+.mp-zn{width:26px;height:26px;border-radius:50%;background:#facc15;color:#1f1235;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.mp-zt{flex:1}.mp-zp{color:#facc15;font-weight:800}
+
+.mp-back{width:100%;margin-top:14px}
+[dir=rtl] .mp-pill,[dir=rtl] .mp-zrow{direction:rtl}
+@media(max-width:560px){.mp-scroll{height:420px}.mp-pill{font-size:12px;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.mp-node.now,.mp-balloon,.mp-banner.mp-fade,.mp-node.pop{animation:none}}
