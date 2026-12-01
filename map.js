@@ -321,12 +321,22 @@
   }
 
   /* ---------- hooks (wrap the game's own functions; nothing in app.js changes) ---------- */
+  // Level play: the Play card is headed "Zone n - name / Category / Level k" (the category + level chips are hidden by drawer.css)
+  function levelHeader() {
+    var eb = document.querySelector("#playView .section-heading .eyebrow"), num = $("puzzleNumber"); if (!eb || !num) return;
+    if (nodePuz && cur === nodePuz) {
+      var ni = -1, ns = nodes.length ? nodes : (nodes = buildNodes());
+      for (var i = 0; i < ns.length; i++) if (puzzles[ns[i].id] === nodePuz) ni = i;
+      if (ni >= 0) { var z = Math.floor(ni / NODES_PER_ZONE); eb.textContent = tx("zone") + " " + (z + 1) + " · " + zname(z); num.textContent = tx("level") + " " + (ni + 1); }
+    } else if (typeof t === "function") eb.textContent = t("dailyLabel");
+  }
   var _show = window.showPuzzle;
   window.showPuzzle = function () {
     var r = _show.apply(this, arguments);
     try {
       if (nodePuz && cur !== nodePuz) { nodePuz = null; target = null; }
       paintEntry();
+      levelHeader();
       if (view && !view.classList.contains("hidden")) open({});
     } catch (e) { /* never break the game */ }
     return r;
@@ -345,6 +355,6 @@
     return r;
   };
 
-  window.ESMap = { open: open, owns: function (p) { return !!nodePuz && p === nodePuz; }, nodes: function () { return nodes.length ? nodes : (nodes = buildNodes()); } };
+  window.ESMap = { open: open, inLevel: function () { return !!nodePuz && cur === nodePuz; }, owns: function (p) { return !!nodePuz && p === nodePuz; }, nodes: function () { return nodes.length ? nodes : (nodes = buildNodes()); } };
   initEntry();
 })();
