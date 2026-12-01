@@ -1,0 +1,18 @@
+/* Emoji Secret - season avatar modal + picker (purple theme, yellow action buttons) */
+.ss-modal{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#05020ccc;animation:ssFade .25s ease}
+.ss-box{width:min(92vw,380px);max-height:92dvh;overflow:auto;text-align:center;background:#1b1430;border:2px solid #facc15;border-radius:24px;padding:20px 18px 18px;box-shadow:0 20px 60px #000a;color:var(--text,#f7f3ff)}
+.ss-img{width:min(64vw,250px);height:auto;aspect-ratio:1;border-radius:50%;display:block;margin:0 auto 12px;box-shadow:0 0 0 4px #facc1566,0 12px 34px #facc1544;animation:ssPop .6s ease}
+.ss-box h2{margin:6px 0 8px;font-size:22px}
+.ss-box p{margin:0 0 16px;color:var(--muted,#aaa0c2);font-size:14px;line-height:1.6}
+.ss-box button{width:100%;margin:0 0 8px}
+.ss-equip{background:linear-gradient(180deg,#fde047,#facc15)!important;color:#1f1235!important;font-weight:800;border:0}
+@keyframes ssFade{from{opacity:0}to{opacity:1}}
+@keyframes ssPop{0%{transform:scale(.6) rotate(-6deg);opacity:0}100%{transform:none;opacity:1}}
+.ss-picker{margin:4px 0 12px}
+.ss-picker small{display:block;color:var(--muted,#aaa0c2);margin:0 0 8px;font-weight:700}
+.ss-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ss-pick{width:62px;height:62px;border-radius:50%;padding:0;border:2px solid var(--line,#392b58);background:#241a3d;color:#fff;cursor:pointer;overflow:hidden;display:grid;place-items:center;font-size:12px;font-weight:800}
+.ss-pick img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-pick.on{border-color:#facc15;box-shadow:0 0 0 3px #facc1566}
+.acct-avatar img[src*="season"]{object-fit:cover}
+@media(prefers-reduced-motion:reduce){.ss-modal,.ss-img{animation:none}}

@@ -24,7 +24,7 @@
       savedConfirm: "I saved my recovery code", mustSave: "Please save your recovery code first.", continue: "Continue",
       points: "Points", coins: "Coins", wins: "Wins", created: "Created",
       saved: "Profile saved ✓", pwChanged: "Password changed ✓", pwMismatch: "Passwords do not match.",
-      createAvatar: "Create avatar", chooseAvatar: "Choose photo", removeAvatar: "Remove photo", wait: "Please wait…", signedOut: "Signed out",
+      createAvatar: "Create avatar", seasonAvatars: "Season avatars", myAvatar: "My avatar", chooseAvatar: "Choose photo", removeAvatar: "Remove photo", wait: "Please wait…", signedOut: "Signed out",
       err_invalid_username: "Username must be 3–20 letters, numbers or _.",
       err_weak_password: "Password must be at least 8 characters.",
       err_username_taken: "That username is already taken.",
@@ -54,7 +54,7 @@
       savedConfirm: "لقد حفظت رمز الاسترداد", mustSave: "يرجى حفظ رمز الاسترداد أولاً.", continue: "متابعة",
       points: "النقاط", coins: "العملات", wins: "الانتصارات", created: "ألغازي",
       saved: "تم حفظ الملف ✓", pwChanged: "تم تغيير كلمة المرور ✓", pwMismatch: "كلمتا المرور غير متطابقتين.",
-      createAvatar: "إنشاء صورة رمزية", chooseAvatar: "اختر صورة", removeAvatar: "إزالة الصورة", wait: "يرجى الانتظار…", signedOut: "تم تسجيل الخروج",
+      createAvatar: "إنشاء صورة رمزية", seasonAvatars: "صور المواسم", myAvatar: "صورتي", chooseAvatar: "اختر صورة", removeAvatar: "إزالة الصورة", wait: "يرجى الانتظار…", signedOut: "تم تسجيل الخروج",
       err_invalid_username: "اسم المستخدم من 3 إلى 20 حرفاً أو رقماً أو _.",
       err_weak_password: "يجب ألا تقل كلمة المرور عن 8 أحرف.",
       err_username_taken: "اسم المستخدم مستخدم بالفعل.",
@@ -84,7 +84,7 @@
       savedConfirm: "J'ai enregistré mon code de récupération", mustSave: "Veuillez d'abord enregistrer votre code.", continue: "Continuer",
       points: "Points", coins: "Pièces", wins: "Victoires", created: "Créées",
       saved: "Profil enregistré ✓", pwChanged: "Mot de passe modifié ✓", pwMismatch: "Les mots de passe ne correspondent pas.",
-      createAvatar: "Créer un avatar", chooseAvatar: "Choisir une photo", removeAvatar: "Retirer la photo", wait: "Veuillez patienter…", signedOut: "Déconnecté",
+      createAvatar: "Créer un avatar", seasonAvatars: "Avatars de saison", myAvatar: "Mon avatar", chooseAvatar: "Choisir une photo", removeAvatar: "Retirer la photo", wait: "Veuillez patienter…", signedOut: "Déconnecté",
       err_invalid_username: "Le pseudo doit contenir 3 à 20 lettres, chiffres ou _.",
       err_weak_password: "Le mot de passe doit contenir au moins 8 caractères.",
       err_username_taken: "Ce pseudo est déjà pris.",
@@ -129,8 +129,15 @@
   }
   function fb(el, msg, kind) { el.textContent = msg || ""; el.className = "feedback" + (kind ? " " + kind : ""); }
   function initial(p) { var n = (p && (p.display_name || p.username)) || "?"; return (Array.from(n.trim())[0] || "?").toUpperCase(); }
+  function seasonSrc(p) {                                              // equipped season avatar (kept on this device) replaces the account avatar
+    var S = window.ESSeason; if (!S) return "";
+    var me = A.getProfile && A.getProfile(); if (p && me && p.id !== undefined && me.id !== undefined && p.id !== me.id) return "";
+    return S.equippedSrc();
+  }
   function setAvatar(el, url, p) {
     el.replaceChildren();
+    var ss = seasonSrc(p);
+    if (ss) { el.append(h("img", { src: ss, alt: "" })); return; }
     if (window.ESAvatarArt && window.ESAvatarArt.isCode(url)) el.append(window.ESAvatarArt.render(url));
     else if (url) {
       var img = h("img", { src: url, alt: "" });
@@ -255,6 +262,17 @@
       cont, out);
   }
 
+  function seasonPicker() {                                            // unlocked season avatars: tap one to wear it, "My avatar" to go back
+    var S = window.ESSeason, list = S ? S.list() : []; if (!list.length) return null;
+    var cur = S.equipped(), row = h("div", { class: "ss-row" });
+    var mine = h("button", { class: "ss-pick" + (cur ? "" : " on"), type: "button", "aria-label": t("myAvatar"), "aria-pressed": cur ? "false" : "true", onclick: function () { S.equip(""); go("profile"); } }, "👤");
+    row.append(mine);
+    list.forEach(function (s) {
+      row.append(h("button", { class: "ss-pick" + (cur === s.id ? " on" : ""), type: "button", "aria-label": s.name, "aria-pressed": cur === s.id ? "true" : "false", onclick: function () { S.equip(s.id); go("profile"); } }, h("img", { src: s.src, alt: "" })));
+    });
+    return h("div", { class: "ss-picker" }, h("small", null, "🎖️ " + t("seasonAvatars")), row);
+  }
+
   function viewProfile() {
     var p = A.getProfile();
     var av = h("div", { class: "acct-avatar" }); setAvatar(av, p.avatar_url, p);
@@ -272,6 +290,7 @@
         stat("🏆", p.wins_count, t("wins")), stat("🧩", p.puzzles_created, t("created"))),
       msg,
       window.ESAvatarCreator ? h("button", { class: "soft-btn full-btn", type: "button", onclick: openCreator }, "🎨 " + t("createAvatar")) : null,
+      seasonPicker(),
       h("div", { class: "game-tools" },
         h("button", { class: "soft-btn", type: "button", onclick: function () { tmp = {}; go("edit"); } }, "✏️ " + t("editProfile")),
         h("button", { class: "soft-btn", type: "button", onclick: function () { tmp = {}; go("password"); } }, "🔑 " + t("changePassword")),
@@ -351,7 +370,7 @@
     btn.replaceChildren(mini);
     btn.setAttribute("aria-label", t("account"));
     if (p) { setAvatar(mini, p.avatar_url, p); btn.append(h("span", { class: "acct-name" }, p.display_name || p.username)); }
-    else { mini.textContent = "👤"; btn.append(h("span", { class: "acct-name" }, t("login"))); }
+    else { var ss0 = window.ESSeason && window.ESSeason.equippedSrc(); if (ss0) mini.append(h("img", { src: ss0, alt: "" })); else mini.textContent = "👤"; btn.append(h("span", { class: "acct-name" }, t("login"))); }
   }
   function mountButton() {
     var top = document.querySelector(".top-actions");
@@ -362,6 +381,7 @@
   }
 
   A.onChange(function () { paintButton(); });
+  A.repaint = function () { paintButton(); if (overlay) build(); };
   A.open = open;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && overlay) tryClose(); });
   var langSel = document.getElementById("language");

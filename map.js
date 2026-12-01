@@ -238,6 +238,7 @@
     view.classList.remove("hidden");
     var prev = opts.from;
     bonus();
+    if (status(nodes).cur < 0 && window.ESSeason && !window.ESSeason.has("s1")) setTimeout(function () { window.ESSeason.celebrate("s1"); }, prev !== undefined ? 700 : 300);   // Season 1 finale reward
     var st = status(nodes), gl = curLand(st, nodes), goal = st.cur < 0 ? TOTAL - 1 : st.cur;
     var fromLand = prev !== undefined && prev >= 0 && nodes[prev] ? nodes[prev].land : -1;
     if (fromLand >= 0 && fromLand !== gl) {                  // a land was just completed: show its last stage, then climb into the next land
@@ -264,6 +265,11 @@
       if (ni >= 0) { eb.textContent = tx("land") + " " + (ns[ni].land + 1) + " · " + lname(ns[ni].land); num.textContent = tx("level") + " " + (ni + 1); }
     } else if (typeof t === "function") eb.textContent = t("dailyLabel");
   }
+  // climbing stages: no direct answer reveal (hints still work). Free play / daily keep the Reveal button.
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("#revealBtn");
+    if (b && window.ESMap && window.ESMap.inLevel()) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   var _show = window.showPuzzle;
   window.showPuzzle = function () {
     var r = _show.apply(this, arguments);
