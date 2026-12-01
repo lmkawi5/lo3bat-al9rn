@@ -55,6 +55,8 @@
   function hint2(en, ar, fr) {
     return "Letter 2 is “" + letters(en)[1] + "”.~الحرف الثاني «" + letters(ar)[1] + "»~La 2e lettre est « " + letters(fr)[1] + " »";
   }
+  var MORE = window.ES_MORE || {};
+  (MORE.word || []).forEach(function (w) { W.push(w); });          // Step 2: extra words use the same builder below
   W.forEach(function (w) {
     puzzles.push({ c: "word", l: w[0], e: "", q: w[6] + "~" + w[5] + "~" + w[7], a: w[3] + "~" + w[2] + "~" + w[4], h: hint2(w[3], w[2], w[4]) });
   });
@@ -147,6 +149,9 @@
     });
     paint(); autoCheck();
   });
+
+  // Step 2: extra Riddles / Emoji / Quiz puzzles, appended after everything else (existing positions never move)
+  ["riddle", "emoji", "quiz"].forEach(function (k) { (MORE[k] || []).forEach(function (p) { puzzles.push(p); }); });
 
   // keep the Daily Challenge exactly as it was: same seed, same order, built from the original puzzles only
   window.dailyList = function () {
