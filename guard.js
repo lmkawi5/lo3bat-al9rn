@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var de = document.documentElement;
-  var SELECTORS = ["body", "main.shell", "#playView", "#createView", "#howView", "#mapView", "#communityView", "#leaderboardView", "#storeView", "#drawer", "#ssModal", ".ss-modal", ".topbar", ".acct-overlay"];
+  var SELECTORS = ["body", "main.shell", "#playView", "#createView", "#howView", "#mapView", "#communityView", "#leaderboardView", "#storeView", "#drawer", ".dr-audio", ".mp-hsound", "#ssModal", ".ss-modal", ".topbar", ".acct-overlay"];
 
   function appLang() { try { if (typeof lang === "string") return lang; } catch (e) {} try { return localStorage.getItem("es_lang") || "en"; } catch (e) { return "en"; } }
   function mark(root) {

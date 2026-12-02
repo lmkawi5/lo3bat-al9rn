@@ -1,0 +1,12 @@
+/* Emoji Secret - sound controls (map HUD button + drawer section). Purple theme, yellow accents. */
+.mp-hsound{font-size:18px}
+.mp-hsound.off{opacity:.75;border-color:#ffffff88}
+.dr-audio{margin:2px 14px 12px;padding:12px;border:1px solid var(--line,#392b58);border-radius:14px;background:#241a3d}
+.dr-audio small{display:block;margin:0 0 8px;color:var(--muted,#aaa0c2);font-weight:800}
+.dr-tog{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,#392b58);background:#1b1430;color:#fff;font:700 13px inherit;cursor:pointer;text-align:start}
+.dr-tog i{font-style:normal;padding:2px 10px;border-radius:999px;background:#392b58;color:#d8c7ff;font-size:11px;font-weight:800}
+.dr-tog.on{border-color:#facc15}
+.dr-tog.on i{background:#facc15;color:#1f1235}
+.dr-vol{display:flex;align-items:center;gap:10px;margin-top:2px}
+.dr-vol input{flex:1;accent-color:#facc15;min-width:0;height:28px}
+.dr-tog:focus-visible,.dr-vol input:focus-visible{outline:2px solid #fff;outline-offset:2px}

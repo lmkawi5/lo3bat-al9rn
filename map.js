@@ -116,7 +116,7 @@
     chR.type = prof.type = "button"; chS.id = "mpStars"; chR.id = "mpReveals"; prof.id = "mpProfile";
     chR.onclick = function () { if (window.ESDrawer) window.ESDrawer.go("store"); };
     prof.onclick = function () { var a = document.querySelector(".acct-btn"); if (a) a.click(); };
-    right.append(chS, chR, prof); hud.append(menu, right);
+    right.append(chS, chR, prof); if (window.ESAudio && window.ESAudio.button) right.prepend(window.ESAudio.button()); hud.append(menu, right);
     var bar = el("div", "mp-bottom");
     prevB = el("button", "mp-hb mp-prev"); nextB = el("button", "mp-hb mp-next"); prevB.type = nextB.type = "button";
     prevB.onclick = function () { goLand(land - 1); }; nextB.onclick = function () { goLand(land + 1); };
