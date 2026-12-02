@@ -1,28 +1,52 @@
 /* Emoji Secret - Level map: 3 sequential lands, each a mountain climb from the bottom (stage 1) to the peak.
-   100 stages in total (34 + 33 + 33). Each stage is one existing puzzle (riddle, emoji, quiz, word, math in rotation);
+   300 stages in total (100 per land). Each stage is one existing puzzle, no puzzle is used twice (riddle, emoji, quiz, word, math in rotation);
    the first stages of every land are the lighter ones, blending into harder ones towards the peak.
    Progress is derived from state.done, so it can never disagree with the game. The only saved field this file adds is
-   state.mapLands (lands whose +50 star bonus was already paid). Loaded after the game scripts. */
+   state.mapLands3 (lands whose +50 star bonus was already paid). Loaded after the game scripts. */
 (function () {
   "use strict";
   if (typeof puzzles === "undefined" || typeof state === "undefined" || typeof showPuzzle !== "function" || typeof setView !== "function") return;
 
-  var LANDS = 3, COUNTS = [34, 33, 33], TOTAL = 100, BONUS = 50;
-  var IMG_W = 1024, IMG_H = 1536, SPACING = 52;
+  var LANDS = 3, COUNTS = [100, 100, 100], TOTAL = 300, BONUS = 50;
+  var IMG_W = 1024, IMG_H = 1536, SPACING = 46, AMP = 30, WAVE = 140;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
   var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];            // every land mixes all modes
   var IMG = ["./land1.webp", "./land2.webp", "./land3.webp"];
   // stone path of each backdrop (pixels of the 1024x1536 picture), bottom -> peak; stages are spaced evenly along it
   var PATHS = [
-    [[560,1345],[558,1300],[500,1245],[420,1200],[350,1150],[330,1110],[400,1090],[480,1060],[560,1030],[640,990],[700,950],[715,900],[680,860],[610,805],[540,765],[430,710],[405,660],[450,620],[530,590],[610,560],[690,520],[680,490],[630,470],[560,440],[500,400],[450,360],[430,335],[500,320],[570,295],[610,270]],
+    [[560,1345],[558,1300],[500,1250],[435,1215],[395,1170],[405,1125],[470,1085],[560,1040],[640,990],[700,950],[715,900],[680,860],[610,805],[540,765],[430,710],[405,660],[450,620],[530,590],[610,560],[690,520],[680,490],[630,470],[560,440],[500,400],[450,360],[430,335],[500,320],[570,295],[610,270]],
     [[390,1450],[430,1345],[445,1250],[470,1180],[540,1120],[600,1060],[580,1000],[520,950],[520,890],[555,830],[620,790],[700,765],[745,710],[720,650],[650,600],[590,560],[580,510],[615,460],[560,425],[490,390],[430,350],[395,300],[370,240],[345,185]],
     [[505,1335],[530,1245],[560,1170],[620,1110],[580,1050],[500,1010],[420,960],[360,910],[345,860],[420,815],[480,780],[525,735],[525,690],[520,650],[500,600],[500,550],[480,500],[500,450],[520,400],[500,360],[430,320],[370,280],[340,235]]
   ];
-  var PLEN = PATHS.map(function (p) { var L = 0; for (var i = 0; i < p.length - 1; i++) L += Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); return L; });
-  function spot(l, k) {                                                // k-th stage of land l -> point on its path
-    var p = PATHS[l], n = COUNTS[l], d = PLEN[l] * k / (n - 1), i = 0, seg;
-    for (; i < p.length - 2; i++) { seg = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); if (d <= seg) break; d -= seg; }
-    seg = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); var t = Math.min(1, d / seg);
-    return [p[i][0] + (p[i + 1][0] - p[i][0]) * t, p[i][1] + (p[i + 1][1] - p[i][1]) * t];
+  // each land's stage line: the stone path (smoothed) with a gentle sideways wiggle that fades in/out at both ends
+  function smooth(p) {                                                  // Catmull-Rom through the hand-placed points
+    var q = [p[0]].concat(p, [p[p.length - 1]]), out = [], i, k;
+    for (i = 1; i < q.length - 2; i++) {
+      var p0 = q[i - 1], p1 = q[i], p2 = q[i + 1], p3 = q[i + 2], n = Math.max(2, Math.floor(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2));
+      for (k = 0; k < n; k++) {
+        var t = k / n, t2 = t * t, t3 = t2 * t, pt = [];
+        for (var j = 0; j < 2; j++) pt.push(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3));
+        out.push(pt);
+      }
+    }
+    out.push(p[p.length - 1]); return out;
+  }
+  var CURVE = PATHS.map(function (p) {
+    var base = smooth(p), cum = [0], i, pts = [], W = 7;
+    for (i = 1; i < base.length; i++) cum.push(cum[i - 1] + Math.hypot(base[i][0] - base[i - 1][0], base[i][1] - base[i - 1][1]));
+    var L = cum[cum.length - 1];
+    for (i = 0; i < base.length; i++) {
+      var a = Math.max(0, i - W), b = Math.min(base.length - 1, i + W), dx = base[b][0] - base[a][0], dy = base[b][1] - base[a][1], dl = Math.hypot(dx, dy) || 1;
+      var env = Math.min(1, cum[i] / 70, (L - cum[i]) / 70), off = AMP * env * Math.sin(2 * Math.PI * cum[i] / WAVE);
+      pts.push([base[i][0] - dy / dl * off, base[i][1] + dx / dl * off]);
+    }
+    var c = [0]; for (i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    return { pts: pts, cum: c, len: c[c.length - 1] };
+  });
+  function spot(l, k) {                                                // k-th stage of land l -> point on its line (equal arc length)
+    var c = CURVE[l], d = c.len * k / (COUNTS[l] - 1), lo = 0, hi = c.cum.length - 1;
+    while (lo < hi - 1) { var mid = (lo + hi) >> 1; if (c.cum[mid] <= d) lo = mid; else hi = mid; }
+    var seg = c.cum[hi] - c.cum[lo] || 1, t = Math.min(1, Math.max(0, (d - c.cum[lo]) / seg));
+    return [c.pts[lo][0] + (c.pts[hi][0] - c.pts[lo][0]) * t, c.pts[lo][1] + (c.pts[hi][1] - c.pts[lo][1]) * t];
   }
 
   /* ---------- text (EN / AR / FR) ---------- */
@@ -123,7 +147,7 @@
 
   function fit() {                                                          // picture scale: stages are never closer than SPACING px
     var vw = stage.clientWidth || window.innerWidth, vh = stage.clientHeight || window.innerHeight;
-    sc = Math.max(vw / IMG_W, vh / IMG_H, SPACING * (COUNTS[land] - 1) / PLEN[land]);
+    sc = Math.max(vw / IMG_W, vh / IMG_H, SPACING * (COUNTS[land] - 1) / CURVE[land].len);
     world.style.width = Math.round(IMG_W * sc) + "px"; world.style.height = Math.round(IMG_H * sc) + "px";
   }
   function nodePos(n) { var s = spot(n.land, n.k); return { x: isRtl() ? IMG_W - s[0] : s[0], y: s[1] }; }
@@ -188,8 +212,8 @@
       var b = el("button", "mp-node " + (done ? "done" : now ? "now" : "locked"));
       b.type = "button"; b.dataset.i = n.i;
       b.style.left = (p.x / IMG_W * 100) + "%"; b.style.top = (p.y / IMG_H * 100) + "%";
-      b.setAttribute("aria-label", tx("level") + " " + (n.i + 1) + " - " + tx(done ? "state_done" : now ? "state_now" : "state_locked"));
-      b.innerHTML = (lock ? '<span class="mp-lock">🔒</span>' : "") + '<span class="mp-num">' + (n.i + 1) + '</span>';
+      b.setAttribute("aria-label", tx("level") + " " + (n.k + 1) + " - " + tx(done ? "state_done" : now ? "state_now" : "state_locked"));
+      b.innerHTML = (lock ? '<span class="mp-lock">🔒</span>' : "") + '<span class="mp-num">' + (n.k + 1) + '</span>';
       b.onclick = function () { tap(n, lock, done); };
       world.appendChild(b);
     });
@@ -212,11 +236,11 @@
   }
 
   function bonus() {
-    if (!Array.isArray(state.mapLands)) state.mapLands = [];
+    if (!Array.isArray(state.mapLands3)) state.mapLands3 = [];
     var got = [];
     for (var l = 0; l < LANDS; l++) {
-      if (state.mapLands.indexOf(l) >= 0 || landDone(l) < COUNTS[l]) continue;
-      state.mapLands.push(l); state.points += BONUS; state.best = Math.max(state.best, state.points); got.push(l);
+      if (state.mapLands3.indexOf(l) >= 0 || landDone(l) < COUNTS[l]) continue;
+      state.mapLands3.push(l); state.points += BONUS; state.best = Math.max(state.best, state.points); got.push(l);
     }
     if (got.length) {
       try { save(); } catch (e) {}
@@ -262,7 +286,7 @@
     if (nodePuz && cur === nodePuz) {
       var ni = -1, ns = nodes.length ? nodes : (nodes = buildNodes());
       for (var i = 0; i < ns.length; i++) if (puzzles[ns[i].id] === nodePuz) ni = i;
-      if (ni >= 0) { eb.textContent = tx("land") + " " + (ns[ni].land + 1) + " · " + lname(ns[ni].land); num.textContent = tx("level") + " " + (ni + 1); }
+      if (ni >= 0) { eb.textContent = tx("land") + " " + (ns[ni].land + 1) + " · " + lname(ns[ni].land); num.textContent = tx("level") + " " + (ns[ni].k + 1) + "/" + COUNTS[ns[ni].land]; }
     } else if (typeof t === "function") eb.textContent = t("dailyLabel");
   }
   // climbing stages: no direct answer reveal (hints still work). Free play / daily keep the Reveal button.

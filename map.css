@@ -12,12 +12,12 @@
 .mp-world.zlock .mp-veil{background:linear-gradient(180deg,#0d0822aa,#0d082277)}
 
 /* stages: number only; locked stages show a lock over the number */
-.mp-node{position:absolute;z-index:2;width:44px;height:44px;margin:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 17px inherit;line-height:1;color:#34445a;background:linear-gradient(180deg,#f8fbff,#c8d3df);box-shadow:0 4px 0 #6e8797,0 7px 12px #172d4770;text-shadow:0 1px 0 #fff;-webkit-tap-highlight-color:transparent}
+.mp-node{position:absolute;z-index:2;width:38px;height:38px;margin:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 15px inherit;line-height:1;color:#34445a;background:linear-gradient(180deg,#f8fbff,#c8d3df);box-shadow:0 4px 0 #6e8797,0 7px 12px #172d4770;text-shadow:0 1px 0 #fff;-webkit-tap-highlight-color:transparent}
 .mp-node .mp-num{line-height:1}
-.mp-node .mp-lock{font-size:11px;line-height:1;margin-bottom:1px;text-shadow:none}
+.mp-node .mp-lock{font-size:10px;line-height:1;margin-bottom:1px;text-shadow:none}
 .mp-node.locked{background:linear-gradient(180deg,#fbfdff,#cbd5df);color:#526477;font-size:15px;box-shadow:0 3px 0 #899cac,0 7px 13px #172d4770}
 .mp-node.done{background:linear-gradient(180deg,#b8f0bd,#43a978);border-color:#f4fff4;color:#fff;box-shadow:0 0 0 3px #d9ffe466,0 4px 0 #27744e,0 8px 14px #172d4770;text-shadow:0 1px 2px #1d5a3d}
-.mp-node.now{width:54px;height:54px;font-size:20px;background:linear-gradient(180deg,#ffe99a,#f7a92e);border-color:#fff;color:#71451b;box-shadow:0 0 0 6px #fff6a866,0 5px 0 #b76c26,0 10px 18px #172d4777;animation:mpPulse 1.6s ease-in-out infinite;z-index:3}
+.mp-node.now{width:48px;height:48px;font-size:18px;background:linear-gradient(180deg,#ffe99a,#f7a92e);border-color:#fff;color:#71451b;box-shadow:0 0 0 6px #fff6a866,0 5px 0 #b76c26,0 10px 18px #172d4777;animation:mpPulse 1.6s ease-in-out infinite;z-index:3}
 .mp-node.pop{animation:mpDone .7s ease}
 @keyframes mpPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.09)}}
 @keyframes mpDone{0%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1)}}
@@ -54,5 +54,5 @@ button.mp-chip{cursor:pointer}
 .mp-zt{flex:1}.mp-zp{color:#facc15;font-weight:800}
 [dir=rtl] .mp-pill,[dir=rtl] .mp-zrow{direction:rtl}
 
-@media(max-width:480px){.mp-hright{gap:6px}.mp-chip{padding:0 8px;font-size:12px}.mp-hb{width:40px;height:40px}.mp-chip{height:40px}.mp-node{width:40px;height:40px;font-size:15px}.mp-node.now{width:50px;height:50px;font-size:18px}.mp-pill{font-size:12px;padding:0 12px}}
+@media(max-width:480px){.mp-hright{gap:6px}.mp-chip{padding:0 8px;font-size:12px}.mp-hb{width:40px;height:40px}.mp-chip{height:40px}.mp-node{width:34px;height:34px;font-size:13px}.mp-node.now{width:44px;height:44px;font-size:16px}.mp-pill{font-size:12px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.mp-node.now,.mp-banner.mp-fade,.mp-node.pop,.mp-world.mp-swap{animation:none}}

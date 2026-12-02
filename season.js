@@ -5,9 +5,9 @@
   var KEY = "es_season";
   var SEASONS = [{ id: "s1", src: "./season1-avatar.webp", name: { en: "Season 1 Completed", ar: "الموسم 1 مكتمل", fr: "Saison 1 terminée" } }];
   var TX = {
-    en: { title: "Season 1 Completed!", sub: "You finished all 100 stages across the 3 lands. A golden Season 1 avatar is yours.", equip: "Equip on my profile", later: "Maybe later", equipped: "Season 1 avatar equipped ✓", close: "Close", pick: "Season avatars", mine: "My avatar" },
-    ar: { title: "اكتمل الموسم 1!", sub: "أنهيت جميع المراحل المئة في المناطق الثلاث. صورة رمزية ذهبية للموسم 1 أصبحت لك.", equip: "استخدمها في ملفي الشخصي", later: "لاحقاً", equipped: "تم تفعيل صورة الموسم 1 ✓", close: "إغلاق", pick: "صور المواسم", mine: "صورتي" },
-    fr: { title: "Saison 1 terminée !", sub: "Vous avez fini les 100 niveaux des 3 régions. Un avatar doré de la saison 1 est à vous.", equip: "L'équiper sur mon profil", later: "Plus tard", equipped: "Avatar saison 1 équipé ✓", close: "Fermer", pick: "Avatars de saison", mine: "Mon avatar" }
+    en: { title: "Season 1 Completed!", sub: "You finished all 300 stages across the 3 lands. A golden Season 1 avatar is yours.", equip: "Equip on my profile", later: "Maybe later", equipped: "Season 1 avatar equipped ✓", close: "Close", pick: "Season avatars", mine: "My avatar" },
+    ar: { title: "اكتمل الموسم 1!", sub: "أنهيت جميع المراحل الـ300 في المناطق الثلاث. صورة رمزية ذهبية للموسم 1 أصبحت لك.", equip: "استخدمها في ملفي الشخصي", later: "لاحقاً", equipped: "تم تفعيل صورة الموسم 1 ✓", close: "إغلاق", pick: "صور المواسم", mine: "صورتي" },
+    fr: { title: "Saison 1 terminée !", sub: "Vous avez fini les 300 niveaux des 3 régions. Un avatar doré de la saison 1 est à vous.", equip: "L'équiper sur mon profil", later: "Plus tard", equipped: "Avatar saison 1 équipé ✓", close: "Fermer", pick: "Avatars de saison", mine: "Mon avatar" }
   };
   function L() { var l = typeof lang === "string" ? lang : (function () { try { return localStorage.getItem("es_lang"); } catch (e) { return "en"; } })(); return TX[l] ? l : "en"; }
   function tr(k) { return TX[L()][k] || TX.en[k]; }
