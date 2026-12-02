@@ -47,3 +47,11 @@
 .tabs.cm-tabs6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:430px}
 .tabs.cm-tabs6 .tab{min-width:0;padding:12px 6px;font-size:13px;white-space:normal;line-height:1.25;overflow:visible}
 @media(max-width:560px){.tabs.cm-tabs6 .tab{padding:12px 4px;font-size:13px}}
+
+/* Stage 9: store avatars (round 192px webp, rarity glow) */
+.st-icon.st-pic{width:60px;height:60px;padding:0;overflow:hidden;border-radius:50%;background:#2a1a4a;box-shadow:0 0 0 2px #7c3aed}
+.st-icon.st-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.st-rar-rare .st-icon.st-pic{box-shadow:0 0 0 2px #38bdf8,0 0 10px #38bdf877}
+.st-rar-epic .st-icon.st-pic{box-shadow:0 0 0 2px #d946ef,0 0 12px #d946ef88}
+.st-rar-legendary .st-icon.st-pic{box-shadow:0 0 0 2px #facc15,0 0 16px #facc15aa}
+.st-tabs{flex-wrap:wrap}

@@ -25,7 +25,7 @@
       attemptsOn: "✓ +3 attempts active", unavailable: "Not available for this puzzle (published before the store opened).",
       revealAsk: "Reveal the answer? You will not be able to earn a reward on this puzzle.",
       revealedNote: "Answer revealed. This puzzle will not give you a reward.", yourCoins: "Your coins",
-      kHint: "Hint", kBoost: "Booster", kReveal: "Reveal", kFrame: "Frame", kBadge: "Badge", kTitle: "Title", kAvatar: "Avatar part", openCreator: "Open avatar creator",
+      kHint: "Hint", kBoost: "Booster", kReveal: "Reveal", kFrame: "Frame", kBadge: "Badge", kTitle: "Title", kAvatar: "Avatar part", openCreator: "Open avatar creator", tAvatars: "Avatars", rCommon: "Common", rRare: "Rare", rEpic: "Epic", rLegendary: "Legendary", avatarsNote: "Prestige avatars cost Community coins (earned by solving and publishing puzzles). They are saved on your account.", equipAvatar: "Use as my avatar", usingAvatar: "Current avatar ✓", avatarOn: "Avatar updated.", descCommon: "A ready-made avatar for your profile.", descRare: "A rare prestige avatar.", descEpic: "An epic prestige avatar for active members.", descLegendary: "The legendary avatar. Only for the most active members.",
       frameDesc: "An avatar frame shown on your profile, in the feed and in rankings.",
       badgeDesc: "A badge shown next to your name.", titleDesc: "A title shown under your name on your profile.",
       err_insufficient_coins: "Not enough coins. Solve or publish puzzles to earn more.", err_already_owned: "You already own this item.",
@@ -52,7 +52,7 @@
       attemptsOn: "✓ +3 محاولات مفعّلة", unavailable: "غير متاح لهذا اللغز (نُشر قبل افتتاح المتجر).",
       revealAsk: "إظهار الجواب؟ لن تتمكن من كسب مكافأة على هذا اللغز.",
       revealedNote: "تم إظهار الجواب. هذا اللغز لن يمنحك مكافأة.", yourCoins: "عملاتك",
-      kHint: "تلميح", kBoost: "دعم", kReveal: "إظهار", kFrame: "إطار", kBadge: "شارة", kTitle: "لقب", kAvatar: "عنصر الصورة", openCreator: "افتح منشئ الصورة",
+      kHint: "تلميح", kBoost: "دعم", kReveal: "إظهار", kFrame: "إطار", kBadge: "شارة", kTitle: "لقب", kAvatar: "عنصر الصورة", openCreator: "افتح منشئ الصورة", tAvatars: "الصور", rCommon: "عادية", rRare: "نادرة", rEpic: "ملحمية", rLegendary: "أسطورية", avatarsNote: "الصور المميزة تُشترى بعملات المجتمع (تُكسب بحل الألغاز ونشرها). تُحفظ في حسابك.", equipAvatar: "استخدمها كصورتي", usingAvatar: "صورتك الحالية ✓", avatarOn: "تم تحديث الصورة.", descCommon: "صورة جاهزة لملفك الشخصي.", descRare: "صورة مميزة نادرة.", descEpic: "صورة ملحمية للأعضاء النشطين.", descLegendary: "الصورة الأسطورية. للأعضاء الأكثر نشاطاً فقط.",
       frameDesc: "إطار للصورة يظهر في ملفك والصفحة والترتيب.",
       badgeDesc: "شارة تظهر بجانب اسمك.", titleDesc: "لقب يظهر تحت اسمك في ملفك.",
       err_insufficient_coins: "لا تملك عملات كافية. حلّ الألغاز أو انشرها لتكسب المزيد.", err_already_owned: "تملك هذا الغرض بالفعل.",
@@ -79,7 +79,7 @@
       attemptsOn: "✓ +3 tentatives actives", unavailable: "Indisponible pour cette énigme (publiée avant l'ouverture de la boutique).",
       revealAsk: "Révéler la réponse ? Vous ne pourrez pas gagner de récompense sur cette énigme.",
       revealedNote: "Réponse révélée. Cette énigme ne donnera pas de récompense.", yourCoins: "Vos pièces",
-      kHint: "Indice", kBoost: "Boost", kReveal: "Révélation", kFrame: "Cadre", kBadge: "Badge", kTitle: "Titre", kAvatar: "Élément d'avatar", openCreator: "Ouvrir le créateur d'avatar",
+      kHint: "Indice", kBoost: "Boost", kReveal: "Révélation", kFrame: "Cadre", kBadge: "Badge", kTitle: "Titre", kAvatar: "Élément d'avatar", openCreator: "Ouvrir le créateur d'avatar", tAvatars: "Avatars", rCommon: "Commun", rRare: "Rare", rEpic: "Épique", rLegendary: "Légendaire", avatarsNote: "Les avatars de prestige s'achètent avec les pièces de la communauté (gagnées en résolvant et publiant des énigmes). Ils sont liés à votre compte.", equipAvatar: "Utiliser comme avatar", usingAvatar: "Avatar actuel ✓", avatarOn: "Avatar mis à jour.", descCommon: "Un avatar prêt à l'emploi pour votre profil.", descRare: "Un avatar de prestige rare.", descEpic: "Un avatar épique pour les membres actifs.", descLegendary: "L'avatar légendaire, pour les membres les plus actifs.",
       frameDesc: "Un cadre d'avatar visible sur votre profil, le fil et les classements.",
       badgeDesc: "Un badge affiché à côté de votre nom.", titleDesc: "Un titre affiché sous votre nom sur votre profil.",
       err_insufficient_coins: "Pas assez de pièces. Résolvez ou publiez des énigmes pour en gagner.", err_already_owned: "Vous possédez déjà cet objet.",
@@ -109,6 +109,14 @@
     badge_fire_streak:   { en: ["Fire Streak Badge"], ar: ["شارة سلسلة النار"], fr: ["Badge Série de feu"] },
     badge_secret_keeper: { en: ["Secret Keeper Badge"], ar: ["شارة حافظ الأسرار"], fr: ["Badge Gardien du secret"] },
     title_puzzle_fan:    { en: ["Puzzle Fan"], ar: ["عاشق الألغاز"], fr: ["Fan d'énigmes"] },
+    avatar_pic_boy:   { en: ["Cool Boy"], ar: ["الولد الأنيق"], fr: ["Garçon cool"] },
+    avatar_pic_girl1: { en: ["Cool Girl"], ar: ["البنت الأنيقة"], fr: ["Fille cool"] },
+    avatar_pic_girl2: { en: ["Hoodie Girl"], ar: ["بنت الهودي"], fr: ["Fille au capuchon"] },
+    avatar_pic_ghost: { en: ["Top Hat Ghost"], ar: ["الشبح بالقبعة"], fr: ["Fantôme au chapeau"] },
+    avatar_pic_panda: { en: ["Shh Panda"], ar: ["باندا الصمت"], fr: ["Panda chut"] },
+    avatar_pic_cat:   { en: ["Gangster Cat"], ar: ["القط الشرس"], fr: ["Chat gangster"] },
+    avatar_pic_cow:   { en: ["Mafia Cow"], ar: ["البقرة الغامضة"], fr: ["Vache mafieuse"] },
+    avatar_pic_king:  { en: ["Shadow King"], ar: ["ملك الظلال"], fr: ["Roi des ombres"] },
     title_emoji_master:  { en: ["Emoji Master"], ar: ["سيد الإيموجي"], fr: ["Maître des emojis"] }
   };
   var BADGES = { badge_lightbulb: "💡", badge_detective: "🕵️", badge_rocket: "🚀", badge_brainiac: "🧠", badge_fire_streak: "🔥", badge_secret_keeper: "🤫" };
@@ -125,10 +133,12 @@
   function iname(it) { var e = ITEMS[it.slug], l = U.lang(); if (AV_NAMES[it.slug]) return AV_NAMES[it.slug][l === "ar" ? 1 : l === "fr" ? 2 : 0]; return e ? (e[l] || e.en)[0] : it.name; }
   function idesc(it) {
     var e = ITEMS[it.slug], l = U.lang();
+    if (it.type === "avatar_pic") return t(RAR_DESC[it.effect] || "descCommon");
     if (e && (e[l] || e.en)[1]) return (e[l] || e.en)[1];
     return it.type === "frame" ? t("frameDesc") : it.type === "badge" ? t("badgeDesc") : it.type === "title" ? t("titleDesc") : (it.description || "");
   }
-  function kindLabel(it) { return t(it.type === "hint" ? "kHint" : it.type === "booster" ? "kBoost" : it.type === "reveal" ? "kReveal" : it.type === "frame" ? "kFrame" : it.type === "badge" ? "kBadge" : it.type === "avatar" ? "kAvatar" : "kTitle"); }
+  var RAR_DESC = { common: "descCommon", rare: "descRare", epic: "descEpic", legendary: "descLegendary" }, RAR_LABEL = { common: "rCommon", rare: "rRare", epic: "rEpic", legendary: "rLegendary" };
+  function kindLabel(it) { if (it.type === "avatar_pic") return t(RAR_LABEL[it.effect] || "rCommon"); return t(it.type === "hint" ? "kHint" : it.type === "booster" ? "kBoost" : it.type === "reveal" ? "kReveal" : it.type === "frame" ? "kFrame" : it.type === "badge" ? "kBadge" : it.type === "avatar" ? "kAvatar" : "kTitle"); }
   function reqId() { try { return crypto.randomUUID(); } catch (e) { return String(Date.now()) + Math.random().toString(16).slice(2); } }
 
   /* ---------------- decorations (used by feed, profiles, rankings) ---------------- */
@@ -190,6 +200,16 @@
       loadStore(render);
     });
   }
+  function myAvatar() { var p = A.getProfile && A.getProfile(); return p ? p.avatar_url : ""; }
+  function picCode(it) { return "ea1:" + String(it.slug).replace(/^avatar_pic_/, ""); }
+  function doEquipPic(it) {
+    if (busy) return; busy = true;
+    rpc("equip_avatar_pic", { p_slug: it.slug }).then(function (r) {
+      busy = false;
+      if (!r.ok) { fail(r); return; }
+      applyProfile(r.profile); U.toast(t("avatarOn")); render();
+    });
+  }
   function doActivate(it) {
     if (busy) return; busy = true;
     rpc("activate_booster", { p_slug: it.slug }).then(function (r) {
@@ -204,7 +224,12 @@
   function itemCard(it, mode) {
     var actions = [];
     var stock = it.stackable ? h("small", { class: "st-stock" }, t("inStock", { n: it.quantity })) : null;
-    if (it.type === "avatar" && it.owned) {
+    if (it.type === "avatar_pic") {
+      if (it.owned) actions.push(myAvatar() === picCode(it)
+        ? h("small", { class: "st-active" }, t("usingAvatar"))
+        : h("button", { class: "primary-btn", type: "button", onclick: function () { doEquipPic(it); } }, t("equipAvatar")));
+      else actions.push(h("button", { class: "primary-btn st-buy", type: "button", onclick: function () { doBuy(it); } }, t("buy") + " · " + it.price + " 🪙"));
+    } else if (it.type === "avatar" && it.owned) {
       actions.push(h("button", { class: "soft-btn", type: "button", onclick: function () { if (window.ESAvatarCreator) window.ESAvatarCreator.open(); } }, "🎨 " + t("openCreator")));
     } else if (mode === "shop") {
       if (it.stackable) actions.push(h("button", { class: "primary-btn st-buy", type: "button", onclick: function () { doBuy(it); } }, t("buy") + " · " + it.price + " 🪙"));
@@ -221,8 +246,10 @@
         ? h("button", { class: "soft-btn", type: "button", onclick: function () { doEquip(it, false); } }, t("equipped") + " · " + t("unequip"))
         : h("button", { class: "soft-btn", type: "button", onclick: function () { doEquip(it, true); } }, t("equip")));
     }
-    return h("div", { class: "st-item" },
-      h("span", { class: "st-icon" }, it.icon || "🎁"),
+    var icon = h("span", { class: "st-icon" }, it.icon || "🎁");
+    if (it.type === "avatar_pic" && window.ESAvatarArt) { icon = h("span", { class: "st-icon st-pic" }); icon.append(window.ESAvatarArt.render(picCode(it))); }
+    return h("div", { class: "st-item" + (it.type === "avatar_pic" ? " st-rar-" + (it.effect || "common") : "") },
+      icon,
       h("div", { class: "st-info" },
         h("strong", null, iname(it)), h("small", null, kindLabel(it) + (stock ? "" : "")), h("p", null, idesc(it)), stock),
       h("div", { class: "st-act" }, actions));
@@ -245,7 +272,7 @@
   function render() {
     if (!visible()) return;
     var head = h("div", { class: "st-balance" }, h("span", null, t("yourCoins")), h("strong", null, "🪙 " + coins()));
-    var tabs = h("div", { class: "chips cm-chips st-tabs" }, [["helps", t("tHelps")], ["style", t("tStyle")], ["mine", t("tMine")]].map(function (x) {
+    var tabs = h("div", { class: "chips cm-chips st-tabs" }, [["helps", t("tHelps")], ["style", t("tStyle")], ["avatars", t("tAvatars")], ["mine", t("tMine")]].map(function (x) {
       return h("button", { class: "chip" + (tab === x[0] ? " on" : ""), type: "button", onclick: function () { tab = x[0]; render(); } }, x[1]);
     }));
     var pane;
@@ -257,8 +284,11 @@
         var list = items.filter(function (i) { return i.stackable; });
         pane = h("div", { class: "sc-body" }, h("div", { class: "st-list" }, list.map(function (i) { return itemCard(i, "shop"); })),
           h("div", { class: "st-rules" }, h("strong", null, t("rulesTitle")), h("ul", null, ["r1", "r2", "r3", "r4"].map(function (k) { return h("li", null, t(k)); }))));
+      } else if (tab === "avatars") {
+        pane = h("div", { class: "sc-body" }, h("p", { class: "cm-note" }, t("avatarsNote")),
+          h("div", { class: "st-list" }, items.filter(function (i) { return i.type === "avatar_pic"; }).map(function (i) { return itemCard(i, "shop"); })));
       } else if (tab === "style") {
-        pane = h("div", { class: "st-list" }, items.filter(function (i) { return !i.stackable; }).map(function (i) { return itemCard(i, "shop"); }));
+        pane = h("div", { class: "st-list" }, items.filter(function (i) { return !i.stackable && i.type !== "avatar_pic"; }).map(function (i) { return itemCard(i, "shop"); }));
       } else {
         var stock = items.filter(function (i) { return i.stackable && i.quantity > 0; });
         var mineStyle = items.filter(function (i) { return !i.stackable && i.owned; });

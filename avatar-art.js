@@ -124,10 +124,22 @@
     return svg;
   }
 
+  /* ---- Stage 9: store avatars. Stored in avatar_url as "ea1:<id>"; drawn as a small cached .webp (192px). ---- */
+  var PICS = ["boy", "girl1", "girl2", "ghost", "panda", "cat", "cow", "king"];
+  function picId(v) { var m = typeof v === "string" && /^ea1:([a-z0-9]{2,8})$/.exec(v); return m && PICS.indexOf(m[1]) >= 0 ? m[1] : null; }
+  function picSrc(id) { return "avatars/" + id + ".webp"; }
+  function pic(id) {
+    var i = document.createElement("img");
+    i.src = picSrc(id); i.alt = ""; i.width = 192; i.height = 192; i.decoding = "async"; i.loading = "lazy"; i.draggable = false;
+    i.setAttribute("translate", "no"); i.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit";
+    return i;
+  }
+
   window.ESAvatarArt = {
+    PICS: PICS, picId: picId, picSrc: picSrc,
     KEYS: KEYS, COUNTS: COUNTS, DEFAULT: DEFAULT, PREMIUM: PREMIUM,
-    isCode: function (v) { return !!parse(v); },
+    isCode: function (v) { return !!parse(v) || !!picId(v); },
     parse: parse, stringify: stringify,
-    render: function (code) { var a = Array.isArray(code) ? code : (parse(code) || DEFAULT); return draw(a); }
+    render: function (code) { var pid = picId(code); if (pid) return pic(pid); var a = Array.isArray(code) ? code : (parse(code) || DEFAULT); return draw(a); }
   };
 })();
