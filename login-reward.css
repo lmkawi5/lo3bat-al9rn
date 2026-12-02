@@ -1,0 +1,53 @@
+/* Emoji Secret - Weekly Login Rewards (dark purple + gold, follows the approved reference design) */
+body.lr-open{overflow:hidden}
+.lr-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:12px;background:#05020cd9;overflow-y:auto;animation:lrFade .25s ease}
+.lr-box{position:relative;width:min(96vw,660px);margin:auto;padding:14px 14px 14px;border-radius:26px;background:linear-gradient(180deg,#3a2579 0%,#241650 55%,#1b1138 100%);border:2px solid #7c4dff;box-shadow:0 0 0 3px #1b1138,0 0 40px #7c3aed77,0 24px 60px #000b;color:#f7f3ff;font-family:inherit}
+.lr-x{position:absolute;top:10px;inset-inline-end:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:2px solid #c4b5fd;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px #0007;display:grid;place-items:center;padding:0}
+.lr-head{display:flex;align-items:center;gap:6px;min-height:150px;padding-inline-end:46px}
+.lr-mascot{width:min(40%,230px);height:auto;flex:none;margin-inline-start:-8px;margin-top:-6px;filter:drop-shadow(0 6px 12px #0008);transform:scaleX(1)}
+[dir=rtl] .lr-mascot{transform:none}
+.lr-title{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center}
+.lr-crown{width:56px;height:auto;margin-bottom:-14px;position:relative;z-index:1;filter:drop-shadow(0 3px 6px #0009)}
+.lr-h{margin:0;padding:12px 16px 14px;border-radius:18px;background:linear-gradient(180deg,#5b2fc9,#3b1b8f);border:2px solid #a78bfa;font-size:clamp(19px,5.4vw,30px);line-height:1.15;font-weight:900;color:#fcd34d;text-shadow:0 3px 0 #7a4a06,0 0 14px #facc1566;max-width:100%;box-shadow:inset 0 2px 0 #ffffff33,0 6px 14px #0006}
+.lr-sub{margin-top:-8px;padding:3px 22px;border-radius:10px;background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fde68a;font-weight:900;font-size:clamp(14px,3.8vw,19px);border:2px solid #c4b5fd;position:relative;z-index:1}
+.lr-tag{margin:6px 4px 10px;text-align:center;color:#e9ddff;font-weight:700;font-size:clamp(13px,3.6vw,16px);line-height:1.5}
+.lr-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 1.55fr;gap:7px;padding:9px;border-radius:18px;background:#1a1036;border:1px solid #4c3a8c;align-items:stretch}
+.lr-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 3px 10px;border-radius:14px;background:linear-gradient(180deg,#4a2f93,#2c1b61);border:2px solid #5b3fb0;text-align:center;min-width:0}
+.lr-day{font-size:clamp(10px,2.5vw,13px);font-weight:800;color:#e9ddff;line-height:1.2;min-height:2.4em;display:flex;align-items:center}
+.lr-ic{width:100%;max-width:62px;height:auto;aspect-ratio:1;object-fit:contain;display:block}
+.lr-amt{font-size:clamp(15px,4vw,20px);font-weight:900;color:#fff;text-shadow:0 2px 0 #1b1138}
+.lr-check,.lr-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}
+.lr-check{background:linear-gradient(180deg,#34d399,#059669);border:2px solid #d1fae5;color:#fff;font-weight:900;font-size:16px;box-shadow:0 2px 6px #0006}
+.lr-dot{border:2px dashed #7c6bc0;opacity:.65}
+.lr-card.now{border-color:#facc15;box-shadow:0 0 0 2px #facc1599,0 0 18px #facc1577;animation:lrPulse 1.8s ease-in-out infinite}
+.lr-claim{margin-top:2px;padding:7px 8px;min-height:34px;max-width:100%;border:0;border-radius:11px;background:linear-gradient(180deg,#fde047,#facc15);color:#1f1235;font:900 12px inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 0 #b7791f}
+.lr-claim:disabled{opacity:.6}
+.lr-grand{border-color:#facc15;background:linear-gradient(180deg,#5a3aa8,#2f1c68);box-shadow:0 0 0 1px #facc1566,0 0 22px #facc1544;padding-bottom:30px}
+.lr-grand .lr-ic{max-width:118px}
+.lr-grand .lr-amt{font-size:clamp(20px,5vw,28px);color:#fde68a}
+.lr-ribbon{position:absolute;inset-inline:6px;bottom:-6px;padding:4px 4px;border-radius:9px;background:linear-gradient(180deg,#fde047,#f59e0b);color:#4a2a05;font-weight:900;font-size:clamp(10px,2.6vw,13px);line-height:1.2;box-shadow:0 3px 8px #0007}
+.lr-foot{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:18px;background:linear-gradient(180deg,#2a1a5c,#1d1242);border:1px solid #4c3a8c}
+.lr-trophy{width:clamp(54px,16vw,100px);height:auto;flex:none;filter:drop-shadow(0 4px 8px #0008)}
+.lr-ft{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;text-align:center}
+.lr-ft strong{color:#fcd34d;font-size:clamp(15px,4.4vw,22px);font-weight:900}
+.lr-ft span{color:#e9ddff;font-size:clamp(11px,3vw,14px);line-height:1.5}
+.lr-cal{flex:none;position:relative;width:clamp(70px,20vw,104px);display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:14px;background:#33206d;border:1px solid #5b3fb0}
+.lr-calimg{width:60%;height:auto}
+.lr-cal b{font-size:20px;color:#fcd34d;line-height:1}
+.lr-cal small{font-size:10px;color:#e9ddff;text-align:center;line-height:1.2}
+/* phones: days 1-6 in two rows of three, Day 7 (Grand Prize) full width underneath */
+@media(max-width:560px){
+  .lr-box{padding:12px 10px}
+  .lr-head{min-height:120px}
+  .lr-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px}
+  .lr-card{padding:7px 3px 9px}
+  .lr-ic{max-width:56px}
+  .lr-grand{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:10px 10px 30px}
+  .lr-grand .lr-day{flex:1 0 100%;justify-content:center;min-height:0}
+  .lr-grand .lr-ic{max-width:84px;order:1}
+  .lr-grand .lr-amt{order:2}
+  .lr-grand .lr-claim,.lr-grand .lr-check,.lr-grand .lr-dot{order:3}
+}
+@keyframes lrFade{from{opacity:0}to{opacity:1}}
+@keyframes lrPulse{50%{box-shadow:0 0 0 3px #facc15cc,0 0 26px #facc1599}}
+@media(prefers-reduced-motion:reduce){.lr-modal,.lr-card.now{animation:none}}
