@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#100b20">
   <meta name="description" content="Emoji Secret — decode the message, create puzzles, and challenge friends.">
@@ -67,7 +68,7 @@
       <button class="tab" data-view="how" data-i18n="tabHow">How to play</button>
     </nav>
 
-    <section id="playView" class="view">
+    <section id="playView" class="view notranslate" translate="no">
       <div class="section-heading">
         <div><span class="eyebrow" data-i18n="dailyLabel">TODAY'S PUZZLE</span><h2 id="catTitle">Emoji</h2></div>
         <span class="level-chip" id="puzzleNumber">#001</span>
@@ -101,7 +102,7 @@
       </div>
     </section>
 
-    <section id="createView" class="view hidden">
+    <section translate="no" id="createView" class="view hidden">
       <div class="section-heading"><div><span class="eyebrow" data-i18n="creatorLabel">MAKE YOUR OWN</span><h2 data-i18n="creatorTitle">Create a secret</h2></div><span class="level-chip">✨</span></div>
       <article class="game-card creator-card">
         <label for="creatorEmoji" data-i18n="emojiLabel">Your emoji clue</label>
@@ -129,6 +130,7 @@
     <footer><span>EMOJI SECRET</span><span data-i18n="footer">A tiny puzzle. A big secret.</span></footer>
   </main>
   <div id="toast" class="toast" role="status"></div>
+  <script src="guard.js"></script>
   <script src="math-data.js"></script>
 <script src="app.js"></script>
   <script src="config.js"></script>
