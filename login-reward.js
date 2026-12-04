@@ -118,6 +118,7 @@
   var promptedFor = "", checking = false, lastId = null;
   function maybeShow() {
     if (checking || modal || !online() || !A.isLoggedIn()) return;
+    if (window.ESSplash && ESSplash.active()) return;                  // wait for the title screen to leave
     checking = true;
     call("get_login_reward").then(function (r) {
       checking = false;
@@ -135,6 +136,7 @@
 
   var p0 = A.getProfile && A.getProfile(); lastId = p0 ? p0.id : null;
   A.onChange(function (p) { var id = p ? p.id : null; if (id && id !== lastId) setTimeout(maybeShow, 700); lastId = id; });
+  document.addEventListener("es-splash-done", function () { setTimeout(maybeShow, 500); });
   window.addEventListener("online", function () { setTimeout(maybeShow, 500); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) maybeShow(); });
   if (document.readyState === "complete") setTimeout(maybeShow, 600); else window.addEventListener("load", function () { setTimeout(maybeShow, 600); });
