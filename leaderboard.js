@@ -106,7 +106,10 @@
   /* ---------------- rendering ---------------- */
   function openProfile(u) { if (window.ESSocial && window.ESSocial.openProfile) window.ESSocial.openProfile(u); }
 
-  function crown(rank) { return h("span", { class: "lb-crown c" + rank }, "👑", h("b", null, String(rank))); }
+  function crown(rank, big) {
+    var i = new Image(); i.className = "lb-crown c" + rank; i.alt = ""; i.decoding = "async"; i.draggable = false;
+    i.src = "rewards/lb-" + (big ? "crown" : "rc") + rank + ".webp"; return i;
+  }
   function row(it, me) {
     var name = it.display_name || it.username, rank = Number(it.rank) || 0;
     var ST = window.ESStore, bd = ST ? ST.badge(it.equipped_badge) : "", fx = ST ? ST.frameClass(it.equipped_frame) : "";
@@ -124,7 +127,7 @@
     var name = it.display_name || it.username, rank = Number(it.rank) || 0;
     var av = U.avatar(it.avatar_url, name); av.classList.add("lb-pod-av");
     return h("button", { class: "lb-pod p" + rank + (me && it.profile_id === me.id ? " me" : ""), type: "button", onclick: function () { openProfile(it.username); } },
-      crown(rank), h("span", { class: "lb-ring" }, av),
+      crown(rank, true), h("span", { class: "lb-ring" }, av),
       h("span", { class: "lb-plate" }, h("strong", null, name), h("span", { class: "lb-pp" }, fmt(it.points), h("i", null, "🏆"))));
   }
   function podium(items, me) {
@@ -141,9 +144,9 @@
     var parts = [];
 
     parts.push(h("div", { class: "lb-hero" },
-      h("img", { class: "lb-trophy", src: "rewards/trophy.webp", alt: "", width: 104, height: 96, decoding: "async" }),
-      h("h2", { class: "lb-ribbon" }, t("title")),
-      h("p", { class: "lb-sub" }, t("sub")),
+      h("img", { class: "lb-trophy", src: "rewards/lb-trophy.webp", alt: "", width: 352, height: 138, decoding: "async" }),
+      h("div", { class: "lb-ribbon" }, h("h2", null, t("title"))),
+      h("p", { class: "lb-sub" }, h("i", null), t("sub"), h("i", null)),
       h("div", { class: "cm-headbtns lb-tools" }, window.ESFriends ? window.ESFriends.button() : null,
         h("button", { class: "soft-btn lb-refresh", type: "button", "aria-label": t("refresh"), onclick: load }, "↻"))));
 
