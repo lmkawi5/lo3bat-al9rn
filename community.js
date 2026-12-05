@@ -410,6 +410,7 @@
     if (it._open) { renderComments(); if (!it._comments) fetchComments(); }
 
     return h("article", { class: "game-card cm-card" },
+      h("div", { class: "cm-deco", "aria-hidden": "true" }, h("i", { class: "q1" }, "?"), h("i", { class: "q2" }, "?"), h("i", { class: "p1" }, "🧩"), h("i", { class: "p2" }, "🧩")),
       h("div", { class: "cm-head" },
         decoAvatar(it.creator_avatar_url, name, it.creator_frame),
         h("button", { class: "cm-who cm-link", type: "button", onclick: function () { openProfile(it.creator_username); } },

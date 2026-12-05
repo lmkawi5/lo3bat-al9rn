@@ -74,3 +74,47 @@
 .sc-ntext strong{font-size:13px;line-height:1.4;font-weight:600}
 .sc-ntext em{font-style:normal;color:#c9bfda;font-size:12px;line-height:1.4;word-break:break-word}
 .sc-ntext small{color:var(--muted);font-size:11px}
+
+/* ===== puzzle card: neon "frame" look (approved mockup) ===== */
+.cm-card{position:relative;overflow:hidden;isolation:isolate;padding:18px 16px 20px;gap:10px;border-radius:30px;border:2px solid #a56bff;
+  background:radial-gradient(60% 40% at 50% 38%,#6a2fe066,transparent 70%),linear-gradient(180deg,#26106b,#160a45);
+  box-shadow:0 0 0 3px #2f1780,0 0 28px #8b3dffaa,0 18px 40px #000a,inset 0 0 40px #7c3aed44}
+.cm-card>*{position:relative;z-index:1;order:5}
+/* gold + violet swooshes in the bottom corners */
+.cm-card::before,.cm-card::after{content:"";position:absolute;bottom:0;width:min(34%,150px);height:56px;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 100% 100% at 100% 0,transparent 0 80%,#facc15 81% 86%,#8b3dff 87%,#4c1d95 100%)}
+.cm-card::before{left:0}
+.cm-card::after{right:0;transform:scaleX(-1)}
+/* decor: faint ? and puzzle pieces */
+.cm-deco{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;overflow:hidden;order:0!important}
+.cm-deco i{position:absolute;font-style:normal;font-weight:900;color:#8b5cf6;opacity:.35;filter:blur(.4px)}
+.cm-deco .q1{right:7%;top:30%;font-size:64px}
+.cm-deco .q2{left:5%;bottom:24%;font-size:56px}
+.cm-deco .p1{left:8%;top:30%;font-size:50px;filter:grayscale(1) sepia(1) hue-rotate(215deg) saturate(3.5) brightness(.9);opacity:.6;transform:rotate(-18deg)}
+.cm-deco .p2{right:6%;bottom:22%;font-size:50px;filter:grayscale(1) sepia(1) hue-rotate(215deg) saturate(3.5) brightness(.9);opacity:.6;transform:rotate(16deg)}
+.cm-head{order:0;align-items:flex-start;flex-direction:row}
+.cm-av{width:52px;height:52px;border:2px solid #c9a6ff;box-shadow:0 0 14px #a56bff}
+.cm-who strong{font-size:17px;font-weight:900;color:#fff}
+.cm-who small{color:#bfb0e6;font-size:12px}
+.cm-head .difficulty{padding:7px 16px;border-radius:12px;background:linear-gradient(180deg,#1f9a4b,#0d6b32);border:0;color:#fff;font-size:15px;letter-spacing:0;font-weight:900;box-shadow:0 3px 8px #0007,inset 0 1px 0 #ffffff44}
+/* big clue with burst */
+.cm-emojis{order:1;position:relative;margin:14px 0 2px;padding:18px 0 14px;font-size:clamp(54px,15vw,80px);color:#fff;text-shadow:0 4px 0 #1b0b4d,0 0 24px #a56bff88}
+.cm-emojis::before{content:"?";position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:-1;font-size:96px;line-height:1;font-weight:900;letter-spacing:0;color:#9d6bff;
+  text-shadow:0 0 30px #a56bff}
+.cm-emojis.text{font-size:clamp(34px,10vw,56px);font-weight:900;letter-spacing:0;line-height:1.25;padding-top:56px}
+.cm-emojis:not(.text){padding-top:40px}
+.cm-emojis::after{content:"";position:absolute;left:12%;right:12%;bottom:-6px;height:4px;border-radius:50%;background:linear-gradient(90deg,transparent,#a56bff,transparent);box-shadow:0 0 12px #a56bff}
+.cm-title{order:2;font-size:15px;font-weight:700;color:#c8bbe8;margin-top:6px}
+.cm-desc{order:3}
+.cm-status{order:4}
+/* bottom pills */
+.cm-actions{order:9;gap:10px;margin-top:6px}
+.cm-act{min-height:46px;padding:8px 18px;border:2px solid #5c3fb0;background:#1d0f55cc;color:#e9ddff;font:800 15px/1 inherit;font-family:inherit;border-radius:999px;box-shadow:inset 0 1px 0 #ffffff22}
+.cm-act.on{background:linear-gradient(180deg,#8b4dff,#6a2fe0);border-color:#b48cff;color:#fff;box-shadow:0 0 16px #8b4dff88,inset 0 1px 0 #ffffff55}
+.cm-act.ghost,.cm-act.static{color:#cbbbf2}
+/* answer area + tools keep the arcade look */
+.cm-card .answer-form input{min-height:54px;border-radius:20px;border:2px solid #8b5cf6;background:#0f0733}
+.cm-card .answer-form .primary-btn{min-height:54px;border-radius:20px}
+.cm-card .game-tools .soft-btn{border:2px solid #ff3d9a;border-radius:18px;background:linear-gradient(180deg,#3a1480,#240a5e);color:#ffd93b;font-weight:900}
+.cm-comments{border-top-color:#4a2fa0}
+@media(max-width:420px){.cm-actions{gap:6px}.cm-act{padding:8px 11px;font-size:14px;min-height:42px}}
