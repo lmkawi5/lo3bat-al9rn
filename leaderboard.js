@@ -11,7 +11,7 @@
   /* ---------------- translations ---------------- */
   var S = {
     en: {
-      tab: "Ranking", eyebrow: "LEADERBOARD", title: "Top players",
+      tab: "Ranking", seg_comm: "Community", seg_play: "Play", sub: "Top players of Emoji Secret", note_play: "Points earned on the level map and in every puzzle type.", noRank_play: "Solve puzzles (map or free play) to enter this ranking!", pts_t: "Points", eyebrow: "LEADERBOARD", title: "Top players",
       m_global: "All time", m_weekly: "This week", m_monthly: "This month", m_friends: "Friends",
       note_global: "Total points of all players.", note_weekly: "Points earned since Monday 00:00 (UTC).",
       note_monthly: "Points earned since the 1st of the month (UTC).", note_friends: "You, your friends and the players you follow.",
@@ -25,7 +25,7 @@
       err_invalid_session: "Your session expired. Please log in again."
     },
     ar: {
-      tab: "الترتيب", eyebrow: "لوحة الصدارة", title: "أفضل اللاعبين",
+      tab: "الترتيب", seg_comm: "المجتمع", seg_play: "اللعب", sub: "أقوى اللاعبين في لعبة Emoji Secret", note_play: "النقاط المحصَّلة في خريطة المراحل وفي كل أنواع الألغاز.", noRank_play: "حلّ ألغازاً (الخريطة أو اللعب الحر) لتدخل هذا الترتيب!", pts_t: "نقاط", eyebrow: "لوحة الصدارة", title: "أفضل اللاعبين",
       m_global: "الإجمالي", m_weekly: "هذا الأسبوع", m_monthly: "هذا الشهر", m_friends: "الأصدقاء",
       note_global: "مجموع نقاط جميع اللاعبين.", note_weekly: "النقاط المكتسبة منذ يوم الاثنين 00:00 (بالتوقيت العالمي).",
       note_monthly: "النقاط المكتسبة منذ بداية الشهر (بالتوقيت العالمي).", note_friends: "أنت وأصدقاؤك واللاعبون الذين تتابعهم.",
@@ -39,7 +39,7 @@
       err_invalid_session: "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى."
     },
     fr: {
-      tab: "Classement", eyebrow: "CLASSEMENT", title: "Meilleurs joueurs",
+      tab: "Classement", seg_comm: "Communauté", seg_play: "Jeu", sub: "Les meilleurs joueurs d'Emoji Secret", note_play: "Points gagnés sur la carte et dans tous les types d'énigmes.", noRank_play: "Résolvez des énigmes (carte ou jeu libre) pour entrer dans ce classement !", pts_t: "Points", eyebrow: "CLASSEMENT", title: "Meilleurs joueurs",
       m_global: "Global", m_weekly: "Semaine", m_monthly: "Mois", m_friends: "Amis",
       note_global: "Total des points de tous les joueurs.", note_weekly: "Points gagnés depuis lundi 00:00 (UTC).",
       note_monthly: "Points gagnés depuis le 1er du mois (UTC).", note_friends: "Vous, vos amis et les joueurs que vous suivez.",
@@ -64,8 +64,9 @@
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
   }
   var MODES = ["global", "weekly", "monthly", "friends"];
-  var VIEWS = { global: "leaderboard_global", weekly: "leaderboard_weekly", monthly: "leaderboard_monthly" };
-  var st = { mode: "global", items: [], mine: null, loading: false, failed: "", reqId: 0 };
+  var VIEWS = { global: "leaderboard_global", weekly: "leaderboard_weekly", monthly: "leaderboard_monthly", play: "leaderboard_play" };
+  var ICON = { global: "🏆", weekly: "📅", monthly: "🗓️", friends: "👥" };
+  var st = { mode: "global", comm: "global", items: [], mine: null, loading: false, failed: "", reqId: 0 };
   var view = h("section", { id: "leaderboardView", class: "view hidden" });
   var tabBtn = null, tabLabel = null;
   function visible() { return !view.classList.contains("hidden"); }
@@ -81,7 +82,7 @@
       });
     } else {
       var v = VIEWS[st.mode], cols = "profile_id,username,display_name,avatar_url,points,rank" + (st.mode === "global" ? ",wins_count" : "");
-      var list = rest(v + "?select=" + cols + "&order=rank.asc,username.asc&limit=" + TOP + (st.mode === "global" ? "&points=gt.0" : ""));
+      var list = rest(v + "?select=" + cols + "&order=rank.asc,username.asc&limit=" + TOP + ((st.mode === "global" || st.mode === "play") ? "&points=gt.0" : ""));
       var mine = me ? rest(v + "?select=" + cols + "&profile_id=eq." + encodeURIComponent(me.id)) : Promise.resolve([]);
       p = Promise.all([list, mine]).then(function (res) {
         if (!Array.isArray(res[0])) return { error: "network" };
@@ -105,32 +106,55 @@
   /* ---------------- rendering ---------------- */
   function openProfile(u) { if (window.ESSocial && window.ESSocial.openProfile) window.ESSocial.openProfile(u); }
 
+  function crown(rank) { return h("span", { class: "lb-crown c" + rank }, "👑", h("b", null, String(rank))); }
   function row(it, me) {
     var name = it.display_name || it.username, rank = Number(it.rank) || 0;
-    var medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : String(rank);
     var ST = window.ESStore, bd = ST ? ST.badge(it.equipped_badge) : "", fx = ST ? ST.frameClass(it.equipped_frame) : "";
     var av = U.avatar(it.avatar_url, name); if (fx) av.classList.add(fx);
-    var sub = "@" + it.username + (it.wins_count != null ? " · 🏆 " + it.wins_count : "");
+    var sub = it.wins_count != null ? "@" + it.username + " · 🏆 " + it.wins_count : "";
     return h("button", { class: "lb-row" + (me && it.profile_id === me.id ? " me" : "") + (rank >= 1 && rank <= 3 ? " top" + rank : ""),
       type: "button", onclick: function () { openProfile(it.username); } },
-      h("span", { class: "lb-rank" }, medal),
+      h("span", { class: "lb-rank" }, rank >= 1 && rank <= 3 ? crown(rank) : "#" + rank),
       av,
-      h("span", { class: "lb-who" }, h("strong", null, (bd ? bd + " " : "") + name), h("small", null, sub)),
-      h("span", { class: "lb-pts" }, fmt(it.points), h("small", null, t("pts"))));
+      h("span", { class: "lb-who" }, h("strong", null, (bd ? bd + " " : "") + name), sub ? h("small", { dir: "ltr" }, sub) : null),
+      h("span", { class: "lb-pts" }, fmt(it.points), h("i", { "aria-label": t("pts_t") }, "🏆")),
+      h("span", { class: "lb-go", "aria-hidden": "true" }, "›"));
+  }
+  function pod(it, me) {
+    var name = it.display_name || it.username, rank = Number(it.rank) || 0;
+    var av = U.avatar(it.avatar_url, name); av.classList.add("lb-pod-av");
+    return h("button", { class: "lb-pod p" + rank + (me && it.profile_id === me.id ? " me" : ""), type: "button", onclick: function () { openProfile(it.username); } },
+      crown(rank), h("span", { class: "lb-ring" }, av),
+      h("span", { class: "lb-plate" }, h("strong", null, name), h("span", { class: "lb-pp" }, fmt(it.points), h("i", null, "🏆"))));
+  }
+  function podium(items, me) {
+    var top = items.filter(function (x) { return Number(x.rank) >= 1 && Number(x.rank) <= 3; }).slice(0, 3), by = {};
+    top.forEach(function (x, k) { by[k + 1] = x; });                 // k+1 = position on the podium (ties keep list order)
+    var order = [2, 1, 3].filter(function (p) { return by[p]; });
+    if (!order.length) return null;
+    return h("div", { class: "lb-podium", dir: "ltr" }, order.map(function (p) { var o = by[p]; o = Object.assign({}, o, { rank: p }); return pod(o, me); }),
+      h("span", { class: "lb-base" }));
   }
 
   function paint() {
     var me = currentUser();
     var parts = [];
 
-    parts.push(h("div", { class: "section-heading" },
-      h("div", null, h("span", { class: "eyebrow" }, t("eyebrow")), h("h2", null, t("title"))),
-      h("div", { class: "cm-headbtns" }, window.ESFriends ? window.ESFriends.button() : null,
+    parts.push(h("div", { class: "lb-hero" },
+      h("img", { class: "lb-trophy", src: "rewards/trophy.webp", alt: "", width: 104, height: 96, decoding: "async" }),
+      h("h2", { class: "lb-ribbon" }, t("title")),
+      h("p", { class: "lb-sub" }, t("sub")),
+      h("div", { class: "cm-headbtns lb-tools" }, window.ESFriends ? window.ESFriends.button() : null,
         h("button", { class: "soft-btn lb-refresh", type: "button", "aria-label": t("refresh"), onclick: load }, "↻"))));
 
-    parts.push(h("div", { class: "chips cm-chips" }, MODES.map(function (m) {
-      return h("button", { class: "chip" + (m === st.mode ? " on" : ""), type: "button",
-        onclick: function () { st.mode = m; load(); } }, t("m_" + m));
+    parts.push(h("div", { class: "lb-seg" }, [["comm", "💬"], ["play", "🗺️"]].map(function (x) {
+      var on = (x[0] === "play") === (st.mode === "play");
+      return h("button", { class: "lb-segbtn" + (on ? " on" : ""), type: "button", onclick: function () {
+        if (on) return; st.mode = x[0] === "play" ? "play" : st.comm; load(); } }, x[1] + " " + t("seg_" + x[0]));
+    })));
+    if (st.mode !== "play") parts.push(h("div", { class: "lb-tabs" }, MODES.map(function (m) {
+      return h("button", { class: "lb-tab" + (m === st.mode ? " on" : ""), type: "button",
+        onclick: function () { st.mode = m; st.comm = m; load(); } }, h("span", null, t("m_" + m)), h("i", null, ICON[m]));
     })));
     parts.push(h("p", { class: "lb-note" }, t("note_" + st.mode)));
 
@@ -157,6 +181,7 @@
         h("button", { class: "soft-btn", type: "button", onclick: load }, t("retry"))));
     } else if (!st.items.length) parts.push(h("div", { class: "cm-empty" }, t("empty")));
     else {
+      var pd = podium(st.items, me); if (pd) parts.push(pd);
       parts.push(h("div", { class: "lb-list" }, st.items.map(function (it) { return row(it, me); })));
       if (st.mode === "friends" && st.items.length <= 1) parts.push(h("p", { class: "lb-note" }, t("emptyFriends")));
     }

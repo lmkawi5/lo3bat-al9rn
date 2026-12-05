@@ -80,6 +80,7 @@ if(!Array.isArray(state.done))state.done=[];
 if(!Number.isFinite(state.points))state.points=0;
 if(!Number.isFinite(state.solved))state.solved=0;
 if(!Number.isFinite(state.best))state.best=0;
+if(!Number.isFinite(state.earned))state.earned=Math.max(state.best,state.points);
 if(!Number.isFinite(state.streak))state.streak=0;
 if(!Number.isFinite(state.reveals)||state.reveals<0)state.reveals=2;state.reveals=Math.floor(state.reveals);
 /* v25: Logic + Pictures were removed and Math added, so puzzle positions moved. Old "done" positions (0-59 = original list, 60+ = Words) are remapped once; Logic ones are dropped. */
@@ -119,7 +120,7 @@ function dailyList(){let seed=+todayKey.replace(/-/g,"");const rnd=()=>(seed=(se
 function dailySummary(){const r=state.daily.r,sc=r.filter(Boolean).length,sq=r.map(x=>x?"🟩":"🟥").join("");
  $("pic").innerHTML=`<div class="sum"><div class="big">${sc}/5</div><div>${sq}</div><button class="primary-btn" id="shareRes">↗ ${t("share")}</button><p>${t("comeBack")}</p></div>`;
  $("shareRes").onclick=()=>shareText(`Emoji Secret 🤫 ${todayKey}\n${sc}/5 ${sq}`,location.origin+location.pathname)}
-function award(pts,id){state.points+=pts;state.solved+=1;state.best=Math.max(state.best,state.points);if(state.lastSolved!==todayKey){state.streak=state.lastSolved===yesterdayKey?state.streak+1:1;state.lastSolved=todayKey}if(id>=0)state.done.push(id);save()}
+function award(pts,id){state.points+=pts;state.solved+=1;state.best=Math.max(state.best,state.points);if(state.lastSolved!==todayKey){state.streak=state.lastSolved===yesterdayKey?state.streak+1:1;state.lastSolved=todayKey}state.earned=(state.earned||0)+pts;if(id>=0)state.done.push(id);save();try{window.ESPlaySync&&window.ESPlaySync.kick()}catch(e){}}
 function renderFilters(){
  $("lvlChips").classList.toggle("hidden",cat==="daily");
  $("catChips").innerHTML=Object.keys(CATS).map(c=>`<button class="chip${c===cat&&!activeShared?" on":""}" data-c="${c}">${CATS[c]} ${t("cat_"+c)}</button>`).join("");

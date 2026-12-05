@@ -243,7 +243,7 @@
     var got = [];
     for (var l = 0; l < LANDS; l++) {
       if (state.mapLands3.indexOf(l) >= 0 || landDone(l) < COUNTS[l]) continue;
-      state.mapLands3.push(l); state.points += BONUS; state.best = Math.max(state.best, state.points); got.push(l);
+      state.mapLands3.push(l); state.points += BONUS; state.earned = (state.earned || 0) + BONUS; state.best = Math.max(state.best, state.points); got.push(l);
     }
     if (got.length) {
       try { save(); } catch (e) {}

@@ -1,12 +1,12 @@
 /* Emoji Secret - question screen (stages, daily challenge, free play) in the "arcade" look of the approved mockup.
    Scoped to body[data-screen=level|daily|free] so the map, store, community, ranking... are untouched. */
-body[data-screen="level"],body[data-screen="daily"],body[data-screen="free"]{
+body[data-screen="level"],body[data-screen="daily"],body[data-screen="free"],body[data-screen="leaderboard"]{
   background:radial-gradient(80% 30% at 50% 100%,#8a2fff55 0%,transparent 70%),radial-gradient(70% 36% at 85% 0%,#7c3aed66 0%,transparent 70%),radial-gradient(60% 40% at 0% 45%,#5b21b655 0%,transparent 70%),linear-gradient(180deg,#2a1070 0%,#1a0b4e 45%,#12073a 100%)}
-body[data-screen="level"] .ambient,body[data-screen="daily"] .ambient,body[data-screen="free"] .ambient{display:none}
+body[data-screen="level"] .ambient,body[data-screen="daily"] .ambient,body[data-screen="free"] .ambient,body[data-screen="leaderboard"] .ambient{display:none}
 
 /* decorative art (injected by level.js): castle, floating ? cubes, peeking emoji */
 .lv-deco{display:none;position:fixed;top:0;left:50%;width:min(100vw,760px);height:100%;transform:translateX(-50%);pointer-events:none;z-index:0;--u:calc(min(100vw,760px)/1086)}
-body[data-screen="level"] .lv-deco,body[data-screen="daily"] .lv-deco,body[data-screen="free"] .lv-deco{display:block}
+body[data-screen="level"] .lv-deco,body[data-screen="daily"] .lv-deco,body[data-screen="free"] .lv-deco,body[data-screen="leaderboard"] .lv-deco{display:block}
 .lv-deco img{position:absolute;display:block;height:auto;opacity:.95}
 .lv-castle{top:calc(var(--u)*195);right:0;width:calc(var(--u)*80*1.2)}
 .lv-cube1{top:calc(var(--u)*115);left:calc(var(--u)*215);width:calc(var(--u)*105*1.1);animation:lvBob 6s ease-in-out infinite}
@@ -17,29 +17,27 @@ body[data-screen="level"] .lv-deco,body[data-screen="daily"] .lv-deco,body[data-
 .shell,.topbar{position:relative;z-index:1}
 
 /* top bar: glossy purple pills like the mockup */
-body[data-screen="level"] .topbar,body[data-screen="daily"] .topbar,body[data-screen="free"] .topbar{border-bottom:0;height:auto;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:6px}
-body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill,
-body[data-screen="level"] .topbar select,body[data-screen="daily"] .topbar select,body[data-screen="free"] .topbar select,
-body[data-screen="level"] .topbar .acct-btn,body[data-screen="daily"] .topbar .acct-btn,body[data-screen="free"] .topbar .acct-btn{
+body[data-screen="level"] .topbar,body[data-screen="daily"] .topbar,body[data-screen="free"] .topbar,body[data-screen="leaderboard"] .topbar{border-bottom:0;height:auto;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:6px}
+body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill,body[data-screen="level"] .topbar select,body[data-screen="daily"] .topbar select,body[data-screen="free"] .topbar select,body[data-screen="level"] .topbar .acct-btn,body[data-screen="daily"] .topbar .acct-btn,body[data-screen="free"] .topbar .acct-btn,body[data-screen="leaderboard"] .points-pill,body[data-screen="leaderboard"] .topbar select,body[data-screen="leaderboard"] .topbar .acct-btn{
   background:linear-gradient(180deg,#4b2a9e,#2d1a68);border:2px solid #7c5cf0;border-radius:16px;color:#fff;font-weight:800;box-shadow:0 4px 12px #0007,inset 0 1px 0 #ffffff3a}
-body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill{font-size:16px;padding:8px 12px}
+body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill,body[data-screen="leaderboard"] .points-pill{font-size:16px;padding:8px 12px}
 @media(max-width:480px){
-  body[data-screen="level"] .brand span:not(.brand-mark),body[data-screen="daily"] .brand span:not(.brand-mark),body[data-screen="free"] .brand span:not(.brand-mark){display:block;font-size:13px;line-height:1.05;font-weight:900;letter-spacing:.5px;color:#ffd93b;text-shadow:0 2px 0 #7a4a06;width:min-content}
-  body[data-screen="level"] .brand span:not(.brand-mark) b,body[data-screen="daily"] .brand span:not(.brand-mark) b,body[data-screen="free"] .brand span:not(.brand-mark) b{color:#fff}
-  body[data-screen="level"] .brand,body[data-screen="daily"] .brand,body[data-screen="free"] .brand{gap:6px}
-  body[data-screen="level"] .dr-lead,body[data-screen="daily"] .dr-lead,body[data-screen="free"] .dr-lead{gap:6px}
-  body[data-screen="level"] .topbar,body[data-screen="daily"] .topbar,body[data-screen="free"] .topbar{padding-inline:10px}
-  body[data-screen="level"] .top-actions,body[data-screen="daily"] .top-actions,body[data-screen="free"] .top-actions{gap:6px}
-  body[data-screen="level"] .topbar select,body[data-screen="daily"] .topbar select,body[data-screen="free"] .topbar select{padding:8px 6px}
+  body[data-screen="level"] .brand span:not(.brand-mark),body[data-screen="daily"] .brand span:not(.brand-mark),body[data-screen="free"] .brand span:not(.brand-mark),body[data-screen="leaderboard"] .brand span:not(.brand-mark){display:block;font-size:13px;line-height:1.05;font-weight:900;letter-spacing:.5px;color:#ffd93b;text-shadow:0 2px 0 #7a4a06;width:min-content}
+  body[data-screen="level"] .brand span:not(.brand-mark) b,body[data-screen="daily"] .brand span:not(.brand-mark) b,body[data-screen="free"] .brand span:not(.brand-mark) b,body[data-screen="leaderboard"] .brand span:not(.brand-mark) b{color:#fff}
+  body[data-screen="level"] .brand,body[data-screen="daily"] .brand,body[data-screen="free"] .brand,body[data-screen="leaderboard"] .brand{gap:6px}
+  body[data-screen="level"] .dr-lead,body[data-screen="daily"] .dr-lead,body[data-screen="free"] .dr-lead,body[data-screen="leaderboard"] .dr-lead{gap:6px}
+  body[data-screen="level"] .topbar,body[data-screen="daily"] .topbar,body[data-screen="free"] .topbar,body[data-screen="leaderboard"] .topbar{padding-inline:10px}
+  body[data-screen="level"] .top-actions,body[data-screen="daily"] .top-actions,body[data-screen="free"] .top-actions,body[data-screen="leaderboard"] .top-actions{gap:6px}
+  body[data-screen="level"] .topbar select,body[data-screen="daily"] .topbar select,body[data-screen="free"] .topbar select,body[data-screen="leaderboard"] .topbar select{padding:8px 6px}
 }
 
 /* back to map */
-body[data-screen="level"] .dr-back-btn,body[data-screen="daily"] .dr-back-btn,body[data-screen="free"] .dr-back-btn{padding:11px 20px;border:2px solid #facc15;border-radius:18px;background:linear-gradient(180deg,#3a2284,#24145c);color:#ffd93b;font-size:16px;font-weight:900;box-shadow:0 4px 12px #0007,inset 0 1px 0 #ffffff33}
-body[data-screen="level"] .dr-back,body[data-screen="daily"] .dr-back,body[data-screen="free"] .dr-back{margin:6px 0 10px}
+body[data-screen="level"] .dr-back-btn,body[data-screen="daily"] .dr-back-btn,body[data-screen="free"] .dr-back-btn,body[data-screen="leaderboard"] .dr-back-btn{padding:11px 20px;border:2px solid #facc15;border-radius:18px;background:linear-gradient(180deg,#3a2284,#24145c);color:#ffd93b;font-size:16px;font-weight:900;box-shadow:0 4px 12px #0007,inset 0 1px 0 #ffffff33}
+body[data-screen="level"] .dr-back,body[data-screen="daily"] .dr-back,body[data-screen="free"] .dr-back,body[data-screen="leaderboard"] .dr-back{margin:6px 0 10px}
 
 /* heading: region line, level pill, plaque with stars */
 #playView .section-heading{align-items:flex-start;margin-bottom:0}
-body[data-screen="level"] #playView .eyebrow,body[data-screen="daily"] #playView .eyebrow,body[data-screen="free"] #playView .eyebrow{color:#d9a8ff;font-size:14px;letter-spacing:0;font-weight:800;display:block;margin:6px 4px 10px}
+body[data-screen="level"] #playView .eyebrow,body[data-screen="daily"] #playView .eyebrow,body[data-screen="free"] #playView .eyebrow,body[data-screen="leaderboard"] #playView .eyebrow{color:#d9a8ff;font-size:14px;letter-spacing:0;font-weight:800;display:block;margin:6px 4px 10px}
 body[data-screen="level"] #playView .level-chip{margin-top:0;padding:10px 14px;border-radius:16px;border:2px solid #7c5cf0;background:linear-gradient(180deg,#4b2a9e,#2d1a68);color:#fff;font-size:15px;font-weight:900;box-shadow:0 4px 12px #0007,inset 0 1px 0 #ffffff33;white-space:nowrap}
 body[data-screen="level"] #playView .level-chip::before{content:"🏆 "}
 #catTitle{display:inline-flex;align-items:center;gap:12px;margin:0;padding:8px 26px 10px;border-radius:20px 20px 0 0;border:2px solid #9b6cff;border-bottom:0;background:linear-gradient(180deg,#5326c2,#33177f);font-size:clamp(22px,6.4vw,32px);font-weight:900;color:#fff;text-shadow:0 3px 0 #1b0b4d;position:relative;z-index:2;margin-bottom:-2px}
@@ -84,11 +82,11 @@ body[data-screen="level"] #playView .level-chip::before{content:"🏆 "}
 #playView .stat-card strong{font-size:34px;font-weight:900;line-height:1.1}
 #playView .stat-card small{color:#e3d5ff;font-size:14px;font-weight:700}
 /* footer */
-body[data-screen="level"] footer,body[data-screen="daily"] footer,body[data-screen="free"] footer{border-top:2px solid #6d3fd0;color:#c58bff;font-size:14px;letter-spacing:0;font-weight:800;margin-top:26px;background:linear-gradient(180deg,transparent,#1a0b4e88)}
-body[data-screen="level"] footer span:first-child::after,body[data-screen="daily"] footer span:first-child::after,body[data-screen="free"] footer span:first-child::after{content:" 👑"}
-body[data-screen="level"] footer span:first-child,body[data-screen="daily"] footer span:first-child,body[data-screen="free"] footer span:first-child{color:#a78bfa}
+body[data-screen="level"] footer,body[data-screen="daily"] footer,body[data-screen="free"] footer,body[data-screen="leaderboard"] footer{border-top:2px solid #6d3fd0;color:#c58bff;font-size:14px;letter-spacing:0;font-weight:800;margin-top:26px;background:linear-gradient(180deg,transparent,#1a0b4e88)}
+body[data-screen="level"] footer span:first-child::after,body[data-screen="daily"] footer span:first-child::after,body[data-screen="free"] footer span:first-child::after,body[data-screen="leaderboard"] footer span:first-child::after{content:" 👑"}
+body[data-screen="level"] footer span:first-child,body[data-screen="daily"] footer span:first-child,body[data-screen="free"] footer span:first-child,body[data-screen="leaderboard"] footer span:first-child{color:#a78bfa}
 @media(prefers-reduced-motion:reduce){.lv-cube1,.lv-cube2{animation:none}}
-body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;flex-direction:row}
+body[data-screen="level"] .points-pill,body[data-screen="daily"] .points-pill,body[data-screen="free"] .points-pill,body[data-screen="leaderboard"] .points-pill{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;flex-direction:row}
 body[data-screen="level"] #playView .level-chip{padding:9px 11px;font-size:14px;max-width:100%}
 #playView .section-heading{gap:8px;min-width:0}
 @media(max-width:380px){body[data-screen="level"] #playView .level-chip{padding:8px 9px;font-size:13px}}
@@ -97,3 +95,4 @@ body[data-screen="level"] #playView .level-chip{padding:9px 11px;font-size:14px;
 #playView .game-tools .swap-btn{border:2px solid #22d3ee;color:#a5f3fc;background:linear-gradient(180deg,#1b2f8f,#14206b);box-shadow:0 0 16px #22d3ee44,inset 0 1px 0 #ffffff2a}
 #playView .game-tools .swap-btn:disabled{opacity:.5;filter:grayscale(.5)}
 #playView .game-tools .swap-btn{font-size:16px;padding-inline:8px;white-space:nowrap}#playView .game-tools .swap-btn .rv-count{display:inline-block;margin-inline-start:4px}
+body[data-screen="leaderboard"] .lv-castle,body[data-screen="leaderboard"] .lv-el,body[data-screen="leaderboard"] .lv-er{display:none}
