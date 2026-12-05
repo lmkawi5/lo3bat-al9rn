@@ -93,3 +93,7 @@ body[data-screen="level"] #playView .level-chip{padding:9px 11px;font-size:14px;
 #playView .section-heading{gap:8px;min-width:0}
 @media(max-width:380px){body[data-screen="level"] #playView .level-chip{padding:8px 9px;font-size:13px}}
 #playView .section-heading{flex-wrap:wrap}#playView .section-heading>div{min-width:0;flex:1 1 auto}
+/* change-puzzle button (3 per day) */
+#playView .game-tools .swap-btn{border:2px solid #22d3ee;color:#a5f3fc;background:linear-gradient(180deg,#1b2f8f,#14206b);box-shadow:0 0 16px #22d3ee44,inset 0 1px 0 #ffffff2a}
+#playView .game-tools .swap-btn:disabled{opacity:.5;filter:grayscale(.5)}
+#playView .game-tools .swap-btn{font-size:16px;padding-inline:8px;white-space:nowrap}#playView .game-tools .swap-btn .rv-count{display:inline-block;margin-inline-start:4px}

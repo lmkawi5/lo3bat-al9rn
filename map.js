@@ -54,15 +54,18 @@
     en: { title: "Level map", land: "Land", locked: "Finish the previous level to unlock this one.", done: "You already solved this level ✓",
       cleared: "{z} cleared! +{n} ⭐", unlocked: "Land {n} unlocked 🔓", llocked: "Complete Land {n} first to unlock this land.", all: "You finished every level! 🏆", lands: "Lands",
       level: "Level", state_locked: "locked", state_done: "done", state_now: "current", stars: "Stars", reveals: "Reveal uses", account: "Profile", menu: "Menu",
-      prev: "Previous land", next: "Next land", close: "Close" },
+      prev: "Previous land", next: "Next land", close: "Close",
+      swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
     ar: { title: "خريطة المراحل", land: "المنطقة", locked: "أكمل المرحلة السابقة لفتح هذه المرحلة.", done: "لقد أنجزت هذه المرحلة ✓",
       cleared: "اكتملت {z}! +{n} ⭐", unlocked: "تم فتح المنطقة {n} 🔓", llocked: "أكمل المنطقة {n} أولاً لفتح هذه المنطقة.", all: "أنهيت جميع المراحل! 🏆", lands: "المناطق",
       level: "المرحلة", state_locked: "مقفلة", state_done: "مكتملة", state_now: "الحالية", stars: "النجوم", reveals: "مرات كشف الحل", account: "الحساب", menu: "القائمة",
-      prev: "المنطقة السابقة", next: "المنطقة التالية", close: "إغلاق" },
+      prev: "المنطقة السابقة", next: "المنطقة التالية", close: "إغلاق",
+      swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
     fr: { title: "Carte des niveaux", land: "Région", locked: "Terminez le niveau précédent pour débloquer celui-ci.", done: "Vous avez déjà réussi ce niveau ✓",
       cleared: "{z} terminée ! +{n} ⭐", unlocked: "Région {n} débloquée 🔓", llocked: "Terminez d'abord la région {n} pour débloquer celle-ci.", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Régions",
       level: "Niveau", state_locked: "verrouillé", state_done: "terminé", state_now: "en cours", stars: "Étoiles", reveals: "Révélations", account: "Profil", menu: "Menu",
-      prev: "Région précédente", next: "Région suivante", close: "Fermer" }
+      prev: "Région précédente", next: "Région suivante", close: "Fermer",
+      swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
   };
   var LN = [["Moonlit Citadel", "قلعة ضوء القمر", "Citadelle Lunaire"], ["Sunrise Highlands", "مرتفعات الشروق", "Hauts de l'Aube"], ["Golden Sands", "الرمال الذهبية", "Sables Dorés"]];
   function lg() { return (typeof lang === "string" && TX[lang]) ? lang : "en"; }
@@ -228,9 +231,9 @@
   }
   function start(n) {
     var t = document.querySelector('.tab[data-view="play"]'); if (t) t.click();       // shows the Play section (and clears any old level)
-    target = n.id; nodePuz = puzzles[n.id];
+    target = n.id; nodePuz = puzzles[altOf(n.id)];
     cat = n.cat; lvl = n.lvl; sharedMode = false;
-    var ls = list(); pos = Math.max(0, ls.indexOf(puzzles[n.id]));
+    var ls = list(); pos = Math.max(0, ls.indexOf(nodePuz));
     showPuzzle();
     window.scrollTo(0, 0);
   }
@@ -281,13 +284,55 @@
 
   /* ---------- hooks (wrap the game's own functions; nothing in app.js changes) ---------- */
   // Level play: the Play card is headed "Land n - name / Category / Level k"
+  /* ---------- change puzzle: 3 swaps per day ---------- */
+  var SWAPS = 3;
+  function swapUsed() { return state.swapDay === todayKey ? (state.swapUsed | 0) : 0; }
+  function swapLeft() { return Math.max(0, SWAPS - swapUsed()); }
+  function altOf(id) { var m = state.swapMap; return (m && typeof m[id] === "number" && puzzles[m[id]]) ? m[id] : id; }
+  function pickSpare(n) {
+    var cur0 = altOf(n.id), used = {}, ns = nodes.length ? nodes : (nodes = buildNodes()), a = [], b = [];
+    ns.forEach(function (x) { used[x.id] = 1; });
+    for (var j = 0; j < puzzles.length; j++) {
+      var q = puzzles[j]; if (j === cur0 || q.c !== n.cat || q.l !== n.lvl || state.done.indexOf(j) >= 0) continue;
+      (used[j] ? b : a).push(j);                                       // spare puzzles first; otherwise borrow a later stage's puzzle of the same kind
+    }
+    var pool = a.length ? a : b; return pool.length ? pool[Math.floor(Math.random() * pool.length)] : -1;
+  }
+  function swapNow() {
+    if (!(nodePuz && cur === nodePuz) || target === null) return;
+    if (swapLeft() <= 0) { toast(tx("swapNone")); return; }
+    var n = null, ns = nodes.length ? nodes : (nodes = buildNodes()); ns.forEach(function (x) { if (x.id === target) n = x; });
+    if (!n) return; var alt = pickSpare(n); if (alt < 0) { toast(tx("swapNone")); return; }
+    if (state.swapDay !== todayKey) { state.swapDay = todayKey; state.swapUsed = 0; }
+    state.swapUsed = (state.swapUsed | 0) + 1;
+    if (!state.swapMap || typeof state.swapMap !== "object") state.swapMap = {};
+    state.swapMap[n.id] = alt; save();
+    nodePuz = puzzles[alt]; var ls = list(); pos = Math.max(0, ls.indexOf(nodePuz));
+    showPuzzle(); window.scrollTo(0, 0);
+  }
+  function swapButton() {
+    var b = $("swapBtn"), tools = document.querySelector("#playView .game-tools"); if (!tools) return null;
+    if (!b) {
+      b = el("button", "soft-btn swap-btn"); b.id = "swapBtn"; b.type = "button";
+      b.addEventListener("click", swapNow);
+      var h = $("hintBtn"); tools.insertBefore(b, h && h.nextSibling);
+    }
+    return b;
+  }
+  function paintSwap() {
+    var b = swapButton(); if (!b) return;
+    var inL = !!(nodePuz && cur === nodePuz); b.classList.toggle("hidden", !inL); b.style.display = inL ? "" : "none";
+    b.disabled = swapLeft() <= 0; b.innerHTML = "🔄 " + tx("swap") + ' <b class="rv-count">' + swapLeft() + "/" + SWAPS + "</b>";
+  }
+
   function levelHeader() {
     var eb = document.querySelector("#playView .section-heading .eyebrow"), num = $("puzzleNumber"); if (!eb || !num) return;
     if (nodePuz && cur === nodePuz) {
       var ni = -1, ns = nodes.length ? nodes : (nodes = buildNodes());
-      for (var i = 0; i < ns.length; i++) if (puzzles[ns[i].id] === nodePuz) ni = i;
+      for (var i = 0; i < ns.length; i++) if (ns[i].id === target) ni = i;
       if (ni >= 0) { eb.textContent = tx("land") + " " + (ns[ni].land + 1) + " · " + lname(ns[ni].land); num.textContent = tx("level") + " " + (ns[ni].k + 1) + "/" + COUNTS[ns[ni].land]; }
     } else if (typeof t === "function") eb.textContent = t("dailyLabel");
+    paintSwap();
   }
   // climbing stages: no direct answer reveal (hints still work). Free play / daily keep the Reveal button.
   document.addEventListener("click", function (e) {
@@ -306,10 +351,11 @@
   };
   var _check = window.checkAnswer;
   window.checkAnswer = function () {
-    var id = target, before = id !== null && state.done.indexOf(id) >= 0;
+    var id = target, alt = id !== null ? altOf(id) : null, before = id !== null && state.done.indexOf(alt) >= 0;
     var r = _check.apply(this, arguments);
     try {
-      if (id !== null && !before && state.done.indexOf(id) >= 0 && cur === puzzles[id]) {
+      if (id !== null && !before && state.done.indexOf(alt) >= 0 && cur === puzzles[alt]) {
+        if (alt !== id) { if (state.done.indexOf(id) < 0) state.done.push(id); delete state.swapMap[id]; save(); }   // a swapped stage is completed by its replacement puzzle
         var prev = -1; for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) prev = i;
         target = null;
         setTimeout(function () {
