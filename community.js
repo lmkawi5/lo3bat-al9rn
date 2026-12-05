@@ -448,6 +448,7 @@
         var me = A.getProfile();
         it.status = "solved"; it.winner_username = me ? me.username : it.winner_username;
         it._msg = t("won", { p: r.reward_points, c: r.reward_coins }) + (r.boosted ? " ⚡×2" : "");
+        try { if (window.ESSuccess) setTimeout(function () { ESSuccess.show({ points: r.reward_points, coins: r.reward_coins }); }, 450); } catch (e) {}
       } else it._msg = t(r.assisted ? "assistedOk" : r.daily_cap_reached ? "capReached" : "correctNoReward");
       it._kind = "good";
       refreshCard(it);
