@@ -187,6 +187,8 @@
     if (view !== "saveCode") card.appendChild(h("button", { class: "acct-close", type: "button", "aria-label": t("close"), onclick: tryClose }, "✕"));
     ({ login: viewAuth, register: viewAuth, recovery: viewRecovery, saveCode: viewSaveCode,
        profile: viewProfile, edit: viewEdit, password: viewPassword }[view] || viewAuth)(view);
+    Array.prototype.slice.call(card.childNodes).forEach(function (n) { if (n.nodeType === 3 && n.data === "null") n.remove(); });   // card.append(null) writes the text "null"
+    if (view === "profile" && window.ESProfileFrame) window.ESProfileFrame.apply(card, (A.getProfile() || {}).equipped_profile_frame);
     var f = card.querySelector("input:not([type=file]):not([type=checkbox]),textarea");
     if (f) f.focus();
   }

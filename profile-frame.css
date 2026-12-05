@@ -1,0 +1,13 @@
+/* Emoji Secret - profile frame (see profile-frame.js). The frame art draws in the border; the card keeps its own dark background inside. */
+.acct-card.pf-on{border-radius:0;box-shadow:none;padding:6px 8px 4px;background:linear-gradient(180deg,#24105f,#150a43);gap:10px;overflow-x:hidden}
+.acct-card.pf-on .acct-close{top:-4px;inset-inline-end:-2px;z-index:3}
+.acct-overlay:has(.pf-on){align-items:flex-start;padding-top:4vh;padding-bottom:4vh;overflow-y:auto}
+.acct-card.pf-on{max-height:none}
+.acct-card.pf-on .acct-who,.acct-card.pf-on .stats-grid{min-width:0}
+.acct-card.pf-on .stat-card strong{font-size:22px}
+.acct-card.pf-on .stat-card span{font-size:20px}
+.acct-card.pf-on .game-tools .soft-btn{font-size:13px;padding:8px 6px}
+/* store preview */
+.st-pf-prev{display:block;width:86px;height:auto;border-radius:10px;flex:none;background:#1b0e4d;box-shadow:0 0 0 2px #5c3fb0}
+.st-pf-prev.on{box-shadow:0 0 0 2px #facc15,0 0 14px #facc1566}
+.st-item.st-pf{align-items:center}

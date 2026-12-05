@@ -117,6 +117,7 @@
         h("small", null, (pz.status === "solved" ? "🏆 " + t("solvedMark") + " · " : "") + "♥ " + pz.like_count + "  💬 " + pz.comment_count));
     });
 
+    if (window.ESProfileFrame) window.ESProfileFrame.apply(body.closest(".acct-card"), p.equipped_profile_frame);
     body.replaceChildren(
       av,
       h("div", { class: "acct-who" }, h("strong", null, (badge ? badge + " " : "") + name), ttl ? h("em", { class: "st-title" }, ttl) : null, h("small", null, "@" + p.username), p.bio ? h("p", null, p.bio) : null),
