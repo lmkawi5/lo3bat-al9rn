@@ -1,0 +1,81 @@
+/* Emoji Secret - Stage 13: arcade store (approved mockup). Scoped to #storeView / body[data-screen="store"]; new classes sh-*. */
+body[data-screen="store"]{background:radial-gradient(70% 26% at 50% 10%,#a855f755 0%,transparent 70%),radial-gradient(60% 30% at 0% 60%,#5b21b655 0%,transparent 70%),radial-gradient(70% 30% at 50% 100%,#8a2fff55 0%,transparent 70%),linear-gradient(180deg,#2a1070 0%,#1a0b4e 45%,#12073a 100%)}
+body[data-screen="store"] .topbar .brand{width:min(30vw,140px);height:54px;background:url(rewards/lb-logo.webp) center/contain no-repeat;font-size:0;gap:0;flex:none}
+body[data-screen="store"] .topbar .brand>*,body[data-screen="store"] .topbar .brand span:not(.brand-mark){display:none!important}
+#storeView{position:relative;z-index:1;overflow-x:clip}
+
+/* header: coin pill | title | store art */
+.sh-head{position:relative;display:flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 0;min-height:104px}
+.sh-bal{flex:none;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 10px;border-radius:20px;border:2px solid #6d3fd0;background:linear-gradient(180deg,#3a1f94cc,#1d0f55cc);box-shadow:0 0 18px #8b4dff44,inset 0 1px 0 #ffffff33}
+.sh-bal strong{font-size:19px;font-weight:900;color:#fff;line-height:1}
+.sh-plus{width:26px;height:26px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(180deg,#b06bff,#7c1fe0);color:#fff;font:900 20px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 0 10px #a56bff,inset 0 1px 0 #ffffff66;padding:0}
+.sh-ttl{flex:1;min-width:0;text-align:center}
+.sh-ttl h2{margin:0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:clamp(23px,6.6vw,34px);font-weight:900;line-height:1.1;color:#ffd93b;text-shadow:0 3px 0 #4a2a00,0 0 16px #ffb80066}
+.sh-cart{font-style:normal;font-size:.8em;filter:sepia(1) saturate(5) hue-rotate(-12deg) brightness(1.15)}
+.sh-ttl p{margin:6px 0 0;font-size:11.5px;font-weight:700;color:#efe6ff;line-height:1.35}
+.sh-hero{flex:none;width:min(29vw,150px);height:auto;margin-inline-start:-6px;filter:drop-shadow(0 0 14px #a855f799);pointer-events:none}
+@media(min-width:520px){.sh-hero{width:170px}}
+
+/* coin (pure CSS) */
+.sh-coin{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#facc15 55%,#d97706);box-shadow:0 0 0 2px #b45309,inset 0 -2px 0 #b4530966}
+.sh-coin::after{content:"★";font-size:12px;line-height:1;color:#b45309}
+.sh-coin.big{width:30px;height:30px;box-shadow:0 0 0 2px #b45309,0 0 12px #facc15aa,inset 0 -3px 0 #b4530966}
+.sh-coin.big::after{font-size:17px}
+
+/* pill tabs (one row, scrolls on small phones) */
+.sh-tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 12px;margin:0 -4px 6px;scrollbar-width:none;scroll-snap-type:x proximity}
+.sh-tabs::-webkit-scrollbar{display:none}
+.sh-tab{flex:1 0 auto;scroll-snap-align:center;min-height:50px;padding:10px 18px;border-radius:20px;border:2px solid #4a2fa0;background:linear-gradient(180deg,#25126acc,#160a45cc);color:#f1e9ff;font:800 15px/1.1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.sh-tab.on{background:linear-gradient(180deg,#a45bff,#6d1fe0);border-color:#d3b3ff;color:#fff;box-shadow:0 0 18px #9b5cff,inset 0 1px 0 #ffffff66}
+.sh-tab.on::before{content:"★";font-size:16px;line-height:1;color:#fff;text-shadow:0 0 8px #fff}
+
+.sh-sub{margin:20px 2px 10px;font-size:16px;font-weight:900;color:#ffd93b}
+.sh-note{margin:0 2px 12px;color:#d9ccf7;font-size:12px;line-height:1.5}
+
+/* cards */
+.sh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sh-grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sh-card{position:relative;display:flex;align-items:center;gap:2px;min-width:0;padding:10px 8px 10px 10px;border-radius:22px;border:2px solid #5a35b8;background:linear-gradient(160deg,#37208acc,#1c0e55e6);box-shadow:0 6px 16px #0006,inset 0 1px 0 #ffffff26;overflow:hidden}
+.sh-card::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 20% 30%,#a855f733,transparent 70%);pointer-events:none}
+.sh-info{position:relative;flex:1 1 0;min-width:0;display:grid;gap:6px;align-content:center}
+.sh-info strong{font-size:14px;font-weight:900;color:#fff;line-height:1.25;overflow-wrap:anywhere}
+.sh-info small{font-size:11px;font-weight:600;color:#dccffa;line-height:1.35;overflow-wrap:anywhere}
+.sh-art{position:relative;flex:none;display:block;width:66px;height:66px}
+.sh-art img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 4px 8px #0008)}
+.sh-emo{display:grid;place-items:center;font-size:38px}
+.sh-price{display:inline-flex;align-items:center;justify-content:center;gap:5px;max-width:100%;min-height:34px;padding:4px 8px;border:0;border-radius:16px;cursor:pointer;font-family:inherit;color:#2a1604;background:linear-gradient(180deg,#fff06a,#facc15 55%,#f59e0b);box-shadow:0 4px 0 #b45309,0 6px 12px #0005,inset 0 2px 0 #fff9}
+.sh-price b{font-size:17px;font-weight:900;line-height:1}
+.sh-price:active{transform:translateY(2px);box-shadow:0 2px 0 #b45309,inset 0 2px 0 #fff9}
+.sh-use{min-height:34px;padding:5px 6px;border-radius:16px;border:2px solid #8f63ee;background:linear-gradient(180deg,#5a2fc0,#3b1d8c);color:#fff;font:800 12px/1.2 inherit;font-family:inherit;cursor:pointer}
+.sh-use.on{border-color:#34f08a;color:#c9ffe3}
+.sh-state{display:block;text-align:center;color:#b9f5dc;font-size:12px;font-weight:800;padding:6px 0}
+.sh-card.own{border-color:#34c98a88}
+.sh-card.eq{border-color:#34f08a;box-shadow:0 0 14px #34f08a55,0 6px 16px #0006}
+.sh-card.eq::after{content:"✓";position:absolute;top:6px;inset-inline-end:6px;z-index:2;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#34f08a;color:#053b20;font:900 13px/1 inherit}
+.sh-price .sh-coin{width:18px;height:18px;box-shadow:0 0 0 1.5px #b45309}.sh-price .sh-coin::after{font-size:10px}
+
+/* tall cards (avatars / dragons): art on top, name, price */
+.sh-tall{flex-direction:column-reverse;align-items:stretch;gap:8px;padding:10px 8px 10px;text-align:center}
+.sh-tall .sh-art{width:100%;height:auto;aspect-ratio:1;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #7c3aed}
+.sh-tall .sh-art img{object-fit:cover;filter:none}
+.sh-tall .sh-info{gap:7px}
+.sh-tall .sh-info strong{font-size:13px}
+.sh-tall .sh-price{width:100%;padding:5px 6px}
+.sh-tall .sh-price b{font-size:17px}
+.sh-tall .sh-use{width:100%}
+.sh-tall.st-rar-rare .sh-art{box-shadow:0 0 0 2px #38bdf8,0 0 10px #38bdf877}
+.sh-tall.st-rar-epic .sh-art{box-shadow:0 0 0 2px #d946ef,0 0 12px #d946ef88}
+.sh-tall.st-rar-legendary .sh-art{box-shadow:0 0 0 2px #facc15,0 0 16px #facc15aa}
+.sh-frame{width:84px;height:84px;display:grid;place-items:center}
+.sh-frame img{max-width:100%;max-height:100%}
+.sh-tall .sh-frame{width:100%;height:auto;aspect-ratio:1/1.05;background:#1a0d4acc;box-shadow:0 0 0 2px #7c3aed;padding:6px}
+.sh-tall .sh-frame img{object-fit:contain;filter:drop-shadow(0 4px 8px #0008)}
+.sh-tall.st-rar-rare .sh-frame{box-shadow:0 0 0 2px #38bdf8,0 0 10px #38bdf877}.sh-tall.st-rar-epic .sh-frame{box-shadow:0 0 0 2px #d946ef,0 0 12px #d946ef88}.sh-tall.st-rar-legendary .sh-frame{box-shadow:0 0 0 2px #facc15,0 0 16px #facc15aa}
+
+/* helps / my items keep the old list cards, restyled to match */
+#storeView .st-item{background:linear-gradient(160deg,#37208acc,#1c0e55e6);border:2px solid #5a35b8;border-radius:20px}
+#storeView .st-icon{background:#4a2a9a}
+#storeView .st-rules,#storeView .st-panel{background:#1c0e55b0;border-color:#4a2fa0}
+#storeView .st-act .primary-btn,#storeView .st-hact .primary-btn{background:linear-gradient(180deg,#fff06a,#facc15 55%,#f59e0b);color:#2a1604;border:0;box-shadow:0 3px 0 #b45309}
+
+@media(max-width:380px){.sh-art{width:58px;height:58px}.sh-info strong{font-size:13px}.sh-grid3{gap:8px}.sh-tab{padding:10px 14px;font-size:14px}.sh-hero{width:32vw}}

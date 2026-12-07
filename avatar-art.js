@@ -125,7 +125,8 @@
   }
 
   /* ---- Stage 9: store avatars. Stored in avatar_url as "ea1:<id>"; drawn as a small cached .webp (192px). ---- */
-  var PICS = ["boy", "girl1", "girl2", "ghost", "panda", "cat", "cow", "king"];
+  var PICS = ["boy", "girl1", "girl2", "ghost", "panda", "cat", "cow", "king",
+    "dice", "dfire", "dblack", "dgold", "dblue", "ddevil", "dsilver", "dviolet", "dpink", "dgreen", "dvolt", "delem", "dlegend", "droyal", "dsky"];   // Stage 13: dragons
   function picId(v) { var m = typeof v === "string" && /^ea1:([a-z0-9]{2,8})$/.exec(v); return m && PICS.indexOf(m[1]) >= 0 ? m[1] : null; }
   function picSrc(id) { return "avatars/" + id + ".webp"; }
   function pic(id) {

@@ -91,6 +91,10 @@
       err_server: "Une erreur est survenue. Réessayez.", err_invalid_session: "Votre session a expiré. Reconnectez-vous."
     }
   };
+  [["tBadges", "Badges", "الشارات", "Badges"], ["tTitlesH", "Titles", "الألقاب", "Titres"], ["tPartsH", "Avatar parts & frames", "عناصر الصورة والإطارات", "Éléments d'avatar et cadres"],
+   ["shopSub", "Use your coins to buy awesome items", "استخدم عملاتك لشراء أدوات رائعة", "Utilisez vos pièces pour acheter des objets géniaux"],
+   ["plusHint", "Earn coins by solving and publishing puzzles.", "اكسب العملات بحل الألغاز ونشرها.", "Gagnez des pièces en résolvant et publiant des énigmes."]
+  ].forEach(function (x) { S.en[x[0]] = x[1]; S.ar[x[0]] = x[2]; S.fr[x[0]] = x[3]; });
   // item name + description per language (the database only stores the English name as a fallback)
   var ITEMS = {
     hint_pattern:   { en: ["Letter Pattern", "Shows how many letters each word of the answer has."], ar: ["نمط الحروف", "يُظهر عدد حروف كل كلمة في الجواب."], fr: ["Schéma des lettres", "Montre le nombre de lettres de chaque mot de la réponse."] },
@@ -127,6 +131,37 @@
     title_emoji_master:  { en: ["Emoji Master"], ar: ["سيد الإيموجي"], fr: ["Maître des emojis"] }
   };
   var BADGES = { badge_lightbulb: "💡", badge_detective: "🕵️", badge_rocket: "🚀", badge_brainiac: "🧠", badge_fire_streak: "🔥", badge_secret_keeper: "🤫" };
+  /* ---- Stage 13: art badges + dragon avatars (store redesign). Later definitions override the older ones above. ---- */
+  function def(slug, en, ar, fr) { ITEMS[slug] = { en: en, ar: ar, fr: fr }; }
+  def("badge_detective", ["Detective", "Smart detective badge"], ["المحقق", "شارة المحقق الذكي"], ["Détective", "Badge du détective malin"]);
+  def("badge_winner_crown", ["Winner's Crown", "First place badge"], ["تاج الفائز", "شارة للمركز الأول"], ["Couronne du gagnant", "Badge de la première place"]);
+  def("badge_rocket", ["Rocket", "High-flying badge"], ["الصاروخ", "شارة الطموح العالي"], ["Fusée", "Badge des grandes ambitions"]);
+  def("badge_fire_streak", ["Fire Streak", "Badge of legends"], ["سلسلة النار", "شارة الأساطير"], ["Série de feu", "Badge des légendes"]);
+  def("badge_champion", ["Champion", "Badge of champions"], ["البطل", "شارة الأبطال"], ["Champion", "Badge des champions"]);
+  def("badge_brainiac", ["Genius", "Superior intelligence badge"], ["العبقري", "شارة الذكاء الفائق"], ["Génie", "Badge de l'intelligence supérieure"]);
+  def("badge_puzzle_king", ["Puzzle King", "Expert badge"], ["ملك الألغاز", "شارة الخبير"], ["Roi des énigmes", "Badge de l'expert"]);
+  def("badge_pro_gamer", ["Pro Player", "Pro player badge"], ["لاعب محترف", "شارة المحترف"], ["Joueur pro", "Badge du pro"]);
+  def("badge_sunglasses", ["Champion Shades", "Show your own style"], ["نظارات الأبطال", "أظهر أسلوبك الخاص"], ["Lunettes de champion", "Affichez votre style"]);
+  def("badge_legend_star", ["Legend Star", "For outstanding players"], ["نجمة الأسطورة", "للاعبين المميزين"], ["Étoile légendaire", "Pour les joueurs d'exception"]);
+  def("badge_hood", ["Mystery Cloak", "Add a mysterious touch"], ["عباءة الغموض", "أضف لمسة غامضة"], ["Cape mystère", "Ajoutez une touche mystérieuse"]);
+  def("badge_dragon", ["Dragon Emblem", "Unstoppable power"], ["رمز التنين", "قوة لا تقهر"], ["Emblème du dragon", "Une puissance inarrêtable"]);
+  def("badge_gem", ["Rare Diamond", "For elite players"], ["الماسة النادرة", "للاعبين النخبة"], ["Diamant rare", "Pour les joueurs d'élite"]);
+  def("badge_wings", ["Angel Wings", "Soar to the top"], ["أجنحة الملائكة", "حلق نحو القمة"], ["Ailes d'ange", "Envolez-vous vers le sommet"]);
+  def("badge_fireskull", ["Fire Skull", "Fearless courage"], ["جمجمة النار", "شجاعة بلا حدود"], ["Crâne de feu", "Un courage sans limites"]);
+  def("badge_ninja", ["Ninja Star", "Move smartly"], ["نجمة النينجا", "تحرك بذكاء"], ["Shuriken", "Agissez avec intelligence"]);
+  def("badge_wizard", ["Wizard Hat", "Unleash your magic"], ["قبعة الساحر", "أطلق العنان لسحرك"], ["Chapeau de sorcier", "Libérez votre magie"]);
+  [["dice", "Ice Dragon", "التنين الجليدي", "Dragon de glace"], ["dfire", "Fire Dragon", "التنين الناري", "Dragon de feu"], ["dblack", "Shadow Dragon", "التنين الأسود", "Dragon noir"],
+   ["dgold", "Golden Dragon", "التنين الذهبي", "Dragon doré"], ["dblue", "Blue Dragon", "التنين الأزرق", "Dragon bleu"], ["ddevil", "Devil Dragon", "التنين الشيطاني", "Dragon démon"],
+   ["dsilver", "Silver Dragon", "التنين الفضي", "Dragon argenté"], ["dviolet", "Violet Dragon", "التنين البنفسجي", "Dragon violet"], ["dpink", "Pink Dragon", "التنين الوردي", "Dragon rose"],
+   ["dgreen", "Green Dragon", "التنين الأخضر", "Dragon vert"], ["dvolt", "Storm Dragon", "التنين الكهربائي", "Dragon électrique"], ["delem", "Elemental Dragon", "التنين العنصري", "Dragon élémentaire"],
+   ["dlegend", "Legendary Dragon", "التنين الأسطوري", "Dragon légendaire"], ["droyal", "Royal Ice Dragon", "التنين الجليدي الملكي", "Dragon de glace royal"], ["dsky", "Sky Dragon", "التنين السماوي", "Dragon céleste"]
+  ].forEach(function (d) { def("avatar_pic_" + d[0], [d[1]], [d[2]], [d[3]]); });
+  BADGES.badge_winner_crown = "👑"; BADGES.badge_champion = "🏆"; BADGES.badge_pro_gamer = "🎮"; BADGES.badge_puzzle_king = "💀"; BADGES.badge_sunglasses = "😎";
+  BADGES.badge_legend_star = "🌟"; BADGES.badge_hood = "🥷"; BADGES.badge_dragon = "🐉"; BADGES.badge_gem = "💎"; BADGES.badge_wings = "👼";
+  BADGES.badge_fireskull = "☠️"; BADGES.badge_ninja = "✴️"; BADGES.badge_wizard = "🧙";
+  var SHOP_ART = { badge_detective: "sh-detective", badge_winner_crown: "sh-winner", badge_rocket: "sh-rocket", badge_fire_streak: "sh-fire", badge_champion: "sh-champion", badge_brainiac: "sh-brain",
+    badge_puzzle_king: "sh-puzzleking", badge_pro_gamer: "sh-gamer", badge_sunglasses: "sh-sunglasses", badge_legend_star: "sh-legend", badge_hood: "sh-hood", badge_dragon: "sh-dragon",
+    badge_gem: "sh-gem", badge_wings: "sh-wings", badge_fireskull: "sh-fireskull", badge_ninja: "sh-ninja", badge_wizard: "sh-wizard" };
   var EFFECT_SLUG = { pattern: "hint_pattern", first_letters: "hint_first", reveal: "reveal_answer", extra_attempts: "extra_attempts" };
 
   function t(k, v) {
@@ -171,7 +206,7 @@
   /* ---------------- store section (a real tab next to Play / Create / Community / Ranking / How to play) ---------------- */
   var view = h("section", { id: "storeView", class: "view hidden" });
   var tabBtn = null, tabLabel = null;
-  var tab = "helps", data = null, busy = false;
+  var tab = "badges", data = null, busy = false;
   function visible() { return !view.classList.contains("hidden"); }
   var btn = h("button", { class: "soft-btn sc-bell st-btn", type: "button", onclick: function () { open("helps"); } }, "🛒");
   function paintBtn() { btn.setAttribute("aria-label", t("btnAria")); btn.title = t("btnAria"); }
@@ -294,11 +329,55 @@
       })));
   }
 
+  /* ---------------- Stage 13: arcade store (cards with art, pill tabs, header) ---------------- */
+  var SHOP_TABS = [["badges", "tBadges"], ["avatars", "tAvatars"], ["frames", "tFrames"], ["helps", "helps"], ["mine", "tMine"]];
+  function artFor(it) {
+    if (it.type === "avatar_pic" && window.ESAvatarArt) { var s = h("span", { class: "sh-art sh-pic" }); s.append(window.ESAvatarArt.render(picCode(it))); return s; }
+    if (it.type === "profile_frame" && window.ESProfileFrame && window.ESProfileFrame.known(it.slug)) {
+      return h("span", { class: "sh-art sh-frame" }, h("img", { src: window.ESProfileFrame.src(it.slug), alt: "", decoding: "async", draggable: "false" }));
+    }
+    if (SHOP_ART[it.slug]) return h("span", { class: "sh-art" }, h("img", { src: "shop/" + SHOP_ART[it.slug] + ".webp", alt: "", width: 96, height: 96, decoding: "async", draggable: "false" }));
+    return h("span", { class: "sh-art sh-emo" }, it.icon || "🎁");
+  }
+  function priceBtn(it) {
+    return h("button", { class: "sh-price", type: "button", onclick: function () { doBuy(it); } }, h("span", { class: "sh-coin", "aria-hidden": "true" }), h("b", null, String(it.price)));
+  }
+  function useBtn(label, on, fn) { return h("button", { class: "sh-use" + (on ? " on" : ""), type: "button", onclick: fn }, label); }
+  function actionFor(it) {
+    if (it.type === "avatar_pic") {
+      if (!it.owned) return priceBtn(it);
+      return myAvatar() === picCode(it) ? h("span", { class: "sh-state" }, t("usingAvatar")) : useBtn(t("equipAvatar"), false, function () { doEquipPic(it); });
+    }
+    if (it.type === "profile_frame") {
+      if (!it.owned) return priceBtn(it);
+      return myFrame() === it.slug ? useBtn(t("removeFrame"), true, function () { doEquipFrame(it, false); }) : useBtn(t("equipFrame"), false, function () { doEquipFrame(it, true); });
+    }
+    if (!it.owned) return priceBtn(it);
+    if (it.type === "avatar") return useBtn("🎨 " + t("openCreator"), false, function () { if (window.ESAvatarCreator) window.ESAvatarCreator.open(); });
+    return isEquipped(it) ? useBtn(t("unequip"), true, function () { doEquip(it, false); }) : useBtn(t("equip"), false, function () { doEquip(it, true); });
+  }
+  function shopCard(it, tall) {
+    var eq = it.owned && ((it.type === "profile_frame" && myFrame() === it.slug) || (it.type === "avatar_pic" && myAvatar() === picCode(it)) || (it.type !== "profile_frame" && it.type !== "avatar_pic" && it.type !== "avatar" && isEquipped(it)));
+    var rar = (it.type === "avatar_pic" || it.type === "profile_frame") ? " st-rar-" + (it.effect || "common") : "";
+    return h("div", { class: "sh-card" + (tall ? " sh-tall" : "") + rar + (it.owned ? " own" : "") + (eq ? " eq" : "") },
+      h("div", { class: "sh-info" }, h("strong", null, iname(it)), tall ? null : h("small", null, idesc(it)), actionFor(it)),
+      artFor(it));
+  }
+  function grid(items, tall) { return h("div", { class: "sh-grid" + (tall ? " sh-grid3" : "") }, items.map(function (i) { return shopCard(i, tall); })); }
+  function ofType() { var a = arguments, items = (data && data.items) || []; return items.filter(function (i) { return Array.prototype.indexOf.call(a, i.type) >= 0 && !i.stackable; }); }
+
+  function header() {
+    return h("div", { class: "sh-head" },
+      h("div", { class: "sh-bal" }, h("span", { class: "sh-coin big", "aria-hidden": "true" }), h("strong", null, String(coins())),
+        h("button", { class: "sh-plus", type: "button", "aria-label": t("plusHint"), onclick: function () { U.toast(t("plusHint")); } }, "+")),
+      h("div", { class: "sh-ttl" }, h("h2", null, h("span", null, t("title")), h("i", { class: "sh-cart", "aria-hidden": "true" }, "🛒")), h("p", null, t("shopSub"))),
+      h("img", { class: "sh-hero", src: "shop/sh-store.webp", alt: "", decoding: "async", draggable: "false" }));
+  }
+
   function render() {
     if (!visible()) return;
-    var head = h("div", { class: "st-balance" }, h("span", null, t("yourCoins")), h("strong", null, "🪙 " + coins()));
-    var tabs = h("div", { class: "chips cm-chips st-tabs" }, [["helps", t("tHelps")], ["style", t("tStyle")], ["avatars", t("tAvatars")], ["frames", t("tFrames")], ["mine", t("tMine")]].map(function (x) {
-      return h("button", { class: "chip" + (tab === x[0] ? " on" : ""), type: "button", onclick: function () { tab = x[0]; render(); } }, x[1]);
+    var tabs = h("div", { class: "sh-tabs", role: "tablist" }, SHOP_TABS.map(function (x) {
+      return h("button", { class: "sh-tab" + (tab === x[0] ? " on" : ""), type: "button", role: "tab", "aria-selected": tab === x[0] ? "true" : "false", onclick: function () { tab = x[0]; render(); } }, t(x[1]));
     }));
     var pane;
     if (!data) pane = h("p", { class: "cm-note" }, t("loading"));
@@ -307,32 +386,33 @@
       var items = data.items || [];
       if (tab === "helps") {
         var list = items.filter(function (i) { return i.stackable; });
-        pane = h("div", { class: "sc-body" }, h("div", { class: "st-list" }, list.map(function (i) { return itemCard(i, "shop"); })),
+        pane = h("div", { class: "sc-body" }, revealCard(), h("div", { class: "st-list" }, list.map(function (i) { return itemCard(i, "shop"); })),
           h("div", { class: "st-rules" }, h("strong", null, t("rulesTitle")), h("ul", null, ["r1", "r2", "r3", "r4"].map(function (k) { return h("li", null, t(k)); }))));
+      } else if (tab === "badges") {
+        var ttl = ofType("title");
+        pane = h("div", { class: "sc-body" }, grid(ofType("badge")), ttl.length ? h("h3", { class: "sh-sub" }, t("tTitlesH")) : null, ttl.length ? grid(ttl) : null);
       } else if (tab === "avatars") {
-        pane = h("div", { class: "sc-body" }, h("p", { class: "cm-note" }, t("avatarsNote")),
-          h("div", { class: "st-list" }, items.filter(function (i) { return i.type === "avatar_pic"; }).map(function (i) { return itemCard(i, "shop"); })));
+        var parts = ofType("frame", "avatar");
+        pane = h("div", { class: "sc-body" }, h("p", { class: "sh-note" }, t("avatarsNote")), grid(ofType("avatar_pic"), true),
+          parts.length ? h("h3", { class: "sh-sub" }, t("tPartsH")) : null, parts.length ? grid(parts) : null);
       } else if (tab === "frames") {
-        pane = h("div", { class: "sc-body" }, h("p", { class: "cm-note" }, t("framesNote")),
-          h("div", { class: "st-list" }, items.filter(function (i) { return i.type === "profile_frame"; }).map(function (i) { return itemCard(i, "shop"); })));
-      } else if (tab === "style") {
-        pane = h("div", { class: "st-list" }, items.filter(function (i) { return !i.stackable && i.type !== "avatar_pic" && i.type !== "profile_frame"; }).map(function (i) { return itemCard(i, "shop"); }));
+        pane = h("div", { class: "sc-body" }, h("p", { class: "sh-note" }, t("framesNote")), h("div", { class: "sh-grid" }, ofType("profile_frame").map(function (i) { return shopCard(i, true); })));
       } else {
         var stock = items.filter(function (i) { return i.stackable && i.quantity > 0; });
         var mineStyle = items.filter(function (i) { return !i.stackable && i.owned && i.type !== "profile_frame"; });
         pane = (!stock.length && !mineStyle.length) ? h("p", { class: "cm-note" }, t("mineEmpty"))
           : h("div", { class: "sc-body" },
-              stock.length ? h("h3", { class: "sc-sub" }, t("mineStock")) : null,
+              stock.length ? h("h3", { class: "sh-sub" }, t("mineStock")) : null,
               stock.length ? h("div", { class: "st-list" }, stock.map(function (i) { return itemCard(i, "mine"); })) : null,
-              mineStyle.length ? h("h3", { class: "sc-sub" }, t("mineStyle")) : null,
+              mineStyle.length ? h("h3", { class: "sh-sub" }, t("mineStyle")) : null,
               mineStyle.length ? h("div", { class: "st-list" }, mineStyle.map(function (i) { return itemCard(i, "mine"); })) : null);
       }
       if (!A.isLoggedIn()) pane = h("div", { class: "sc-body" }, h("div", { class: "cm-note st-login" }, t("needLogin"),
         h("button", { class: "soft-btn", type: "button", onclick: function () { A.open("login"); } }, t("loginBtn"))), pane);
     }
-    view.replaceChildren(
-      h("div", { class: "section-heading" }, h("div", null, h("span", { class: "eyebrow" }, t("eyebrow")), h("h2", null, "🛒 " + t("title")))),
-      revealCard(), head, tabs, pane);
+    view.replaceChildren(header(), tabs, pane);
+    var on = tabs.querySelector(".sh-tab.on");
+    if (tab !== "badges" && on && on.scrollIntoView) { try { on.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) { /* older browsers */ } }
   }
 
   // Any shortcut (🛒 buttons) just selects the Store tab; the tab click handler below shows the section.
