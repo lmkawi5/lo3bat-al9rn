@@ -50,9 +50,10 @@
     ["leaderboard", "🏆", function () { return label("leaderboard", "Ranking"); }],
     ["store", "🛒", function () { return label("store", "Store"); }],
     ["free", "🎮", function () { return tx("free"); }],
-    ["how", "❓", function () { return label("how", "How to play"); }]
+    ["how", "❓", function () { return label("how", "How to play"); }],
+    ["admin", "🛡️", function () { return window.ESAdmin ? window.ESAdmin.label() : "Admin"; }]
   ];
-  function available(k) { if (k === "rewards") return !!window.ESLoginReward; return k === "map" || k === "daily" || k === "free" || !!tab(k); }
+  function available(k) { if (k === "admin") return !!(window.ESAdmin && window.ESAdmin.isAdmin()); if (k === "rewards") return !!window.ESLoginReward; return k === "map" || k === "daily" || k === "free" || !!tab(k); }
 
   function paintDrawer() {
     title.textContent = tx("menu"); closeBtn.setAttribute("aria-label", tx("close")); menuBtn.setAttribute("aria-label", tx("open"));
@@ -105,6 +106,7 @@
   /* ---------- navigation ---------- */
   function go(k) {
     if (k === "map") { M.open({}); return; }
+    if (k === "admin") { if (window.ESAdmin) window.ESAdmin.open(); return; }
     if (k === "rewards") { if (window.ESLoginReward) window.ESLoginReward.open(); return; }
     if (k === "daily") { playTab(); cat = "daily"; sharedMode = false; pos = 0; showPuzzle(); return; }
     if (k === "free") { playTab(); if (cat === "daily") cat = "riddle"; sharedMode = false; showPuzzle(); return; }
