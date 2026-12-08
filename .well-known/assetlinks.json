@@ -1,8 +1,0 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "dev.workers.lofibatlach.lo3bat_al9rn.twa",
-        "sha256_cert_fingerprints": ["2B:A9:A3:30:26:76:DA:CE:E0:9F:AD:7B:1A:97:97:EB:CC:0F:86:4C:D2:F6:44:42:2A:99:D4:25:DD:8F:CE:C9"]
-      }
-    }]
