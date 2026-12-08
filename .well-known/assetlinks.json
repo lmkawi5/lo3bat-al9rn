@@ -1,0 +1,23 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mkaoui.emojisecret",
+      "sha256_cert_fingerprints": [
+        "2B:A9:A3:30:26:76:DA:CE:E0:9F:AD:7B:1A:97:97:EB:CC:0F:86:4C:D2:F6:44:42:2A:99:D4:25:DD:8F:CE:C9",
+        "92:A6:A3:1A:7D:BC:44:DD:4B:75:73:7F:46:38:6C:09:10:12:26:87:EC:01:F2:CF:2E:FD:78:40:7C:D0:A5:06"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.workers.lofibatlach.lo3bat_al9rn.twa",
+      "sha256_cert_fingerprints": [
+        "2B:A9:A3:30:26:76:DA:CE:E0:9F:AD:7B:1A:97:97:EB:CC:0F:86:4C:D2:F6:44:42:2A:99:D4:25:DD:8F:CE:C9"
+      ]
+    }
+  }
+]
