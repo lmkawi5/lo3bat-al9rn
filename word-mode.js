@@ -152,6 +152,9 @@
 
   // Step 2: extra Riddles / Emoji / Quiz puzzles, appended after everything else (existing positions never move)
   ["riddle", "emoji", "quiz"].forEach(function (k) { (MORE[k] || []).forEach(function (p) { puzzles.push(p); }); });
+  // Extra riddles / emoji / math (content-data2.js), appended last so no saved position moves
+  var EXTRA = window.ES_EXTRA || {};
+  ["riddle", "emoji", "math"].forEach(function (k) { (EXTRA[k] || []).forEach(function (p) { puzzles.push(p); }); });
 
   // keep the Daily Challenge exactly as it was: same seed, same order, built from the original puzzles only
   window.dailyList = function () {
