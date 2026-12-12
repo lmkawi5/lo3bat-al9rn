@@ -1,7 +1,7 @@
 /* Emoji Secret - Words mode + Reveal counter. Same purple look as the rest of the game. */
 .wc{display:grid;gap:12px;margin:4px 0 14px}
 .wc-slots{display:flex;justify-content:center;gap:6px;direction:inherit}
-.wc-slot{flex:1 1 0;max-width:46px;min-width:22px;aspect-ratio:5/6;display:grid;place-items:center;background:#110d20;border:1px solid #47345f;border-radius:12px;color:#fff;font-weight:800;font-size:clamp(16px,6vw,26px);line-height:1}
+.wc-slot{flex:0 0 auto;width:var(--sw,42px);aspect-ratio:5/6;display:grid;place-items:center;background:#110d20;border:1px solid #47345f;border-radius:12px;color:#fff;font-weight:800;font-size:clamp(16px,6vw,26px);line-height:1}
 .wc-slot.first,.wc-slot.last{background:linear-gradient(145deg,#8b5cf6,#d946ef);border-color:transparent}
 .wc-slot.next{border-color:var(--yellow,#facc15);box-shadow:0 0 0 2px #facc1544}
 .wc-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -22,3 +22,7 @@
 .st-reveal{margin-bottom:12px;border-color:#facc1555}
 .st-reveal .st-act{max-width:52%}
 .st-stars{color:var(--muted,#aaa0c2);font-size:11px}
+.wc-gap{flex:0 0 auto;min-width:10px;display:grid;place-items:center;color:#aaa0c2;font-weight:800}
+.wc-slots{flex-wrap:wrap}
+.wc-slot{font-size:calc(var(--sw,42px)*.55)}
+.wc-slots{row-gap:8px}
