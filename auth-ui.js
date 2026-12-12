@@ -293,6 +293,7 @@
       msg,
       window.ESAvatarCreator ? h("button", { class: "soft-btn full-btn", type: "button", onclick: openCreator }, "🎨 " + t("createAvatar")) : null,
       seasonPicker(),
+      window.ESFrames ? h("button", { class: "soft-btn full-btn", type: "button", onclick: function () { window.ESFrames.openEquip(); } }, "🎖️ " + window.ESFrames.label()) : null,
       h("div", { class: "game-tools" },
         h("button", { class: "soft-btn", type: "button", onclick: function () { tmp = {}; go("edit"); } }, "✏️ " + t("editProfile")),
         h("button", { class: "soft-btn", type: "button", onclick: function () { tmp = {}; go("password"); } }, "🔑 " + t("changePassword")),
@@ -304,6 +305,7 @@
         h("button", { class: "soft-btn sf-danger", type: "button", onclick: function () { window.ESSafety.openDelete(); } }, "🗑 " + window.ESSafety.t("delAccount")),
         h("a", { class: "acct-link", href: "privacy.html", target: "_blank", rel: "noopener" }, "🔒 " + window.ESSafety.t("privacy"))) : null);
     tmp.msg = "";
+    if (window.ESFrames) window.ESFrames.forProfile(card, p.id, true);
   }
 
   function viewEdit() {

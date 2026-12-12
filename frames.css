@@ -1,0 +1,28 @@
+/* season frame prizes */
+.fr-av{position:relative;margin:0 auto;flex:none}
+.fr-av .acct-avatar{z-index:1}
+.fr-av-img{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;object-fit:fill}
+.fr-name{position:relative;width:min(100%,260px);margin:0 auto}
+.fr-name-img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.fr-name-txt{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
+.fr-name-txt strong{font-size:clamp(11px,4.2vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#fff;text-shadow:0 1px 3px #000}
+.stat-card.fr-boxed{min-width:0;display:grid;place-items:center;align-content:center}
+.fr-th{display:block;max-width:100%;height:auto;object-fit:contain}
+.fr-th-sq{width:52px;height:56px}.fr-th-name{width:96px;height:36px}.fr-th-card{width:34px;height:78px}
+.fr-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.fr-pick{background:#1c1048;border:2px solid #47345f;border-radius:12px;padding:6px;display:grid;place-items:center;min-width:56px;min-height:56px;cursor:pointer;color:#cbb8ff}
+.fr-pick.on{border-color:#facc15;box-shadow:0 0 12px #facc1566}
+.fr-season{background:linear-gradient(180deg,#2a1470,#1a0c4a);border:2px solid #7c5cf0;border-radius:18px;padding:10px 12px;margin:10px 0;display:grid;gap:8px}
+.fr-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.fr-sh small,.fr-note{color:#cbb8ff;font-size:12px}
+.fr-grps{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.fr-grp{display:grid;gap:4px;flex:none;text-align:center}
+.fr-grp small{font-size:11px;color:#fde68a}
+.fr-grp-row{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap}
+.fr-grp .fr-th-sq{width:30px;height:32px}.fr-grp .fr-th-name{width:60px;height:22px}.fr-grp .fr-th-card{width:22px;height:50px}
+.fr-big .fr-th-sq{width:70px;height:76px}.fr-big .fr-th-name{width:130px;height:48px}.fr-big .fr-th-card{width:44px;height:100px}
+.fr-congrats{text-align:center}.fr-conf{font-size:54px}
+.fr-ov{z-index:10050}
+/* Follow / Add friend / Block are fixed game buttons: same size everywhere, never framed */
+.acct-card .full-btn{min-height:44px}
+.fr-eq .fr-row{display:flex;justify-content:flex-start;align-items:center}

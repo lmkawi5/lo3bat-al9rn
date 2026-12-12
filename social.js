@@ -128,6 +128,7 @@
       (!r.is_me && window.ESSafety) ? window.ESSafety.profileButton(p.username, p.id, function () { renderProfile(body, r); }) : null,
       h("h3", { class: "sc-sub" }, t("puzzlesTitle") + " (" + (p.puzzles_created || 0) + ")"),
       rows.length ? h("div", { class: "sc-plist" }, rows) : h("p", { class: "cm-note" }, t("noPuzzles")));
+    if (window.ESFrames) window.ESFrames.forProfile(body.closest(".acct-card"), p.id, r.is_me);
   }
 
   function openProfile(username) {

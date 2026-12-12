@@ -150,6 +150,7 @@
       h("div", { class: "cm-headbtns lb-tools" }, window.ESFriends ? window.ESFriends.button() : null,
         h("button", { class: "soft-btn lb-refresh", type: "button", "aria-label": t("refresh"), onclick: load }, "↻"))));
 
+    if (window.ESFrames) parts.push(window.ESFrames.banner());
     parts.push(h("div", { class: "lb-seg" }, [["comm", "💬"], ["play", "🗺️"]].map(function (x) {
       var on = (x[0] === "play") === (st.mode === "play");
       return h("button", { class: "lb-segbtn" + (on ? " on" : ""), type: "button", onclick: function () {

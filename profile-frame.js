@@ -6,10 +6,12 @@
   var F = { pframe_crown: ["crown", 720, 119, 122, 121, 124], pframe_dragon: ["dragon", 640, 158, 132, 79, 158], pframe_cat: ["cat", 614, 150, 109, 83, 112],
             pframe_wolf: ["wolf", 426, 172, 76, 71, 72], pframe_ghost: ["ghost", 427, 160, 94, 69, 57], pframe_panda: ["panda", 401, 180, 77, 71, 50],
             pframe_hood: ["hood", 720, 114, 110, 78, 116] };
-  function known(slug) { return typeof slug === "string" && Object.prototype.hasOwnProperty.call(F, slug); }
-  function src(slug) { return known(slug) ? "rewards/pf-" + F[slug][0] + ".webp" : ""; }
+  function season(slug) { var Z = window.ES_FRAMES; return typeof slug === "string" && Z && Z.card && Object.prototype.hasOwnProperty.call(Z.card, slug) ? Z.card[slug] : null; }   // season prize cards: [file,W,H,top,right,bottom,left]
+  function known(slug) { return typeof slug === "string" && (Object.prototype.hasOwnProperty.call(F, slug) || !!season(slug)); }
+  function src(slug) { var z = season(slug); return z ? "frames/" + z[0] : (known(slug) ? "rewards/pf-" + F[slug][0] + ".webp" : ""); }
   function lay(card, slug) {
-    var c = F[slug], k = card.offsetWidth / c[1], side = Math.max(14, Math.round(card.offsetWidth * 0.13));
+    var z = season(slug), c = z ? [z[0], z[1], z[3], z[4], z[5], z[6]] : F[slug];
+    var k = z ? 1.35 : card.offsetWidth / c[1], side = z ? 40 : Math.max(14, Math.round(card.offsetWidth * 0.13));
     var T = Math.round(c[2] * k), R = Math.min(Math.round(c[3] * k), side), B = Math.round(c[4] * k), L = Math.min(Math.round(c[5] * k), side);
     var s = card.style;
     s.borderStyle = "solid"; s.borderColor = "transparent"; s.borderWidth = T + "px " + R + "px " + B + "px " + L + "px";
