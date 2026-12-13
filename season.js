@@ -45,6 +45,25 @@
     text: tr
   };
   window.ESSeason = S;
+  /* ---------- account sync (Stage 19): the unlocked / equipped season avatars also live on the account ---------- */
+  function A_() { return window.ESAuth; }
+  function remote(equipped, fresh) {
+    var A = A_(); if (!A || !A.call || !A.isLoggedIn()) return;
+    var d = load();
+    A.call("sync_season_avatars", { p_session_token: A.getToken(), p_unlocked: d.unlocked, p_equipped: equipped === undefined ? null : equipped }).then(function (r) {
+      if (!r || !r.ok) return;
+      var l = load(), ch = false;
+      (r.unlocked || []).forEach(function (id) { if (find(id) && l.unlocked.indexOf(id) < 0) { l.unlocked.push(id); ch = true; } });
+      if (fresh && !l.equipped && r.equipped && l.unlocked.indexOf(r.equipped) >= 0) { l.equipped = r.equipped; ch = true; }
+      if (ch) { save(l); repaint(); }
+    }).catch(function () {});
+  }
+  var _unlock = S.unlock, _equip = S.equip;
+  S.unlock = function (id) { var ok = _unlock(id); if (ok) remote(); return ok; };
+  S.equip = function (id) { var ok = _equip(id); if (ok) remote(id || ""); return ok; };
+  document.addEventListener("emojisecret:auth", function () { setTimeout(function () { remote(undefined, true); }, 800); });
+  setTimeout(function () { remote(undefined, true); }, 3000);
+
 
   // choosing a new avatar in the creator replaces the equipped season avatar
   function watch() {

@@ -679,7 +679,16 @@
     var own = function () { return ofType.apply(null, arguments).filter(function (i) { return i.owned; }); };
     var pane, list;
     if (!data) pane = h("p", { class: "cm-note" }, t("loading"));
-    else if (vTab === "av") { list = own("avatar_pic"); pane = list.length ? grid(list, true) : null; }
+    else if (vTab === "av") {
+      list = own("avatar_pic");
+      var sea = window.ESSeason ? window.ESSeason.list() : [], cur = window.ESSeason ? window.ESSeason.equipped() : "";
+      var seaCards = sea.map(function (s) {
+        return h("div", { class: "sh-card sh-tall own" + (cur === s.id ? " eq" : "") }, h("div", { class: "sh-info" }, h("strong", null, s.name),
+          h("button", { class: "sh-use" + (cur === s.id ? " on" : ""), type: "button", onclick: function () { window.ESSeason.equip(cur === s.id ? "" : s.id); vRender(); } }, cur === s.id ? t("removeFrame") : window.ESSeason.text("equip"))),
+          h("span", { class: "sh-art sh-pic" }, h("img", { src: s.src, alt: "", style: "width:100%;height:100%;object-fit:cover;border-radius:12px" })));
+      });
+      pane = (list.length || seaCards.length) ? h("div", null, seaCards.length ? h("div", { class: "sh-grid sh-grid3" }, seaCards) : null, list.length ? grid(list, true) : null) : null;
+    }
     else if (vTab === "fr") {
       list = own("profile_frame");
       pane = h("div", null, list.length ? grid(list, true) : null, h("h3", { class: "sh-sub" }, vt("season")), window.ESFrames ? window.ESFrames.panel() : null);
