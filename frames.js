@@ -11,15 +11,15 @@
     en: { mine: "My frames", title: "My frames", sub: "Frames you won in seasons. Everyone sees them on your profile.", card: "Card", avatar: "Avatar", name: "Name", s1: "Followers", s2: "Friends", s3: "Stars", s4: "Solved",
           none: "None", close: "Close", saved: "Saved ✓", empty: "No frames yet. Finish in the season's top ranks, or just play it, to win some!", pick: "Choose",
           congrats: "Congratulations!", won: "You won season prizes ({s})", tier_r1: "Rank 1", tier_r2: "Rank 2", tier_r3: "Rank 3", tier_r4_10: "Top 10", tier_part: "Participant", openMine: "Wear them now",
-          seasonTitle: "This month's prizes", endsIn: "Ends in {d}d {h}h", top: "Ranks 1-3", top10: "Ranks 4-10", part: "Everyone who played", note: "Prizes are yours forever. Play to take part (50 season points).", err: "Something went wrong. Try again.", login: "Log in to see your frames.", shop: "Frame shop", shopSub: "Buy frames with your coins. They are yours forever.", buy: "Buy", owned: "Owned ✓", coins: "Your coins", buyAsk: "Buy this frame for {p} coins?", bought: "Bought! Wear it from My frames.", e_insufficient_coins: "Not enough coins.", e_already_owned: "You already own it.", tCard: "Profile cards", tName: "Name plates", tSq: "Square frames (avatar & stats)", needLogin: "Log in to buy frames." },
+          seasonTitle: "This month's prizes", endsIn: "Ends in {d}d {h}h", top: "Ranks 1-3", top10: "Ranks 4-10", part: "Everyone who played", note: "Prizes are yours forever. Play to take part (50 season points).", err: "Something went wrong. Try again.", login: "Log in to see your frames.", bg: "Background", shop: "Frame shop", shopSub: "Buy frames with your coins. They are yours forever.", buy: "Buy", owned: "Owned ✓", coins: "Your coins", buyAsk: "Buy this frame for {p} coins?", bought: "Bought! Wear it from My frames.", e_insufficient_coins: "Not enough coins.", e_already_owned: "You already own it.", tCard: "Profile cards", tName: "Name plates", tSq: "Square frames (avatar & stats)", needLogin: "Log in to buy frames." },
     ar: { mine: "إطاراتي", title: "إطاراتي", sub: "إطارات ربحتها في المواسم. يراها الجميع في ملفك.", card: "البطاقة", avatar: "الصورة", name: "الاسم", s1: "المتابعون", s2: "الأصدقاء", s3: "النجوم", s4: "المحلولة",
           none: "بدون", close: "إغلاق", saved: "تم الحفظ ✓", empty: "لا توجد إطارات بعد. شارك في الموسم أو احتل مرتبة عالية لتربح!", pick: "اختر",
           congrats: "مبروك!", won: "ربحت جوائز الموسم ({s})", tier_r1: "المركز 1", tier_r2: "المركز 2", tier_r3: "المركز 3", tier_r4_10: "أفضل 10", tier_part: "مشارك", openMine: "ارتدها الآن",
-          seasonTitle: "جوائز هذا الشهر", endsIn: "ينتهي بعد {d} يوم و{h} ساعة", top: "المراكز 1-3", top10: "المراكز 4-10", part: "كل من لعب", note: "الجوائز ملكك للأبد. العب لتشارك (50 نقطة في الموسم).", err: "حدث خطأ. حاول مرة أخرى.", login: "سجّل الدخول لرؤية إطاراتك.", shop: "متجر الإطارات", shopSub: "اشترِ إطارات بعملاتك. تبقى لك للأبد.", buy: "شراء", owned: "مملوك ✓", coins: "عملاتك", buyAsk: "شراء هذا الإطار مقابل {p} عملة؟", bought: "تم الشراء! ارتدِه من «إطاراتي».", e_insufficient_coins: "عملاتك غير كافية.", e_already_owned: "تملكه بالفعل.", tCard: "بطاقات الملف", tName: "لوحات الاسم", tSq: "إطارات مربعة (الصورة والإحصاءات)", needLogin: "سجّل الدخول لشراء الإطارات." },
+          seasonTitle: "جوائز هذا الشهر", endsIn: "ينتهي بعد {d} يوم و{h} ساعة", top: "المراكز 1-3", top10: "المراكز 4-10", part: "كل من لعب", note: "الجوائز ملكك للأبد. العب لتشارك (50 نقطة في الموسم).", err: "حدث خطأ. حاول مرة أخرى.", login: "سجّل الدخول لرؤية إطاراتك.", bg: "الخلفية", shop: "متجر الإطارات", shopSub: "اشترِ إطارات بعملاتك. تبقى لك للأبد.", buy: "شراء", owned: "مملوك ✓", coins: "عملاتك", buyAsk: "شراء هذا الإطار مقابل {p} عملة؟", bought: "تم الشراء! ارتدِه من «إطاراتي».", e_insufficient_coins: "عملاتك غير كافية.", e_already_owned: "تملكه بالفعل.", tCard: "بطاقات الملف", tName: "لوحات الاسم", tSq: "إطارات مربعة (الصورة والإحصاءات)", needLogin: "سجّل الدخول لشراء الإطارات." },
     fr: { mine: "Mes cadres", title: "Mes cadres", sub: "Les cadres gagnés en saison. Tout le monde les voit sur votre profil.", card: "Carte", avatar: "Avatar", name: "Nom", s1: "Abonnés", s2: "Amis", s3: "Étoiles", s4: "Résolues",
           none: "Aucun", close: "Fermer", saved: "Enregistré ✓", empty: "Aucun cadre pour l'instant. Jouez la saison ou visez le haut du classement !", pick: "Choisir",
           congrats: "Bravo !", won: "Vous avez gagné les prix de la saison ({s})", tier_r1: "1re place", tier_r2: "2e place", tier_r3: "3e place", tier_r4_10: "Top 10", tier_part: "Participant", openMine: "Les porter",
-          seasonTitle: "Les prix du mois", endsIn: "Fin dans {d} j {h} h", top: "Places 1-3", top10: "Places 4-10", part: "Tous les joueurs", note: "Les prix sont à vous pour toujours. Jouez pour participer (50 points de saison).", err: "Une erreur est survenue. Réessayez.", login: "Connectez-vous pour voir vos cadres.", shop: "Boutique de cadres", shopSub: "Achetez des cadres avec vos pièces. Ils sont à vous pour toujours.", buy: "Acheter", owned: "Possédé ✓", coins: "Vos pièces", buyAsk: "Acheter ce cadre pour {p} pièces ?", bought: "Acheté ! Portez-le depuis Mes cadres.", e_insufficient_coins: "Pas assez de pièces.", e_already_owned: "Vous le possédez déjà.", tCard: "Cartes de profil", tName: "Plaques de nom", tSq: "Cadres carrés (avatar et stats)", needLogin: "Connectez-vous pour acheter." }
+          seasonTitle: "Les prix du mois", endsIn: "Fin dans {d} j {h} h", top: "Places 1-3", top10: "Places 4-10", part: "Tous les joueurs", note: "Les prix sont à vous pour toujours. Jouez pour participer (50 points de saison).", err: "Une erreur est survenue. Réessayez.", login: "Connectez-vous pour voir vos cadres.", bg: "Arrière-plan", shop: "Boutique de cadres", shopSub: "Achetez des cadres avec vos pièces. Ils sont à vous pour toujours.", buy: "Acheter", owned: "Possédé ✓", coins: "Vos pièces", buyAsk: "Acheter ce cadre pour {p} pièces ?", bought: "Acheté ! Portez-le depuis Mes cadres.", e_insufficient_coins: "Pas assez de pièces.", e_already_owned: "Vous le possédez déjà.", tCard: "Cartes de profil", tName: "Plaques de nom", tSq: "Cadres carrés (avatar et stats)", needLogin: "Connectez-vous pour acheter." }
   };
   function t(k, v) {
     var l = U.lang(), s = (S[l] && S[l][k] !== undefined) ? S[l][k] : S.en[k]; if (s === undefined) return k;
@@ -66,8 +66,21 @@
     nameEl.parentNode.insertBefore(plate, nameEl);
     txt.append(nameEl); plate.append(img, txt);
   }
+  var BGS = ["bg_1", "bg_2", "bg_3", "bg_4", "bg_5"];
+  function paintBg(card, slug) {
+    if (!card) return; var b = BGS.indexOf(slug) >= 0 ? slug : "bg_1";
+    card.classList.add("fr-bg"); card.style.backgroundImage = "url(frames/" + b + ".webp)"; card.style.backgroundSize = "cover"; card.style.backgroundPosition = "center"; card.style.backgroundColor = "#1a0c4a";
+  }
+  function styleButtons(card) {            // the fixed game buttons share one look (never customizable)
+    if (!card) return;
+    card.querySelectorAll("button.soft-btn, button.primary-btn, .acct-safety button, .game-tools button").forEach(function (b) {
+      if (b.classList.contains("acct-close") || b.classList.contains("fr-pick")) return;
+      b.classList.add("fx-btn"); if (b.classList.contains("sf-danger") && b.closest(".acct-safety")) b.classList.add("red");
+    });
+  }
   function decorate(card, eq) {
-    if (!card || !eq) return;
+    if (!card) return; eq = eq || {};
+    paintBg(card, eq.bg); styleButtons(card);
     if (eq.card && window.ESProfileFrame && window.ESProfileFrame.known(eq.card)) window.ESProfileFrame.apply(card, eq.card);
     var av = card.querySelector(".acct-avatar"); if (eq.avatar && av) frameAvatar(av, eq.avatar);
     var nm = card.querySelector(".acct-who > strong"); if (eq.name && nm) frameName(nm, eq.name);
@@ -94,7 +107,7 @@
     }).catch(function () { return { owned: [], eq: {} }; });
     return mineP;
   }
-  function forProfile(card, id, isMe) { eqFor(id, isMe).then(function (eq) { if (card && card.isConnected) decorate(card, eq); }); }
+  function forProfile(card, id, isMe) { paintBg(card, ""); styleButtons(card); eqFor(id, isMe).then(function (eq) { if (card && card.isConnected) decorate(card, eq); }); }
 
   /* ---------------- equip screen ---------------- */
   var ov = null;
@@ -114,8 +127,20 @@
   function paintEq(body, m) {
     var shopBtn = h("button", { class: "soft-btn full-btn", type: "button", onclick: openShop }, "🛒 " + t("shop"));
     var parts = [h("h2", { class: "acct-title" }, "🎖️ " + t("title")), h("p", { class: "acct-sub" }, t("sub")), shopBtn];
-    if (!m.owned.length) { parts.push(h("p", { class: "cm-note" }, t("empty"))); body.replaceChildren.apply(body, parts); return; }
     var msg = h("div", { class: "feedback", "aria-live": "polite" });
+    function pickBg(slug) {
+      A.call("equip_frame", { p_session_token: A.getToken(), p_slot: "bg", p_slug: slug }).then(function (r) {
+        if (!r || !r.ok) { msg.className = "feedback bad"; msg.textContent = t("err"); return; }
+        m.eq = r.eq || {}; cache = {}; mineP = Promise.resolve(m); msg.className = "feedback good"; msg.textContent = t("saved");
+        document.dispatchEvent(new CustomEvent("emojisecret:frames")); paintEq(body, m);
+      }).catch(function () { msg.className = "feedback bad"; msg.textContent = t("err"); });
+    }
+    var curBg = BGS.indexOf(m.eq.bg) >= 0 ? m.eq.bg : "bg_1";
+    parts.push(h("h3", { class: "sc-sub" }, t("bg")), h("div", { class: "fr-row" }, BGS.map(function (b) {
+      var i = new Image(); i.className = "fr-bgth"; i.alt = ""; i.decoding = "async"; i.loading = "lazy"; i.src = "frames/" + b + ".webp";
+      return h("button", { class: "fr-pick" + (curBg === b ? " on" : ""), type: "button", "aria-pressed": curBg === b ? "true" : "false", onclick: function () { pickBg(b); } }, i);
+    })));
+    if (!m.owned.length) { parts.push(h("p", { class: "cm-note" }, t("empty")), msg); body.replaceChildren.apply(body, parts); return; }
     SLOTS.forEach(function (sl) {
       var slot = sl[0], k = sl[1], opts = m.owned.filter(function (s) { return kind(s) === k; });
       if (!opts.length) return;

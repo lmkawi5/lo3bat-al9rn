@@ -33,3 +33,12 @@
 .fr-shopitem .fr-th-card{width:46px;height:104px}.fr-shopitem .fr-th-name{width:110px;height:42px}.fr-shopitem .fr-th-sq{width:64px;height:68px}
 .fr-buy{padding:8px 10px;font-size:14px;width:100%}.fr-owned{color:#86efac;font-weight:700}
 .fr-inline{margin-top:14px}.fr-inline .fr-shopgrid{grid-template-columns:repeat(2,1fr)}.fr-inline .fr-shopitem .fr-th-card{width:70px;height:160px}.fr-inline .fr-shopitem .fr-th-name{width:150px;height:56px}.fr-inline .fr-shopitem .fr-th-sq{width:90px;height:96px}
+
+.fr-bgth{width:54px;height:80px;object-fit:cover;border-radius:8px;display:block}
+.acct-card.fr-bg{background-repeat:no-repeat}
+/* fixed game buttons: purple pill, gold rim (same everywhere) */
+.fx-btn{background:linear-gradient(180deg,#6a35e6 0%,#4118b4 52%,#2b0f86 100%)!important;border:2px solid #f5b83a!important;border-radius:999px!important;color:#fff!important;font-weight:800;min-height:48px;
+  box-shadow:0 0 0 1px #7a3d0a88,0 0 14px #f5b83a55,inset 0 2px 3px #ffffff66,inset 0 -3px 6px #1a0a5f99!important;text-shadow:0 2px 3px #000a}
+.fx-btn:active{transform:translateY(1px)}
+.fx-btn.red{background:linear-gradient(180deg,#f23a3a 0%,#c0111f 55%,#8f0716 100%)!important}
+.fx-btn:disabled{opacity:.6}
