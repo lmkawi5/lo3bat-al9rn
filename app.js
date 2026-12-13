@@ -74,6 +74,11 @@ const yesterdayKey=localDateKey(yesterdayDate);
 let lang=localStorage.getItem("es_lang")||"en";
 if(!LI[lang])lang="en";
 const DEFAULT_STATE={points:0,solved:0,best:0,streak:0,lastSolved:"",done:[],daily:null,reveals:2};
+/* daily limits (free play): 3 skips + 3 reveals per day, a hint costs stars. Counters live in state.lim (this device). */
+const SKIP_MAX=3,REVEAL_MAX=3,HINT_COST=5;
+function lim(){const k=localDateKey();if(!state.lim||state.lim.d!==k||!Number.isFinite(state.lim.s)||!Number.isFinite(state.lim.r))state.lim={d:k,s:0,r:0};return state.lim}
+function renderLimits(){const l=lim(),sc=document.getElementById("skipCount");if(sc){sc.textContent=Math.max(0,SKIP_MAX-l.s);sc.classList.toggle("zero",l.s>=SKIP_MAX)}renderReveals()}
+let hintedCur=null;
 let state;
 try{state={...DEFAULT_STATE,...JSON.parse(localStorage.getItem("es_state")||"{}")};}catch(e){state={...DEFAULT_STATE};}
 if(!Array.isArray(state.done))state.done=[];
@@ -173,26 +178,38 @@ function checkAnswer(value,btn){
 function encodePuzzle(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}
 async function shareText(text,url){try{if(navigator.share){await navigator.share({title:t("sharedTitle"),text,url});return true}}catch(e){if(e.name==="AbortError")return false}try{await navigator.clipboard.writeText(url);toast(t("copied"));return true}catch(e){toast(t("shareFailed"));return false}}
 $("answerForm").addEventListener("submit",e=>{e.preventDefault();checkAnswer($("answerInput").value)});
-$("hintBtn").addEventListener("click",()=>{$("hintText").textContent=t("hintUsed")+hintOf(cur)});
+$("hintBtn").addEventListener("click",()=>{
+ if(!cur)return;
+ if(hintedCur!==cur){if(state.points<HINT_COST){const m=t("noHintStars").replace("{n}",HINT_COST);$("hintText").textContent=m;toast(m);return}state.points-=HINT_COST;hintedCur=cur;save();renderStats()}   // same puzzle again: free
+ $("hintText").textContent=t("hintUsed")+hintOf(cur)});
 /* ---- Reveal Answer credits: start with 2, saved in localStorage (state.reveals), more can be bought in the Store with stars ---- */
+Object.assign(translations.en,{skipLimit:"You used your 3 skips for today. Solve this one or come back tomorrow!",revealLimit:"You used your 3 reveals for today. Come back tomorrow!",noHintStars:"You need {n} stars for a hint. Solve puzzles to earn more!"});
+Object.assign(translations.ar,{skipLimit:"استعملت التخطيات الثلاث لهذا اليوم. حلّ هذا اللغز أو عُد غداً!",revealLimit:"استعملت مرات كشف الحل الثلاث لهذا اليوم. عُد غداً!",noHintStars:"تحتاج {n} نجوم للتلميح. حلّ ألغازاً لتربح المزيد!"});
+Object.assign(translations.fr,{skipLimit:"Vous avez utilisé vos 3 passages du jour. Résolvez celle-ci ou revenez demain !",revealLimit:"Vous avez utilisé vos 3 révélations du jour. Revenez demain !",noHintStars:"Il faut {n} étoiles pour un indice. Résolvez des énigmes pour en gagner !"});
 const REVEAL_PACKS=[{n:3,cost:30},{n:10,cost:90}];
 let revealedCur=null;                                   // the puzzle already revealed (showing it again is free)
-function renderReveals(){const el=document.getElementById("revealCount");if(!el)return;el.textContent=state.reveals;el.classList.toggle("zero",state.reveals<=0);const b=document.getElementById("revealBtn");if(b)b.setAttribute("aria-label",t("reveal")+" ("+state.reveals+")")}
+function renderReveals(){const el=document.getElementById("revealCount");if(!el)return;const usable=Math.max(0,Math.min(state.reveals,REVEAL_MAX-lim().r));el.textContent=usable;el.classList.toggle("zero",usable<=0);const b=document.getElementById("revealBtn");if(b)b.setAttribute("aria-label",t("reveal")+" ("+state.reveals+")")}
 function buyReveals(i){const p=REVEAL_PACKS[i];if(!p)return false;if(state.points<p.cost){toast(t("needStars"));return false}state.points-=p.cost;state.reveals+=p.n;save();toast(t("boughtReveals").replace("{n}",p.n));return true}
 function goToStore(){const b=document.querySelector('.tab[data-view="store"]');if(b)b.click()}
 window.ESReveal={count:()=>state.reveals,stars:()=>state.points,packs:REVEAL_PACKS,buy:buyReveals,text:(k,v)=>{let s=t(k);if(v)for(const x in v)s=s.split("{"+x+"}").join(String(v[x]));return s}};
 $("revealBtn").addEventListener("click",()=>{
  if(!cur)return;
  if(revealedCur===cur){$("hintText").textContent=t("answerIs")+shown(cur);return}      // same puzzle again: no extra charge
+ if(lim().r>=REVEAL_MAX){$("hintText").textContent=t("revealLimit");toast(t("revealLimit"));return}
  if(state.reveals<=0){$("hintText").textContent=t("noReveals");toast(t("noReveals"));goToStore();return}
- state.reveals--;revealedCur=cur;save();
+ state.reveals--;lim().r++;revealedCur=cur;save();renderLimits();
  $("hintText").textContent=t("answerIs")+shown(cur);
 });
 $("nextBtn").addEventListener("click",()=>{
  sharedMode=false;
  if(cat==="daily"){if(state.daily&&state.daily.r.length>=5){toast(t("comeBack"));return;}}
- else pos++;
- showPuzzle();
+ else{
+  const inMap=window.ESMap&&window.ESMap.inLevel&&window.ESMap.inLevel();
+  const solved=cur&&!cur.shared&&state.done.includes(puzzles.indexOf(cur));
+  if(!inMap&&cur&&!cur.shared&&!solved){const l=lim();if(l.s>=SKIP_MAX){toast(t("skipLimit"));$("hintText").textContent=t("skipLimit");return}l.s++;save()}
+  pos++;
+ }
+ showPuzzle();renderLimits();
 });
 $("catChips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;pos=0;sharedMode=false;showPuzzle()}});
 $("lvlChips").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){lvl=+b.dataset.l;pos=0;sharedMode=false;showPuzzle()}});
@@ -208,4 +225,4 @@ $("language").addEventListener("change",e=>{lang=e.target.value;localStorage.set
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("backToPlay").addEventListener("click",()=>setView("play"));
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
-applyLanguage();renderStats();showPuzzle();
+applyLanguage();renderStats();showPuzzle();renderLimits();
