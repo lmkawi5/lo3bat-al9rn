@@ -26,3 +26,9 @@
 /* Follow / Add friend / Block are fixed game buttons: same size everywhere, never framed */
 .acct-card .full-btn{min-height:44px}
 .fr-eq .fr-row{display:flex;justify-content:flex-start;align-items:center}
+.fr-coins{margin:4px 0;font-weight:700;color:#fde68a}
+.fr-shopgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:12px}
+.fr-shopitem{background:#1c1048;border:2px solid #47345f;border-radius:14px;padding:8px;display:grid;gap:8px;justify-items:center;align-content:space-between}
+.fr-shopitem.fr-rare{border-color:#60a5fa}.fr-shopitem.fr-epic{border-color:#c084fc}
+.fr-shopitem .fr-th-card{width:46px;height:104px}.fr-shopitem .fr-th-name{width:110px;height:42px}.fr-shopitem .fr-th-sq{width:64px;height:68px}
+.fr-buy{padding:8px 10px;font-size:14px;width:100%}.fr-owned{color:#86efac;font-weight:700}
