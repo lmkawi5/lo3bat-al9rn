@@ -149,6 +149,7 @@
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     loadShop(body, "");
   }
+  function inlineShop() { var box = h("div", { class: "fr-inline" }); box._inline = true; loadShop(box, ""); return box; }
   function loadShop(body, note) {
     A.call("get_frame_shop", { p_session_token: A.getToken() || null }).then(function (r) {
       if (!body.isConnected) return;
@@ -157,8 +158,8 @@
     });
   }
   function paintShop(body, r, note) {
-    var parts = [h("h2", { class: "acct-title" }, "🛒 " + t("shop")), h("p", { class: "acct-sub" }, t("shopSub"))];
-    parts.push(h("p", { class: "fr-coins" }, r.coins === null ? t("needLogin") : "🪙 " + t("coins") + ": " + r.coins));
+    var inl = !!body._inline, parts = inl ? [h("h3", { class: "sh-sub" }, "🛒 " + t("shop"))] : [h("h2", { class: "acct-title" }, "🛒 " + t("shop")), h("p", { class: "acct-sub" }, t("shopSub"))];
+    if (!inl) parts.push(h("p", { class: "fr-coins" }, r.coins === null ? t("needLogin") : "🪙 " + t("coins") + ": " + r.coins));
     var msg = h("div", { class: "feedback" + (note ? " good" : ""), "aria-live": "polite" }, note || "");
     parts.push(msg);
     [["card", "tCard"], ["name", "tName"], ["sq", "tSq"]].forEach(function (g) {
@@ -172,7 +173,7 @@
               if (!window.confirm(t("buyAsk", { p: i.price }))) return;
               btn.disabled = true;
               A.call("buy_frame", { p_session_token: A.getToken(), p_slug: i.slug }).then(function (b) {
-                if (b && b.ok) { if (b.profile && A.setProfile) A.setProfile(b.profile); mineP = null; loadShop(body, t("bought")); return; }
+                if (b && b.ok) { if (b.profile && A.setProfile) A.setProfile(b.profile); mineP = null; if (inl && window.ESStore) { window.ESStore.open("frames"); return; } loadShop(body, t("bought")); return; }
                 btn.disabled = false; msg.className = "feedback bad"; msg.textContent = t("e_" + (b && b.error)) !== "e_" + (b && b.error) ? t("e_" + b.error) : t("err");
                 if (b && b.error === "invalid_session" && U.sessionLost) U.sessionLost();
               });
@@ -234,5 +235,5 @@
   document.addEventListener("emojisecret:auth", function () { mineP = null; cache = {}; setTimeout(claim, 1500); });
   setTimeout(claim, 4000);
 
-  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, openShop: openShop, banner: banner, claim: claim, label: function () { return t("mine"); }, shopLabel: function () { return t("shop"); }, known: function (s) { return !!def(s); } };
+  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, openShop: openShop, inlineShop: inlineShop, banner: banner, claim: claim, label: function () { return t("mine"); }, shopLabel: function () { return t("shop"); }, known: function (s) { return !!def(s); } };
 })();

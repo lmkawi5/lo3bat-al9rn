@@ -397,9 +397,9 @@
           parts.length ? h("h3", { class: "sh-sub" }, t("tPartsH")) : null, parts.length ? grid(parts) : null);
       } else if (tab === "frames") {
         pane = h("div", { class: "sc-body" }, window.ESFrames ? h("div", { class: "game-tools" },
-          h("button", { class: "primary-btn", type: "button", onclick: function () { window.ESFrames.openShop(); } }, "🛒 " + window.ESFrames.shopLabel()),
-          h("button", { class: "soft-btn", type: "button", onclick: function () { window.ESFrames.openEquip(); } }, "🎖️ " + window.ESFrames.label())) : null,
-          h("p", { class: "sh-note" }, t("framesNote")), h("div", { class: "sh-grid" }, ofType("profile_frame").map(function (i) { return shopCard(i, true); })));
+          h("button", { class: "primary-btn", type: "button", onclick: function () { window.ESFrames.openEquip(); } }, "🎖️ " + window.ESFrames.label())) : null,
+          h("p", { class: "sh-note" }, t("framesNote")), h("div", { class: "sh-grid" }, ofType("profile_frame").map(function (i) { return shopCard(i, true); })),
+          window.ESFrames ? window.ESFrames.inlineShop() : null);
       } else {
         var stock = items.filter(function (i) { return i.stackable && i.quantity > 0; });
         var mineStyle = items.filter(function (i) { return !i.stackable && i.owned && i.type !== "profile_frame"; });
