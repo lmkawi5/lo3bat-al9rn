@@ -1,0 +1,17 @@
+.ob-ov{z-index:10060}
+.ob-card{text-align:center;max-width:380px}
+.ob-icon{font-size:52px;line-height:1.1;margin-bottom:4px}
+.ob-prac{display:grid;gap:12px;justify-items:center;margin:10px 0 6px}
+.ob-emoji{font-size:64px;line-height:1}
+.ob-slots,.ob-tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ob-slot{width:46px;height:52px;border-radius:12px;border:2px dashed #7c5cf0;background:#120a38;color:#fff;font-size:26px;font-weight:800;display:grid;place-items:center}
+.ob-slot.on{border-style:solid;border-color:#facc15;background:#2a1470}
+.ob-tile{width:46px;height:50px;border-radius:12px;border:2px solid #7c5cf0;background:linear-gradient(180deg,#6a35e6,#3a14a8);color:#fff;font-size:24px;font-weight:800;cursor:pointer}
+.ob-tile:disabled{opacity:.3}
+.ob-msg{min-height:22px;font-weight:700}.ob-msg.good{color:#86efac}.ob-msg.bad{color:#fca5a5}
+.ob-slots.shake{animation:obshake .5s}
+@keyframes obshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.ob-dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.ob-dots i{width:8px;height:8px;border-radius:50%;background:#47345f}.ob-dots i.on{background:#facc15;width:22px;border-radius:6px}
+.ob-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.ob-row button{flex:1 1 120px;min-height:46px}
+@media (prefers-reduced-motion:reduce){.ob-slots.shake{animation:none}}
