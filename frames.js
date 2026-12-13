@@ -234,5 +234,5 @@
   document.addEventListener("emojisecret:auth", function () { mineP = null; cache = {}; setTimeout(claim, 1500); });
   setTimeout(claim, 4000);
 
-  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, openShop: openShop, banner: banner, claim: claim, label: function () { return t("mine"); }, known: function (s) { return !!def(s); } };
+  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, openShop: openShop, banner: banner, claim: claim, label: function () { return t("mine"); }, shopLabel: function () { return t("shop"); }, known: function (s) { return !!def(s); } };
 })();
