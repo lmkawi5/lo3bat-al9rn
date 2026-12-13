@@ -110,12 +110,14 @@
   function forProfile(card, id, isMe) { paintBg(card, ""); styleButtons(card); eqFor(id, isMe).then(function (eq) { if (card && card.isConnected) decorate(card, eq); }); }
 
   /* ---------------- equip screen ---------------- */
+  function panel() { var b = h("div", { class: "fr-eq" }); b._vault = true; mine(true).then(function (m) { if (b.isConnected) paintEq(b, m); }); return b; }
   var ov = null;
   function closeEq() { if (ov) { ov.remove(); ov = null; } if (!document.querySelector(".acct-overlay")) document.body.style.overflow = ""; }
   function thumb(slug, k) {
     var i = new Image(); i.className = "fr-th fr-th-" + k; i.alt = ""; i.decoding = "async"; i.draggable = false; i.loading = "lazy"; i.src = url(slug); return i;
   }
-  function openEquip() {
+  function openEquip() { if (window.ESStore && window.ESStore.openVault) { closeEq(); window.ESStore.openVault("fr"); return; } openEquipOld(); }
+  function openEquipOld() {
     if (!A.isLoggedIn()) { A.open("login"); return; }
     closeEq();
     var body = h("div", { class: "fr-eq" }, h("p", { class: "cm-note" }, "…"));
@@ -126,7 +128,7 @@
   }
   function paintEq(body, m) {
     var shopBtn = h("button", { class: "soft-btn full-btn", type: "button", onclick: openShop }, "🛒 " + t("shop"));
-    var parts = [h("h2", { class: "acct-title" }, "🎖️ " + t("title")), h("p", { class: "acct-sub" }, t("sub")), shopBtn];
+    var parts = body._vault ? [] : [h("h2", { class: "acct-title" }, "🎖️ " + t("title")), h("p", { class: "acct-sub" }, t("sub")), shopBtn];
     var msg = h("div", { class: "feedback", "aria-live": "polite" });
     function pickBg(slug) {
       A.call("equip_frame", { p_session_token: A.getToken(), p_slot: "bg", p_slug: slug }).then(function (r) {
@@ -260,5 +262,5 @@
   document.addEventListener("emojisecret:auth", function () { mineP = null; cache = {}; setTimeout(claim, 1500); });
   setTimeout(claim, 4000);
 
-  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, openShop: openShop, inlineShop: inlineShop, banner: banner, claim: claim, label: function () { return t("mine"); }, shopLabel: function () { return t("shop"); }, known: function (s) { return !!def(s); } };
+  window.ESFrames = { decorate: decorate, forProfile: forProfile, openEquip: openEquip, panel: panel, openShop: openShop, inlineShop: inlineShop, banner: banner, claim: claim, label: function () { return t("mine"); }, vaultLabel: function () { return U.lang() === "ar" ? "خزنتي" : U.lang() === "fr" ? "Mon coffre" : "My vault"; }, shopLabel: function () { return t("shop"); }, known: function (s) { return !!def(s); } };
 })();

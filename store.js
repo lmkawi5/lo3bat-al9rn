@@ -375,6 +375,7 @@
   }
 
   function render() {
+    if (vBody && vBody.isConnected) vRender();
     if (!visible()) return;
     var tabs = h("div", { class: "sh-tabs", role: "tablist" }, SHOP_TABS.map(function (x) {
       return h("button", { class: "sh-tab" + (tab === x[0] ? " on" : ""), type: "button", role: "tab", "aria-selected": tab === x[0] ? "true" : "false", onclick: function () { tab = x[0]; render(); } }, t(x[1]));
@@ -397,7 +398,7 @@
           parts.length ? h("h3", { class: "sh-sub" }, t("tPartsH")) : null, parts.length ? grid(parts) : null);
       } else if (tab === "frames") {
         pane = h("div", { class: "sc-body" }, window.ESFrames ? h("div", { class: "game-tools" },
-          h("button", { class: "primary-btn", type: "button", onclick: function () { window.ESFrames.openEquip(); } }, "🎖️ " + window.ESFrames.label())) : null,
+          h("button", { class: "primary-btn", type: "button", onclick: function () { window.ESStore.openVault("fr"); } }, "🔒 " + window.ESFrames.vaultLabel())) : null,
           h("p", { class: "sh-note" }, t("framesNote")), h("div", { class: "sh-grid" }, ofType("profile_frame").map(function (i) { return shopCard(i, true); })),
           window.ESFrames ? window.ESFrames.inlineShop() : null);
       } else {
@@ -649,5 +650,45 @@
   paintStatic();
   paintBtn();
   initMain();
-  window.ESStore = { open: open, button: function () { return btn; }, helps: helps, frameClass: frameClass, badge: badgeIcon, title: titleText };
+
+  /* ---------------- Vault: everything the player owns (opened from the profile) ---------------- */
+  var VT = {
+    en: { vault: "My vault", sub: "Everything you own. Tap to wear it on your profile.", tAv: "Avatars", tFr: "Frames", tBd: "Badges & titles", tHp: "Items", empty: "Nothing here yet.", goStore: "Go to the Store", season: "Season prizes & backgrounds" },
+    ar: { vault: "خزنتي", sub: "كل ما تملكه هنا. اضغط لتلصقه على ملفك.", tAv: "الصور", tFr: "الإطارات", tBd: "الشارات والألقاب", tHp: "الأدوات", empty: "لا شيء هنا بعد.", goStore: "اذهب إلى المتجر", season: "جوائز المواسم والخلفيات" },
+    fr: { vault: "Mon coffre", sub: "Tout ce que vous possédez. Touchez pour l'afficher sur votre profil.", tAv: "Avatars", tFr: "Cadres", tBd: "Badges et titres", tHp: "Objets", empty: "Rien ici pour l'instant.", goStore: "Aller à la boutique", season: "Prix de saison et arrière-plans" }
+  };
+  function vt(k) { var l = U.lang(); return (VT[l] && VT[l][k]) || VT.en[k]; }
+  var vOv = null, vBody = null, vTab = "av";
+  function closeVault() { if (vOv) { vOv.remove(); vOv = null; vBody = null; } if (!document.querySelector(".acct-overlay")) document.body.style.overflow = ""; }
+  function openVault(which) {
+    if (!A.isLoggedIn()) { A.open("login"); return; }
+    if (which) vTab = which;
+    closeVault();
+    vBody = h("div", { class: "sc-body vt-body" });
+    vOv = h("div", { class: "acct-overlay vt-ov", role: "dialog", "aria-modal": "true", "aria-label": vt("vault"), onclick: function (e) { if (e.target === vOv) closeVault(); } },
+      h("div", { class: "game-card acct-card" }, h("button", { class: "acct-close", type: "button", "aria-label": "✕", onclick: closeVault }, "✕"), vBody));
+    document.body.appendChild(vOv); document.body.style.overflow = "hidden";
+    vRender(); loadStore(vRender);
+  }
+  function vRender() {
+    if (!vBody || !vBody.isConnected) return;
+    var TABS = [["av", "tAv"], ["fr", "tFr"], ["bd", "tBd"], ["hp", "tHp"]];
+    var tabs = h("div", { class: "sh-tabs", role: "tablist" }, TABS.map(function (x) {
+      return h("button", { class: "sh-tab" + (vTab === x[0] ? " on" : ""), type: "button", role: "tab", "aria-selected": vTab === x[0] ? "true" : "false", onclick: function () { vTab = x[0]; vRender(); } }, vt(x[1]));
+    }));
+    var own = function () { return ofType.apply(null, arguments).filter(function (i) { return i.owned; }); };
+    var pane, list;
+    if (!data) pane = h("p", { class: "cm-note" }, t("loading"));
+    else if (vTab === "av") { list = own("avatar_pic"); pane = list.length ? grid(list, true) : null; }
+    else if (vTab === "fr") {
+      list = own("profile_frame");
+      pane = h("div", null, list.length ? grid(list, true) : null, h("h3", { class: "sh-sub" }, vt("season")), window.ESFrames ? window.ESFrames.panel() : null);
+    }
+    else if (vTab === "bd") { list = own("badge", "title", "frame", "avatar"); pane = list.length ? grid(list) : null; }
+    else { list = (data.items || []).filter(function (i) { return i.stackable && i.quantity > 0; }); pane = list.length ? h("div", { class: "st-list" }, list.map(function (i) { return itemCard(i, "mine"); })) : null; }
+    if (!pane) pane = h("div", { class: "cm-empty" }, vt("empty"), h("button", { class: "soft-btn", type: "button", onclick: function () { closeVault(); open("badges"); } }, "🛒 " + vt("goStore")));
+    vBody.replaceChildren(h("h2", { class: "acct-title" }, "🔒 " + vt("vault")), h("p", { class: "acct-sub" }, vt("sub")), tabs, pane);
+  }
+
+  window.ESStore = { openVault: openVault, open: open, button: function () { return btn; }, helps: helps, frameClass: frameClass, badge: badgeIcon, title: titleText };
 })();
