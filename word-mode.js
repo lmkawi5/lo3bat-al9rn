@@ -62,9 +62,9 @@
   });
 
   var X = {
-    en: { cat_word: "Words", tipE: "Tap the letters to fill the answer (checked automatically), or type it.", tip: "The first and last letters are given. Tap the letters to fill the empty slots (checked automatically), or type them." },
-    ar: { cat_word: "كلمات", tipE: "املأ الإجابة بالضغط على الحروف (يتم التحقق تلقائيًا) أو اكتبها.", tip: "الحرف الأول والأخير معطيان. املأ الخانات الفارغة بالحروف (يتم التحقق تلقائيًا) أو اكتبها." },
-    fr: { cat_word: "Mots", tipE: "Touchez les lettres pour remplir la réponse (vérification automatique) ou tapez-la.", tip: "La première et la dernière lettre sont données. Remplissez les cases vides (vérification automatique) ou tapez-les." }
+    en: { cat_word: "Words", tipE: "Tap the letters to fill the answer (checked automatically).", tip: "The first and last letters are given. Tap the letters to fill the empty slots (checked automatically)." },
+    ar: { cat_word: "كلمات", tipE: "املأ الإجابة بالضغط على الحروف (يتم التحقق تلقائيًا).", tip: "الحرف الأول والأخير معطيان. املأ الخانات الفارغة بالحروف (يتم التحقق تلقائيًا)." },
+    fr: { cat_word: "Mots", tipE: "Touchez les lettres pour remplir la réponse (vérification automatique).", tip: "La première et la dernière lettre sont données. Remplissez les cases vides (vérification automatique)." }
   };
   ["en", "ar", "fr"].forEach(function (l) { Object.assign(translations[l], { cat_word: X[l].cat_word }); });
   function tx(k, v) { var s = X[lang][k]; if (v) for (var x in v) s = s.split("{" + x + "}").join(v[x]); return s; }
@@ -124,7 +124,7 @@
   }
   function back() { if (typed.length && !busy && !$("answerInput").disabled) { typed.pop(); paint(); } }
 
-  function remove() { if (box) { box.remove(); box = null; } busy = false; }
+  function remove() { if (box) { box.remove(); box = null; } busy = false; $("answerForm").classList.remove("wc-noform"); }
 
   function build() {
     remove();
@@ -165,6 +165,7 @@
     var tip = document.createElement("p"); tip.className = "wc-tip"; tip.textContent = tx(cur.c === "word" ? "tip" : "tipE");
     box = document.createElement("div"); box.className = "wc"; box.id = "wcBox"; box.append(row, keys, tip);
     $("answerForm").parentNode.insertBefore(box, $("answerForm"));
+    $("answerForm").classList.add("wc-noform");   // letter tiles replace the text box (the hidden input still holds the value)
     if (cur.c === "word") { $("emojiLine").classList.add("hidden"); $("pic").classList.add("hidden"); }
     paint();
   }
@@ -181,6 +182,18 @@
       for (var i = 0; i < tiles.length; i++) if (typed.indexOf(i) < 0 && norm(tiles[i].ch) === norm(c)) { typed.push(i); break; }
     });
     paint(); autoCheck();
+  });
+
+  // computer keyboard: typing letters fills the tiles too (the text box is hidden for tile puzzles)
+  document.addEventListener("keydown", function (e) {
+    if (!box || e.ctrlKey || e.metaKey || e.altKey || busy || $("answerInput").disabled) return;
+    var tg = e.target, tn = tg && tg.tagName;
+    if (tn === "INPUT" || tn === "TEXTAREA" || tn === "SELECT" || (tg && tg.isContentEditable)) return;
+    var pv = $("playView"); if (!pv || pv.classList.contains("hidden")) return;
+    if (e.key === "Backspace") { e.preventDefault(); back(); return; }
+    if (!e.key || e.key.length !== 1 || !LETTER.test(e.key)) return;
+    var c = up(e.key);
+    for (var i = 0; i < tiles.length; i++) if (typed.indexOf(i) < 0 && norm(tiles[i].ch) === norm(c)) { e.preventDefault(); press(i); return; }
   });
 
   // Step 2: extra Riddles / Emoji / Quiz puzzles, appended after everything else (existing positions never move)

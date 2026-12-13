@@ -26,3 +26,5 @@
 .wc-slots{flex-wrap:wrap}
 .wc-slot{font-size:calc(var(--sw,42px)*.55)}
 .wc-slots{row-gap:8px}
+/* tile puzzles (Words / Emoji): the text box + check button are replaced by the letter tiles */
+.answer-form.wc-noform{display:none!important}
