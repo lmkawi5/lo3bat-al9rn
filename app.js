@@ -96,14 +96,14 @@ if(!(state.v>=25)){
  state.v=25;
  try{localStorage.setItem("es_state",JSON.stringify(state))}catch(e){}
 }
-let cat="emoji",lvl=1,pos=Math.floor(Date.now()/86400000),cur=null,activeShared=null,sharedMode=!!new URLSearchParams(location.search).get("p");
+let cat="emoji",lvl=0,pos=0,cur=null,activeShared=null,sharedMode=!!new URLSearchParams(location.search).get("p");
 function t(key){return (translations[lang]||translations.en)[key]||translations.en[key]||key}
 function L(s){const a=s.split("~");return a[LI[lang]]??a[0]}
 function normalize(s){return (s||"").replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[\u064B-\u065F]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’']/g,"").replace(/[^\p{L}\p{N}]+/gu," ").trim()}
 function accepted(p){return p.shared?[p.a]:p.o?p.o.split("~").map(x=>x.split("|")[0]):p.a.split("~").flatMap(x=>x.split("|"))}
 function shown(p){return p.shared?p.a:L(p.o||p.a).split("|")[0]}
 function hintOf(p){return p.shared?(p.h||"Think about the emojis."):(p.h?L(p.h):"")}
-function list(){return puzzles.filter(p=>p.c===cat&&p.l===lvl)}
+function list(){return puzzles.filter(p=>p.c===cat&&(lvl===0||p.l===lvl))}
 function nextUnsolvedIndex(items,start=0){
  if(!items.length)return -1;
  for(let step=0;step<items.length;step++){
@@ -127,9 +127,8 @@ function dailySummary(){const r=state.daily.r,sc=r.filter(Boolean).length,sq=r.m
  $("shareRes").onclick=()=>shareText(`Emoji Secret 🤫 ${todayKey}\n${sc}/5 ${sq}`,location.origin+location.pathname)}
 function award(pts,id){state.points+=pts;state.solved+=1;state.best=Math.max(state.best,state.points);if(state.lastSolved!==todayKey){state.streak=state.lastSolved===yesterdayKey?state.streak+1:1;state.lastSolved=todayKey}state.earned=(state.earned||0)+pts;if(id>=0)state.done.push(id);save();try{window.ESPlaySync&&window.ESPlaySync.kick()}catch(e){}}
 function renderFilters(){
- $("lvlChips").classList.toggle("hidden",cat==="daily");
+ $("lvlChips").classList.add("hidden");$("lvlChips").innerHTML="";   // no easy/medium/hard filter any more
  $("catChips").innerHTML=Object.keys(CATS).map(c=>`<button class="chip${c===cat&&!activeShared?" on":""}" data-c="${c}">${CATS[c]} ${t("cat_"+c)}</button>`).join("");
- $("lvlChips").innerHTML=[1,2,3].map(l=>`<button class="chip${l===lvl&&!activeShared?" on":""}" data-l="${l}">${t(["easy","medium","hard"][l-1])}</button>`).join("");
 }
 function showPuzzle(){
  activeShared=sharedMode?getPuzzle():null;let done=false;
@@ -137,7 +136,7 @@ function showPuzzle(){
  else if(cat==="daily"){const dl=dailyList();if(!state.daily||state.daily.d!==todayKey||!Array.isArray(state.daily.r)){state.daily={d:todayKey,r:[]};save();}const k=state.daily.r.length;done=k>=5;cur=dl[Math.min(k,4)];$("puzzleNumber").textContent=Math.min(k+1,5)+"/5"}
  else{
   const ls=list();
-  if(!ls.length){cur={c:cat,l:lvl,q:"No puzzles in this level yet.",a:""};$("puzzleNumber").textContent="0/0";done=true;}
+  if(!ls.length){cur={c:cat,l:lvl||1,q:"No puzzles in this level yet.",a:""};$("puzzleNumber").textContent="0/0";done=true;}
   else{
    const idx=nextUnsolvedIndex(ls,((pos%ls.length)+ls.length)%ls.length);
    if(idx<0){cur=ls[((pos%ls.length)+ls.length)%ls.length];done=true;$("puzzleNumber").textContent=ls.length+"/"+ls.length;}

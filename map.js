@@ -131,7 +131,7 @@
     view.appendChild(stage);
     var anchor = $("playView"); (anchor && anchor.parentNode ? anchor.parentNode : document.querySelector("main.shell")).appendChild(view);
     // any main tab leaves the map
-    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { if (view) view.classList.add("hidden"); nodePuz = null; }); });
+    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { if (view) view.classList.add("hidden"); nodePuz = null; lvl = 0; }); });
     // swipe past the edge of a land to change land
     var sx0 = 0, sy0 = 0, sl0 = 0, edge = 0;
     scroller.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; sl0 = scroller.scrollLeft; }, { passive: true });
@@ -343,7 +343,7 @@
   window.showPuzzle = function () {
     var r = _show.apply(this, arguments);
     try {
-      if (nodePuz && cur !== nodePuz) { nodePuz = null; target = null; }
+      if (nodePuz && cur !== nodePuz) { nodePuz = null; target = null; lvl = 0; }
       levelHeader();
       if (view && !view.classList.contains("hidden")) open({});
     } catch (e) { /* never break the game */ }
