@@ -237,6 +237,17 @@
         }, 1100);
       }
     }
+    // Riddles / Math / Quiz (no tiles): after a correct answer go straight to the next puzzle, like Words and Emoji
+    if (!myBox && puz && !puz.shared && cat === puz.c && /^(riddle|math|quiz)$/.test(puz.c)) {
+      var fb2 = $("feedback").className, locked2 = $("answerInput").disabled;
+      if (/good/.test(fb2) && locked2) {
+        setTimeout(function () {
+          if (cur !== puz) return;                         // the player already moved on
+          if (window.ESMap && window.ESMap.owns(puz)) return;   // opened from the level map: the map takes the player back
+          pos++; sharedMode = false; showPuzzle();
+        }, 1500);
+      }
+    }
     return r;
   };
 
