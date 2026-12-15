@@ -11,3 +11,9 @@
 .st-pf-prev{display:block;width:86px;height:auto;border-radius:10px;flex:none;background:#1b0e4d;box-shadow:0 0 0 2px #5c3fb0}
 .st-pf-prev.on{box-shadow:0 0 0 2px #facc15,0 0 14px #facc1566}
 .st-item.st-pf{align-items:center}
+/* smaller stat boxes in the profile */
+.acct-card.pf-on .stats-grid{gap:6px;width:88%;margin-inline:auto}
+.acct-card.pf-on .stat-card{padding:6px 2px 5px;gap:1px}
+.acct-card.pf-on .stat-card span{font-size:16px}
+.acct-card.pf-on .stat-card strong{font-size:17px}
+.acct-card.pf-on .stat-card small{font-size:10px}
