@@ -42,3 +42,10 @@
 .fx-btn:active{transform:translateY(1px)}
 .fx-btn.red{background:linear-gradient(180deg,#f23a3a 0%,#c0111f 55%,#8f0716 100%)!important}
 .fx-btn:disabled{opacity:.6}
+/* new shop: backgrounds + legendary tier */
+.fr-shopitem.fr-legendary{border-color:#facc15;box-shadow:0 0 14px #facc1555}
+.fr-th-bg{object-fit:cover;border-radius:8px;display:block}
+.fr-shopitem .fr-th-bg{width:72px;height:128px}
+.fr-inline .fr-shopitem .fr-th-bg{width:96px;height:171px}
+.fr-shopitem .fr-th-sq{object-fit:contain}
+.fr-shopitem .fr-buy{font-size:13px;padding:8px 6px}
