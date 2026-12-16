@@ -49,3 +49,5 @@
 .fr-inline .fr-shopitem .fr-th-bg{width:96px;height:171px}
 .fr-shopitem .fr-th-sq{object-fit:contain}
 .fr-shopitem .fr-buy{font-size:13px;padding:8px 6px}
+.fr-shopitem .fr-th-card{width:76px;height:112px;object-fit:contain}
+.fr-inline .fr-shopitem .fr-th-card{width:104px;height:152px;object-fit:contain}

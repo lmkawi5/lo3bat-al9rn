@@ -11,7 +11,8 @@
   function src(slug) { var z = season(slug); return z ? "frames/" + z[0] : (known(slug) ? "rewards/pf-" + F[slug][0] + ".webp" : ""); }
   function lay(card, slug) {
     var z = season(slug), c = z ? [z[0], z[1], z[3], z[4], z[5], z[6]] : F[slug];
-    var k = z ? 1.35 : card.offsetWidth / c[1], side = z ? 40 : Math.max(14, Math.round(card.offsetWidth * 0.13));
+    var big = z && z[1] >= 300;                    // big animal/nature frames scale to the card width, the thin season cards keep a fixed scale
+    var k = z && !big ? 1.35 : card.offsetWidth / c[1], side = z && !big ? 40 : Math.max(14, Math.round(card.offsetWidth * 0.13));
     var T = Math.round(c[2] * k), R = Math.min(Math.round(c[3] * k), side), B = Math.round(c[4] * k), L = Math.min(Math.round(c[5] * k), side);
     var s = card.style;
     s.borderStyle = "solid"; s.borderColor = "transparent"; s.borderWidth = T + "px " + R + "px " + B + "px " + L + "px";
