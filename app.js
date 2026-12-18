@@ -124,7 +124,7 @@ function getPuzzle(){const p=new URLSearchParams(location.search);if(p.has("p"))
 function dailyList(){let seed=+todayKey.replace(/-/g,"");const rnd=()=>(seed=(seed*1664525+1013904223)%4294967296)/4294967296;return puzzles.map(p=>[rnd(),p]).sort((a,b)=>a[0]-b[0]).slice(0,5).map(x=>x[1])}
 function dailySummary(){const r=state.daily.r,sc=r.filter(Boolean).length,sq=r.map(x=>x?"🟩":"🟥").join("");
  $("pic").innerHTML=`<div class="sum"><div class="big">${sc}/5</div><div>${sq}</div><button class="primary-btn" id="shareRes">↗ ${t("share")}</button><p>${t("comeBack")}</p></div>`;
- $("shareRes").onclick=()=>shareText(`Emoji Secret 🤫 ${todayKey}\n${sc}/5 ${sq}`,location.origin+location.pathname)}
+ $("shareRes").onclick=()=>shareText(`Emoji Secret 🤫 ${todayKey}\n${sc}/5 ${sq}`,shareBase())}
 function award(pts,id){state.points+=pts;state.solved+=1;state.best=Math.max(state.best,state.points);if(state.lastSolved!==todayKey){state.streak=state.lastSolved===yesterdayKey?state.streak+1:1;state.lastSolved=todayKey}state.earned=(state.earned||0)+pts;if(id>=0)state.done.push(id);save();try{window.ESPlaySync&&window.ESPlaySync.kick()}catch(e){}}
 function renderFilters(){
  $("lvlChips").classList.add("hidden");$("lvlChips").innerHTML="";   // no easy/medium/hard filter any more
@@ -175,7 +175,11 @@ function checkAnswer(value,btn){
  lock();
 }
 function encodePuzzle(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))}
-async function shareText(text,url){try{if(navigator.share){await navigator.share({title:t("sharedTitle"),text,url});return true}}catch(e){if(e.name==="AbortError")return false}try{await navigator.clipboard.writeText(url);toast(t("copied"));return true}catch(e){toast(t("shareFailed"));return false}}
+const SHARE_BASE="https://lo3bat-al9rn.lofibatlach.workers.dev/";
+function shareBase(){const h=location.hostname;return(h==="localhost"||h==="127.0.0.1"||location.protocol!=="https:"&&location.protocol!=="http:")?SHARE_BASE:location.origin+location.pathname}
+function copyText(s){return new Promise(ok=>{try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(()=>ok(true),()=>ok(legacyCopy(s)));return}}catch(e){}ok(legacyCopy(s))})}
+function legacyCopy(s){try{const a=document.createElement("textarea");a.value=s;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;opacity:0";document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);const r=document.execCommand("copy");a.remove();return !!r}catch(e){return false}}
+async function shareText(text,url){const native=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());try{if(!native&&navigator.share){await navigator.share({title:t("sharedTitle"),text,url});return true}}catch(e){if(e.name==="AbortError")return false}const ok=await copyText(text+"\n"+url);toast(ok?t("copied"):t("shareFailed"));return ok}
 $("answerForm").addEventListener("submit",e=>{e.preventDefault();checkAnswer($("answerInput").value)});
 $("hintBtn").addEventListener("click",()=>{
  if(!cur)return;
@@ -213,13 +217,13 @@ $("nextBtn").addEventListener("click",()=>{
 $("catChips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b){cat=b.dataset.c;pos=0;sharedMode=false;showPuzzle()}});
 $("lvlChips").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){lvl=+b.dataset.l;pos=0;sharedMode=false;showPuzzle()}});
 $("shareDailyBtn").addEventListener("click",()=>{
- if(!cur||cur.shared)return;
+ if(!cur){toast(t("shareFailed"));return}
  const clue=cur.e||L(cur.q||"");
  const p={e:clue,a:shown(cur),h:cur.h?L(cur.h):""};
- const url=location.origin+location.pathname+"?p="+encodeURIComponent(encodePuzzle(p));
+ const url=shareBase()+"?p="+encodeURIComponent(encodePuzzle(p));
  shareText(t("sharedText")+" "+clue,url);
 });
-$("createShareBtn").addEventListener("click",()=>{const e=$("creatorEmoji").value.trim(),a=$("creatorAnswer").value.trim(),h=$("creatorHint").value.trim();if(!e||!a){$("createFeedback").textContent=t("needFields");$("createFeedback").className="feedback bad";return}const url=location.origin+location.pathname+"?p="+encodeURIComponent(encodePuzzle({e,a,h}));$("createFeedback").textContent=t("created");$("createFeedback").className="feedback good";shareText(t("sharedText")+" "+e,url)});
+$("createShareBtn").addEventListener("click",()=>{const e=$("creatorEmoji").value.trim(),a=$("creatorAnswer").value.trim(),h=$("creatorHint").value.trim();if(!e||!a){$("createFeedback").textContent=t("needFields");$("createFeedback").className="feedback bad";return}const url=shareBase()+"?p="+encodeURIComponent(encodePuzzle({e,a,h}));$("createFeedback").textContent=t("created");$("createFeedback").className="feedback good";shareText(t("sharedText")+" "+e,url)});
 $("language").addEventListener("change",e=>{lang=e.target.value;localStorage.setItem("es_lang",lang);applyLanguage();showPuzzle()});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("backToPlay").addEventListener("click",()=>setView("play"));

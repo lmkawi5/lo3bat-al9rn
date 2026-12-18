@@ -53,8 +53,9 @@
       lsSet(OWNER, me); pulled = true;
       if (changed) {
         try { save(); } catch (e) {}
-        var flag = "es_prog_reload";
-        try { if (sessionStorage.getItem(flag) !== me) { sessionStorage.setItem(flag, me); location.reload(); return; } } catch (e) {}
+        // no page reload (it threw the player back to the title screen): refresh what is on screen instead
+        try { if (typeof renderStats === "function") renderStats(); } catch (e) {}
+        try { document.dispatchEvent(new Event("es-progress-merged")); } catch (e) {}
       }
       kick(true);                                                                     // send what only this device had
     }).catch(function () {});
@@ -64,7 +65,9 @@
   var _save = window.save;
   if (typeof _save === "function") window.save = function () { var r = _save.apply(this, arguments); try { kick(); } catch (e) {} return r; };
 
-  document.addEventListener("emojisecret:auth", function () { pulled = false; pull(); });
+  // only a login / account switch needs a pull; coin updates (store, helps) fire the same event and must not trigger one
+  var lastWho = who();
+  document.addEventListener("emojisecret:auth", function () { var w = who(); if (w === lastWho && pulled) return; lastWho = w; pulled = false; pull(); });
   window.addEventListener("online", function () { kick(true); });
   window.ESProgressSync = { kick: kick, pull: pull };
   setTimeout(pull, 1800);
