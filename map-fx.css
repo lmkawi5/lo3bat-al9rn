@@ -1,0 +1,53 @@
+/* Emoji Secret - living level map: drifting clouds, birds, butterflies, fireflies, light rays and a few per-land extras.
+   Everything is decoration (pointer-events:none, behind the stage buttons). Only transform / opacity are animated.
+   Sits between the land picture and the dark "locked" veil. Hidden for people who asked their phone for reduced motion. */
+.mp-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:layout paint}
+.mp-fx *{pointer-events:none;-webkit-user-drag:none;user-select:none}
+.mp-fx img{display:block;width:100%;height:auto}
+.fx-a{position:absolute}
+.fx-cloud,.fx-fly{will-change:transform}
+
+/* drifting clouds: travel from just outside the left edge to just outside the right edge */
+.fx-cloud{left:0;animation:fxDrift var(--d,90s) linear infinite;animation-delay:var(--dl,0s)}
+.fx-cloud img{opacity:var(--o,.8)}
+@keyframes fxDrift{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(var(--tr),0,0)}}
+
+/* birds / falcon / owl / carpet: one crossing, then a long pause (the rest of the cycle sits off-screen) */
+.fx-fly{left:0;animation:fxCross var(--d,40s) linear infinite;animation-delay:var(--dl,0s);opacity:0}
+@keyframes fxCross{0%{transform:translate3d(-100%,0,0);opacity:1}55%{transform:translate3d(var(--tr),var(--dy,0),0);opacity:1}55.1%,100%{transform:translate3d(var(--tr),var(--dy,0),0);opacity:0}}
+.fx-bob{animation:fxBob var(--bd,2.4s) ease-in-out infinite alternate}
+@keyframes fxBob{from{transform:translate3d(0,-14%,0) rotate(-2deg)}to{transform:translate3d(0,14%,0) rotate(2deg)}}
+.fx-strip{background-repeat:no-repeat;background-size:var(--bw,400%) 100%;animation:fxFrames var(--fd,.55s) infinite;animation-timing-function:step-end}
+@keyframes fxFrames{0%{background-position:0 0}25%{background-position:33.3333% 0}50%{background-position:66.6667% 0}75%{background-position:100% 0}100%{background-position:0 0}}
+.fx-strip.n2{--bw:200%;animation-name:fxFrames2}
+@keyframes fxFrames2{0%{background-position:0 0}50%{background-position:100% 0}100%{background-position:0 0}}
+
+/* butterflies and dragonflies wander around a spot */
+.fx-wander{animation:fxWander var(--d,22s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes fxWander{0%{transform:translate3d(0,0,0)}25%{transform:translate3d(var(--ax),var(--ay),0)}50%{transform:translate3d(var(--bx),var(--by),0)}75%{transform:translate3d(var(--cx),var(--cy),0)}100%{transform:translate3d(0,0,0)}}
+.fx-flap{animation:fxFlap .2s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes fxFlap{from{transform:scaleX(1)}to{transform:scaleX(.42)}}
+
+/* fireflies / sparkles */
+.fx-tw{animation:fxTw var(--d,3s) ease-in-out infinite alternate;animation-delay:var(--dl,0s);opacity:0}
+@keyframes fxTw{0%{opacity:.05;transform:translate3d(0,0,0) scale(.7)}60%{opacity:.95}100%{opacity:.25;transform:translate3d(var(--fx,0),var(--fy,-60%),0) scale(1.15)}}
+
+/* light rays */
+.fx-ray{top:-3%;transform-origin:50% 0;animation:fxRay var(--d,9s) ease-in-out infinite alternate;animation-delay:var(--dl,0s);mix-blend-mode:screen;opacity:0}
+@keyframes fxRay{0%{opacity:.04;transform:rotate(-1.5deg)}100%{opacity:.5;transform:rotate(1.5deg)}}
+
+/* floating crystals */
+.fx-float{animation:fxFloat var(--d,6s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes fxFloat{from{transform:translate3d(0,-6%,0) rotate(-3deg)}to{transform:translate3d(0,6%,0) rotate(3deg)}}
+
+/* wisps / smoke: rise and fade */
+.fx-rise{opacity:0;animation:fxRise var(--d,8s) ease-out infinite;animation-delay:var(--dl,0s)}
+@keyframes fxRise{0%{opacity:0;transform:translate3d(0,0,0) scale(.7)}22%{opacity:var(--o,.85)}100%{opacity:0;transform:translate3d(var(--dx,20%),var(--dy,-180%),0) scale(1.25)}}
+
+/* petals / leaves falling from the blossom tree */
+.fx-fall{opacity:0;animation:fxFall var(--d,11s) ease-in infinite;animation-delay:var(--dl,0s)}
+@keyframes fxFall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}10%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx,700%),var(--dy,1400%),0) rotate(var(--rot,260deg))}}
+.fx-sway{animation:fxSway 2.6s ease-in-out infinite alternate}
+@keyframes fxSway{from{transform:translate3d(-60%,0,0) rotate(-12deg)}to{transform:translate3d(60%,0,0) rotate(12deg)}}
+
+@media (prefers-reduced-motion:reduce){.mp-fx{display:none}}
