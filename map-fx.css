@@ -50,4 +50,10 @@
 .fx-sway{animation:fxSway 2.6s ease-in-out infinite alternate}
 @keyframes fxSway{from{transform:translate3d(-60%,0,0) rotate(-12deg)}to{transform:translate3d(60%,0,0) rotate(12deg)}}
 
+/* "Map animation" row in the map menu (looks like the land rows) */
+.fx-pref{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line,#392b58);background:#241a3d;color:#fff;font:700 13px inherit;font-family:inherit;cursor:pointer;text-align:start}
+.fx-pi{width:26px;text-align:center;font-size:16px;flex:none}
+.fx-pt{flex:1}
+.fx-pv{color:#facc15;font-weight:800}
+[dir=rtl] .fx-pref{direction:rtl}
 @media (prefers-reduced-motion:reduce){.mp-fx{display:none}}
