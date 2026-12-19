@@ -206,7 +206,7 @@
   window.dailyList = function () {
     var seed = +todayKey.replace(/-/g, "");
     var rnd = function () { return (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296; };
-    return puzzles.filter(function (p) { return p.c !== "word"; }).map(function (p) { return [rnd(), p]; })
+    return puzzles.slice(0, 1644).filter(function (p) { return p.c !== "word"; }).map(function (p) { return [rnd(), p]; })
       .sort(function (a, b) { return a[0] - b[0]; }).slice(0, 5).map(function (x) { return x[1]; });
   };
 
