@@ -8,7 +8,7 @@
   if (typeof puzzles === "undefined" || typeof state === "undefined" || typeof showPuzzle !== "function" || typeof setView !== "function") return;
 
   var LANDS = 7, COUNTS = [100, 100, 100, 100, 100, 100, 100], TOTAL = 700, BONUS = 50, SEASON1 = 300;
-  var SPACING = 46, AMP = 30, WAVE = 140, CLOUD_H = 260;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
+  var SPACING = 46, AMP = 30, WAVE = 140, CLOUD_H = 420;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
   var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];            // every land mixes all modes
   var IMG = ["./land1.webp", "./land2.webp", "./land3.webp", "./land4.webp", "./land5.webp", "./land6.webp", "./land7.webp"];
   var DIM = [[1024, 1536], [1024, 1536], [1024, 1536], [887, 1774], [941, 1672], [941, 1672], [856, 1836]];   // picture size of each land (w, h)
@@ -147,15 +147,14 @@
 
   function layout() {                                                       // stack the lands: land 1 at the bottom, the last land at the top
     var vw = stage.clientWidth || window.innerWidth, y = 0, w = 0, l;
-    for (l = LANDS - 1; l >= 0; l--) {
-      SC[l] = Math.max(vw / DIM[l][0], SPACING * (COUNTS[l] - 1) / CURVE[l].len);   // stages are never closer than SPACING px
-      SW[l] = Math.round(DIM[l][0] * SC[l]); SH[l] = Math.round(DIM[l][1] * SC[l]); TOP[l] = y; y += SH[l]; w = Math.max(w, SW[l]);
-    }
+    for (l = 0; l < LANDS; l++)                                              // every land gets the SAME width, so the column has no empty gaps on either side
+      w = Math.max(w, Math.max(vw / DIM[l][0], SPACING * (COUNTS[l] - 1) / CURVE[l].len) * DIM[l][0]);
+    w = Math.round(w);
+    for (l = LANDS - 1; l >= 0; l--) { SC[l] = w / DIM[l][0]; SW[l] = w; SL[l] = 0; SH[l] = Math.round(DIM[l][1] * SC[l]); TOP[l] = y; y += SH[l]; }
     colW = w; colH = y; world.style.width = w + "px"; world.style.height = y + "px";
     for (l = 0; l < LANDS; l++) {
-      SL[l] = Math.round((w - SW[l]) / 2);
-      var sg = segs[l]; if (sg) { sg.style.top = TOP[l] + "px"; sg.style.left = SL[l] + "px"; sg.style.width = SW[l] + "px"; sg.style.height = SH[l] + "px"; }
-      var bd = bands[l]; if (bd) { bd.style.top = Math.round(TOP[l] - CLOUD_H * .55) + "px"; bd.style.width = w + "px"; bd.style.height = CLOUD_H + "px"; }
+      var sg = segs[l]; if (sg) { sg.style.top = TOP[l] + "px"; sg.style.left = "0px"; sg.style.width = w + "px"; sg.style.height = SH[l] + "px"; }
+      var bd = bands[l]; if (bd) { bd.style.top = Math.round(TOP[l] - CLOUD_H / 2) + "px"; bd.style.width = w + "px"; bd.style.height = CLOUD_H + "px"; bd.style.setProperty("--hw", Math.round(w / 2) + "px"); }
     }
   }
   function nodePos(n) { var s = spot(n.land, n.k); return { x: isRtl() ? DIM[n.land][0] - s[0] : s[0], y: s[1] }; }
@@ -223,12 +222,6 @@
     if (l > cl) toast(tx("llocked", { n: l }));
   }
 
-  function cloudCover(l) {
-    var c = el("div", "mp-cover"); c.dataset.l = l;
-    c.append(el("div", "mp-cv mp-cv-a"), el("div", "mp-cv mp-cv-b"), el("div", "mp-cv-lbl", "🔒 " + tx("llocked", { n: l })));
-    c.onclick = function () { toast(tx("llocked", { n: l })); };
-    return c;
-  }
   function render(o) {
     o = o || {};
     var st = status(nodes), cl = curLand(st, nodes), rtl = isRtl(), cv = o.coverFrom !== undefined ? o.coverFrom : cl, l;
@@ -248,9 +241,11 @@
         b.onclick = function () { tap(n, lock, done); };
         seg.appendChild(b);
       });
-      if (l > cv) seg.appendChild(cloudCover(l));
       segs[l] = seg; world.appendChild(seg);
-      if (l > 0) { var bd = el("div", "mp-band"); bd.setAttribute("aria-hidden", "true"); bands[l - 1] = bd; world.appendChild(bd); }
+      if (l > 0 && l > cv) {                                                  // one cloud wall across the border of a land that is still locked
+        var bd = el("div", "mp-band"); bd.dataset.l = l; bd.setAttribute("aria-hidden", "true");
+        bd.append(el("div", "mp-cv mp-cv-a"), el("div", "mp-cv mp-cv-b")); bands[l - 1] = bd; world.appendChild(bd);
+      }
     }
     if (st.cur < 0) { banner.textContent = tx("all"); banner.classList.remove("hidden"); }
     layout(); live(); paintHud(); paintBottom();
@@ -304,7 +299,7 @@
       land = fromLand; render({ coverFrom: fromLand }); scrollToNode(prev, false);
       var pn = world.querySelector('.mp-node[data-i="' + prev + '"]'); if (pn) pn.classList.add("pop");
       setTimeout(function () {
-        var cvr = world.querySelector('.mp-cover[data-l="' + gl + '"]');
+        var cvr = world.querySelector('.mp-band[data-l="' + gl + '"]');
         if (cvr) { cvr.classList.add("opening"); setTimeout(function () { if (cvr.parentNode) cvr.remove(); }, 1600); }
         var s2 = world.querySelector(".mp-world[data-land=\"" + gl + "\"]"); if (s2) s2.classList.remove("zlock");
         land = gl; live(); paintBottom(); scrollToNode(goal, true);

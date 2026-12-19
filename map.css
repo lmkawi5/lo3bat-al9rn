@@ -10,7 +10,7 @@
 @keyframes mpSwap{0%{opacity:.2}100%{opacity:1}}
 .mp-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .mp-veil{position:absolute;inset:0;pointer-events:none;background:transparent;transition:background .3s}
-.mp-world.zlock .mp-veil{background:linear-gradient(180deg,#0d0822aa,#0d082277)}
+.mp-world.zlock .mp-veil{background:#0d082226}
 
 /* stages: number only; locked stages show a lock over the number */
 .mp-node{position:absolute;z-index:2;width:38px;height:38px;margin:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 15px inherit;line-height:1;color:#34445a;background:linear-gradient(180deg,#f8fbff,#c8d3df);box-shadow:0 4px 0 #6e8797,0 7px 12px #172d4770;text-shadow:0 1px 0 #fff;-webkit-tap-highlight-color:transparent}
@@ -58,17 +58,12 @@ button.mp-chip{cursor:pointer}
 @media(max-width:480px){.mp-hright{gap:6px}.mp-chip{padding:0 8px;font-size:12px}.mp-hb{width:40px;height:40px}.mp-chip{height:40px}.mp-node{width:34px;height:34px;font-size:13px}.mp-node.now{width:44px;height:44px;font-size:16px}.mp-pill{font-size:12px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.mp-node.now,.mp-banner.mp-fade,.mp-node.pop,.mp-world.mp-swap{animation:none}}
 
-/* clouds between the lands: a drifting strip on every border, and an opaque cloud bank over a land that is still locked */
-.mp-band{position:absolute;left:0;z-index:4;pointer-events:none;background:url(fx/cloud_02.webp) repeat-x 0 12%/auto 150px,url(fx/cloud_08.webp) repeat-x 140px 78%/auto 190px,url(fx/cloud_04.webp) repeat-x 60px 45%/auto 170px;filter:drop-shadow(0 6px 10px #3b2d6e55)}
-.mp-cover{position:absolute;inset:0;z-index:3;cursor:pointer;overflow:hidden}
-.mp-cv{position:absolute;top:0;bottom:0;width:50%;background:url(fx/cloud_03.webp) repeat 0 0/360px auto,url(fx/cloud_07.webp) repeat 150px 170px/420px auto,url(fx/cloud_08.webp) repeat 60px 330px/340px auto,linear-gradient(180deg,#e6e0ffd9,#cfc7f7f0 35%,#d8d2fbf5);will-change:transform,opacity}
-.mp-cv-a{left:0}.mp-cv-b{right:0;background-position:60px 40px,0 0,0 0}
-.mp-cv-lbl{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#1b1430d9;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:8px 16px;font:800 13px inherit;white-space:nowrap;box-shadow:0 4px 12px #0005}
-.mp-cover.opening{pointer-events:none}
-.mp-cover.opening .mp-cv-a{animation:mpPartL 1.5s ease-in forwards}
-.mp-cover.opening .mp-cv-b{animation:mpPartR 1.5s ease-in forwards}
-.mp-cover.opening .mp-cv-lbl{animation:mpFadeOut .5s ease forwards}
+/* clouds between the lands: ONE wall of clouds across the border of a land that is still locked; it parts when the last stage of the land below is solved */
+.mp-band{position:absolute;left:0;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.mp-cv{position:absolute;top:0;bottom:0;width:50%;background:url(fx/cloud_03.webp) repeat-x 0 6%/340px auto,url(fx/cloud_07.webp) repeat-x 110px 30%/400px auto,url(fx/cloud_08.webp) repeat-x 40px 56%/360px auto,url(fx/cloud_02.webp) repeat-x 190px 80%/320px auto,linear-gradient(180deg,#d8d2fb00,#d8d2fbf0 30%,#d8d2fbf0 70%,#d8d2fb00);will-change:transform,opacity}
+.mp-cv-a{left:0}.mp-cv-b{right:0;background-position:calc(0px - var(--hw,1000px)) 6%,calc(110px - var(--hw,1000px)) 30%,calc(40px - var(--hw,1000px)) 56%,calc(190px - var(--hw,1000px)) 80%,0 0}
+.mp-band.opening .mp-cv-a{animation:mpPartL 1.5s ease-in forwards}
+.mp-band.opening .mp-cv-b{animation:mpPartR 1.5s ease-in forwards}
 @keyframes mpPartL{to{transform:translateX(-105%);opacity:.2}}
 @keyframes mpPartR{to{transform:translateX(105%);opacity:.2}}
-@keyframes mpFadeOut{to{opacity:0}}
-@media(prefers-reduced-motion:reduce){.mp-cover.opening .mp-cv-a,.mp-cover.opening .mp-cv-b{animation-duration:.01s}}
+@media(prefers-reduced-motion:reduce){.mp-band.opening .mp-cv-a,.mp-band.opening .mp-cv-b{animation-duration:.01s}}
