@@ -4,7 +4,8 @@
 .mp-scroll{position:absolute;inset:0;overflow:auto;direction:ltr;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .mp-scroll::-webkit-scrollbar{display:none}
 .mp-scroll:focus-visible{outline:2px solid var(--purple,#a78bfa);outline-offset:-2px}
-.mp-world{position:relative}
+.mp-col{position:relative;overflow:hidden}
+.mp-world{position:absolute;contain:layout paint}
 .mp-world.mp-swap{animation:mpSwap .45s ease}
 @keyframes mpSwap{0%{opacity:.2}100%{opacity:1}}
 .mp-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
@@ -56,3 +57,18 @@ button.mp-chip{cursor:pointer}
 
 @media(max-width:480px){.mp-hright{gap:6px}.mp-chip{padding:0 8px;font-size:12px}.mp-hb{width:40px;height:40px}.mp-chip{height:40px}.mp-node{width:34px;height:34px;font-size:13px}.mp-node.now{width:44px;height:44px;font-size:16px}.mp-pill{font-size:12px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.mp-node.now,.mp-banner.mp-fade,.mp-node.pop,.mp-world.mp-swap{animation:none}}
+
+/* clouds between the lands: a drifting strip on every border, and an opaque cloud bank over a land that is still locked */
+.mp-band{position:absolute;left:0;z-index:4;pointer-events:none;background:url(fx/cloud_02.webp) repeat-x 0 12%/auto 150px,url(fx/cloud_08.webp) repeat-x 140px 78%/auto 190px,url(fx/cloud_04.webp) repeat-x 60px 45%/auto 170px;filter:drop-shadow(0 6px 10px #3b2d6e55)}
+.mp-cover{position:absolute;inset:0;z-index:3;cursor:pointer;overflow:hidden}
+.mp-cv{position:absolute;top:0;bottom:0;width:50%;background:url(fx/cloud_03.webp) repeat 0 0/360px auto,url(fx/cloud_07.webp) repeat 150px 170px/420px auto,url(fx/cloud_08.webp) repeat 60px 330px/340px auto,linear-gradient(180deg,#e6e0ffd9,#cfc7f7f0 35%,#d8d2fbf5);will-change:transform,opacity}
+.mp-cv-a{left:0}.mp-cv-b{right:0;background-position:60px 40px,0 0,0 0}
+.mp-cv-lbl{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:#1b1430d9;color:#fff;border:1.5px solid #fff;border-radius:999px;padding:8px 16px;font:800 13px inherit;white-space:nowrap;box-shadow:0 4px 12px #0005}
+.mp-cover.opening{pointer-events:none}
+.mp-cover.opening .mp-cv-a{animation:mpPartL 1.5s ease-in forwards}
+.mp-cover.opening .mp-cv-b{animation:mpPartR 1.5s ease-in forwards}
+.mp-cover.opening .mp-cv-lbl{animation:mpFadeOut .5s ease forwards}
+@keyframes mpPartL{to{transform:translateX(-105%);opacity:.2}}
+@keyframes mpPartR{to{transform:translateX(105%);opacity:.2}}
+@keyframes mpFadeOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.mp-cover.opening .mp-cv-a,.mp-cover.opening .mp-cv-b{animation-duration:.01s}}

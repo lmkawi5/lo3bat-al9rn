@@ -103,12 +103,46 @@
       rise("smoke", 83, 17, 3.6, 6, 40, -260, .75, 2); rise("smoke", 83, 17, 3.6, 6, 40, -260, .75, 3); rise("smoke", 66.5, 21, 3, 7, 40, -240, .7, 3);
       wander("dragonfly", 84, 63, 7, 14, 3);
       scatter(9, ["orb_gold", "sparkle_gold", "orb_gold"], [6, 55, 94, 96], [2.2, 4], [2.5, 5]);
-    } else {                                                   // golden sands: desert island above the clouds
+    } else if (land === 2) {                                   // golden sands: desert island above the clouds
       cloud(5, 13, 30, 115, .75); cloud(2, 30, 26, 135, .6); cloud(6, 55, 28, 125, .55); cloud(8, 82, 34, 105, .7); cloud(3, 92, 32, 120, .65);
       cross("falcon", 9, 11, 60, 6, 3); cross("carpet", 19, 13, 85, -4, 3.4); cross("bird3", 33, 6.5, 58, 7, 2);
       ray("rays_warm", 52, 36, 11);
       wander("butterfly3", 80, 36, 4.2, 22, 3); wander("butterfly3", 30, 52, 4.2, 26, 3);
       scatter(11, ["sparkle_gold", "orb_gold", "sparkle_gold", "orb_white"], [18, 3, 92, 80], [2.4, 4.4], [2.5, 5]);
+    } else if (land === 3) {                                   // enchanted meadow: pink blossom tree, portal, floating islands
+      cloud(3, 22, 30, 120, .7); cloud(7, 40, 26, 150, .55); cloud(8, 63, 28, 130, .5); cloud(4, 82, 32, 110, .6);
+      cross("bird1", 9, 8, 52, -6, 2.2); cross("bird3", 15, 7, 66, 6, 2);
+      cross("fox", 90, 12, 75, 0, 1.4); cross("squirrel", 96, 9, 62, 0, 1.2);
+      ray("rays_cool", 38, 36, 12);
+      wander("butterfly1", 28, 80, 4.5, 22, 4); wander("butterfly3", 62, 58, 4.5, 24, 4); wander("butterfly2", 18, 52, 4.5, 26, 3.5);
+      wander("bee", 40, 70, 3.2, 18, 3); wander("fairy_1", 72, 36, 6, 26, 4); wander("fairy_2", 14, 38, 6, 28, 4);
+      var mp = ["petal_1", "petal_2", "petal_3", "petal_6", "flower_pink", "flower_white", "flower_purple", "leaf_1"], nm = L >= 3 ? 9 : L === 2 ? 4 : 0;
+      for (var i3 = 0; i3 < nm; i3++) fall(mp[i3 % mp.length], 4 + R() * 40, 24 + R() * 8, i3 % 4 === 3 ? 4 : 3, 10 + R() * 6, 400 + R() * 500, 900 + R() * 500);
+      floatBy("crystal_1", 7, 36, 5, 6); floatBy("crystal_3", 88, 58, 5, 7);
+      scatter(10, ["sparkle_pink", "sparkle_gold", "orb_white", "sparkle_blue"], [6, 24, 94, 90], [2.4, 4.4], [2.5, 5]);
+    } else if (land === 4) {                                   // frost kingdom: aurora, ice castle, snowfall
+      cloud(7, 24, 26, 160, .35); cloud(3, 52, 30, 190, .3);
+      cross("owl_snow", 10, 14, 60, 5, 2.4); cross("penguin_slide", 95, 13, 80, 0, 1.6); cross("bear_run", 91, 13, 95, 0, .7); cross("reindeer", 97, 15, 110, 0, .9);
+      ray("rays_cool", 44, 40, 11);
+      var ns = L >= 3 ? 16 : L === 2 ? 7 : 0;
+      for (var i4 = 0; i4 < ns; i4++) fall(i4 % 3 === 0 ? "snow_flake" : i4 % 3 === 1 ? "snow_1" : "snow_2", 2 + R() * 92, -2 + R() * 12, i4 % 3 === 0 ? 2.8 : i4 % 3 === 1 ? 2.2 : 1.6, 9 + R() * 7, -300 + R() * 700, 1100 + R() * 700);
+      scatter(12, ["sparkle_blue", "orb_white", "sparkle_blue", "sparkle_pink"], [6, 3, 96, 92], [2.2, 4], [2.5, 5]);
+      floatBy("polar_wave", 6, 74, 12, 5);
+    } else if (land === 5) {                                   // coral depths: sunken ship, shell palace, sea life
+      cross("fish_angel", 18, 11, 70, -3, 1.6); cross("fish_gold", 30, 12, 48, 4, 1.4); cross("fish_blue", 56, 11, 62, -5, 1.5); cross("fish_pink", 76, 12, 54, 5, 1.6);
+      cross("turtle", 44, 15, 105, 3, 3); cross("manta", 11, 18, 115, 4, 3.4); cross("dolphin", 66, 16, 90, -8, 1.8); cross("fish_glass", 88, 11, 66, -4, 1.5);
+      ray("rays_cool", 4, 58, 10); ray("rays_cool", 48, 44, 13);
+      floatBy("jelly_1", 50, 40, 9, 7); floatBy("jelly_2", 86, 55, 9, 8); floatBy("jelly_1", 8, 66, 8, 9); floatBy("seahorse", 46, 90, 5, 6);
+      var nb = L >= 3 ? 12 : L === 2 ? 5 : 0, bu = ["bub_1", "bub_2", "bub_3", "bub_4", "bub_5"];
+      for (var i5 = 0; i5 < nb; i5++) rise(bu[i5 % bu.length], 4 + R() * 90, 55 + R() * 40, 2.2 + R() * 2.4, 7 + R() * 6, (R() - .5) * 120, -380 - R() * 300, .8, 2);
+      scatter(10, ["sparkle_blue", "orb_white", "sparkle_pink"], [6, 3, 96, 92], [2, 3.6], [2.5, 5]);
+    } else {                                                   // starlight realm: planets, observatory, floating crystals
+      cross("comet_blue", 6, 14, 38, -28, 3); cross("comet_pink", 20, 12, 54, -24, 3);
+      ray("rays_cool", 22, 50, 12);
+      wander("fairy_1", 16, 46, 6, 24, 4); wander("fairy_2", 78, 62, 6, 26, 4); wander("fairy_1", 45, 22, 5.5, 22, 4);
+      floatBy("crystal_2", 8, 30, 5, 6); floatBy("crystal_4", 90, 40, 5, 7); floatBy("crystal_1", 6, 62, 5, 6.5); floatBy("crystal_3", 91, 74, 5, 7);
+      rise("wisp_1", 24, 82, 5, 8, 20, -170); rise("wisp_2", 70, 70, 5, 9, -15, -160); rise("wisp_3", 50, 52, 5, 7.5, 10, -150);
+      scatter(16, ["star_gold", "sparkle_gold", "orb_white", "sparkle_blue", "sparkle_pink", "orb_blue"], [3, 2, 97, 80], [1.6, 4.2], [2, 5]);
     }
     root.dataset.level = L;
     return root;
@@ -117,15 +151,18 @@
   /* ---------- attach to the map ---------- */
   var probing = false, passed = false;
   function apply(w) {
-    var im = w.querySelector(".mp-img"); if (!im || w.querySelector(".mp-fx")) return;
+    var im = w.querySelector(".mp-img"); if (!im) return;
+    var has = w.querySelector(".mp-fx"), live = w.classList.contains("mp-live");
+    if (!live) { if (has) has.remove(); return; }                  // only the land in view is animated
+    if (has) return;
     var L = level(); if (L <= 0) return;
-    var m = /land(\d)/.exec(im.getAttribute("src") || ""); if (!m) return;
     var rtl = /-1/.test(im.style.transform || ""), veil = w.querySelector(".mp-veil"), fx;
-    try { fx = build(+m[1] - 1, rtl, L); } catch (e) { return; }
+    try { fx = build(+w.dataset.land, rtl, L); } catch (e) { return; }
     if (veil) w.insertBefore(fx, veil); else im.after(fx);
     if (pref() === "auto") setTimeout(function () { probe(w); }, 900);
   }
-  function rebuild(w) { var o = w.querySelector(".mp-fx"); if (o) o.remove(); apply(w); }
+  function applyAll(col) { var ws = col.querySelectorAll(".mp-world"); for (var i = 0; i < ws.length; i++) apply(ws[i]); }
+  function rebuild(w) { var c = w.classList.contains("mp-col") ? w : w.parentNode; c.querySelectorAll(".mp-fx").forEach(function (o) { o.remove(); }); applyAll(c); }
 
   /* frame-rate check: median frame time over ~3 s while the map is on screen */
   function probe(w) {
@@ -173,13 +210,13 @@
   }
 
   function hook() {
-    var w = document.querySelector(".mp-world"), sh = document.querySelector(".mp-sheet"); if (!w || !sh) return false;
-    if (!w._fxOn) {
-      w._fxOn = 1;
-      new MutationObserver(function () { apply(w); }).observe(w, { childList: true });
-      new MutationObserver(function () { prefRow(sh, w); }).observe(sh, { childList: true });
+    var col = document.querySelector(".mp-col"), sh = document.querySelector(".mp-sheet"); if (!col || !sh) return false;
+    if (!col._fxOn) {
+      col._fxOn = 1;
+      new MutationObserver(function () { applyAll(col); }).observe(col, { childList: true, attributes: true, attributeFilter: ["class"], subtree: true });
+      new MutationObserver(function () { prefRow(sh, col); }).observe(sh, { childList: true });
     }
-    apply(w); return true;
+    applyAll(col); return true;
   }
   if (!hook()) { var mo = new MutationObserver(function () { if (hook()) mo.disconnect(); }); mo.observe(document.body, { childList: true, subtree: true }); }
 })();

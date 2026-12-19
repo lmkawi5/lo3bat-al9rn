@@ -7,15 +7,20 @@
   "use strict";
   if (typeof puzzles === "undefined" || typeof state === "undefined" || typeof showPuzzle !== "function" || typeof setView !== "function") return;
 
-  var LANDS = 3, COUNTS = [100, 100, 100], TOTAL = 300, BONUS = 50;
-  var IMG_W = 1024, IMG_H = 1536, SPACING = 46, AMP = 30, WAVE = 140;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
+  var LANDS = 7, COUNTS = [100, 100, 100, 100, 100, 100, 100], TOTAL = 700, BONUS = 50, SEASON1 = 300;
+  var SPACING = 46, AMP = 30, WAVE = 140, CLOUD_H = 260;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
   var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];            // every land mixes all modes
-  var IMG = ["./land1.webp", "./land2.webp", "./land3.webp"];
+  var IMG = ["./land1.webp", "./land2.webp", "./land3.webp", "./land4.webp", "./land5.webp", "./land6.webp", "./land7.webp"];
+  var DIM = [[1024, 1536], [1024, 1536], [1024, 1536], [887, 1774], [941, 1672], [941, 1672], [856, 1836]];   // picture size of each land (w, h)
   // stone path of each backdrop (pixels of the 1024x1536 picture), bottom -> peak; stages are spaced evenly along it
   var PATHS = [
     [[560,1345],[558,1300],[500,1250],[435,1215],[395,1170],[405,1125],[470,1085],[560,1040],[640,990],[700,950],[715,900],[680,860],[610,805],[540,765],[430,710],[405,660],[450,620],[530,590],[610,560],[690,520],[680,490],[630,470],[560,440],[500,400],[450,360],[430,335],[500,320],[570,295],[610,270]],
     [[390,1450],[430,1345],[445,1250],[470,1180],[540,1120],[600,1060],[580,1000],[520,950],[520,890],[555,830],[620,790],[700,765],[745,710],[720,650],[650,600],[590,560],[580,510],[615,460],[560,425],[490,390],[430,350],[395,300],[370,240],[345,185]],
-    [[505,1335],[530,1245],[560,1170],[620,1110],[580,1050],[500,1010],[420,960],[360,910],[345,860],[420,815],[480,780],[525,735],[525,690],[520,650],[500,600],[500,550],[480,500],[500,450],[520,400],[500,360],[430,320],[370,280],[340,235]]
+    [[505,1335],[530,1245],[560,1170],[620,1110],[580,1050],[500,1010],[420,960],[360,910],[345,860],[420,815],[480,780],[525,735],[525,690],[520,650],[500,600],[500,550],[480,500],[500,450],[520,400],[500,360],[430,320],[370,280],[340,235]],
+    [[600,1740],[580,1650],[520,1570],[470,1500],[400,1440],[330,1390],[400,1330],[500,1290],[600,1240],[650,1200],[600,1140],[520,1100],[450,1060],[440,1020],[520,985],[600,960],[700,930],[760,870],[770,830],[700,800],[620,765],[540,730],[460,690],[410,655],[470,625],[540,590],[570,560],[500,520],[420,490],[360,455],[430,425],[520,405],[610,385],[640,340],[600,300]],
+    [[700,1635],[620,1585],[540,1545],[430,1500],[340,1450],[300,1400],[350,1330],[370,1265],[460,1235],[540,1215],[600,1170],[700,1140],[740,1080],[680,1030],[600,1000],[540,960],[470,930],[400,900],[360,870],[380,840],[440,820],[520,780],[600,760],[690,740],[720,700],[660,660],[590,630],[540,600],[520,570],[580,540],[660,520],[720,490],[740,460],[700,440],[640,420],[650,385]],
+    [[700,1640],[580,1590],[470,1530],[400,1470],[340,1420],[280,1380],[260,1315],[330,1275],[420,1230],[520,1200],[600,1150],[680,1120],[650,1060],[560,1030],[470,1010],[400,970],[340,925],[410,895],[480,870],[560,830],[610,785],[690,745],[740,700],[690,670],[600,640],[520,610],[470,570],[440,540],[520,505],[600,490],[690,465],[760,440],[700,410],[620,385],[580,360],[630,330]],
+    [[430,1700],[440,1600],[430,1540],[380,1490],[300,1440],[270,1385],[330,1345],[420,1310],[500,1280],[560,1240],[610,1200],[560,1160],[480,1130],[400,1090],[340,1050],[310,1010],[370,980],[440,950],[520,920],[580,890],[640,845],[620,790],[590,740],[560,700],[480,670],[400,640],[330,610],[290,580],[350,560],[430,545],[520,525],[600,500],[660,470],[630,430],[560,400],[480,370],[430,345],[500,325],[540,300]]
   ];
   // each land's stage line: the stone path (smoothed) with a gentle sideways wiggle that fades in/out at both ends
   function smooth(p) {                                                  // Catmull-Rom through the hand-placed points
@@ -67,7 +72,8 @@
       prev: "Région précédente", next: "Région suivante", close: "Fermer",
       swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
   };
-  var LN = [["Moonlit Citadel", "قلعة ضوء القمر", "Citadelle Lunaire"], ["Sunrise Highlands", "مرتفعات الشروق", "Hauts de l'Aube"], ["Golden Sands", "الرمال الذهبية", "Sables Dorés"]];
+  var LN = [["Moonlit Citadel", "قلعة ضوء القمر", "Citadelle Lunaire"], ["Sunrise Highlands", "مرتفعات الشروق", "Hauts de l'Aube"], ["Golden Sands", "الرمال الذهبية", "Sables Dorés"],
+    ["Enchanted Meadow", "المرج المسحور", "Prairie Enchantée"], ["Frost Kingdom", "مملكة الصقيع", "Royaume de Givre"], ["Coral Depths", "أعماق المرجان", "Abysses de Corail"], ["Starlight Realm", "عالم النجوم", "Royaume Stellaire"]];
   function lg() { return (typeof lang === "string" && TX[lang]) ? lang : "en"; }
   function tx(k, v) { var s = TX[lg()][k] || TX.en[k] || k; if (v) for (var x in v) s = s.split("{" + x + "}").join(String(v[x])); return s; }
   function lname(l) { return LN[l][{ en: 0, ar: 1, fr: 2 }[lg()]]; }
@@ -104,14 +110,15 @@
 
   /* ---------- view ---------- */
   var view = null, stage = null, scroller = null, world = null, pill = null, sheet = null, banner = null, hud = null, prevB = null, nextB = null;
-  var nodes = [], nodePuz = null, target = null, land = 0, sc = 1;
+  var nodes = [], nodePuz = null, target = null, land = 0, SC = [], TOP = [], SW = [], SH = [], SL = [], segs = [], bands = [], colW = 0, colH = 0, scRaf = 0;
 
   function ensureView() {
     if (view) return;
     view = el("section", "view hidden mp-view"); view.id = "mapView";
     stage = el("div", "mp-stage");
     scroller = el("div", "mp-scroll"); scroller.setAttribute("dir", "ltr"); scroller.tabIndex = 0;
-    world = el("div", "mp-world"); scroller.appendChild(world);
+    world = el("div", "mp-col"); scroller.appendChild(world);
+    scroller.addEventListener("scroll", function () { if (!scRaf) scRaf = requestAnimationFrame(function () { scRaf = 0; syncView(); }); }, { passive: true });
     hud = el("div", "mp-hud");
     var menu = el("button", "mp-hb mp-hmenu", "☰"); menu.type = "button"; menu.id = "mpMenu"; menu.onclick = function () { if (window.ESDrawer) window.ESDrawer.open(); };
     var right = el("div", "mp-hright");
@@ -132,39 +139,52 @@
     var anchor = $("playView"); (anchor && anchor.parentNode ? anchor.parentNode : document.querySelector("main.shell")).appendChild(view);
     // any main tab leaves the map
     document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { if (view) view.classList.add("hidden"); nodePuz = null; lvl = 0; }); });
-    // swipe past the edge of a land to change land
-    var sx0 = 0, sy0 = 0, sl0 = 0, edge = 0;
-    scroller.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; sl0 = scroller.scrollLeft; }, { passive: true });
-    scroller.addEventListener("touchend", function (e) {
-      var t = e.changedTouches[0], dx = t.clientX - sx0, dy = t.clientY - sy0;
-      if (Math.abs(dx) < 90 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
-      var max = scroller.scrollWidth - scroller.clientWidth, atEdge = max <= 2 || (dx < 0 ? scroller.scrollLeft >= max - 2 && sl0 >= max - 2 : scroller.scrollLeft <= 2 && sl0 <= 2);
-      if (!atEdge) return;
-      var fwd = isRtl() ? dx > 0 : dx < 0; goLand(land + (fwd ? 1 : -1));
-    }, { passive: true });
     var rz = 0;
-    window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (view && !view.classList.contains("hidden")) { fit(); scrollToGoal(false); } }, 120); });
+    window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (view && !view.classList.contains("hidden")) { layout(); scrollToGoal(false); } }, 120); });
     var top = document.querySelector(".top-actions");                    // keep the HUD profile button in step with the header's account button
     if (top && window.MutationObserver) new MutationObserver(paintHud).observe(top, { subtree: true, childList: true, characterData: true });
   }
 
-  function fit() {                                                          // picture scale: stages are never closer than SPACING px
-    var vw = stage.clientWidth || window.innerWidth, vh = stage.clientHeight || window.innerHeight;
-    sc = Math.max(vw / IMG_W, vh / IMG_H, SPACING * (COUNTS[land] - 1) / CURVE[land].len);
-    world.style.width = Math.round(IMG_W * sc) + "px"; world.style.height = Math.round(IMG_H * sc) + "px";
+  function layout() {                                                       // stack the lands: land 1 at the bottom, the last land at the top
+    var vw = stage.clientWidth || window.innerWidth, y = 0, w = 0, l;
+    for (l = LANDS - 1; l >= 0; l--) {
+      SC[l] = Math.max(vw / DIM[l][0], SPACING * (COUNTS[l] - 1) / CURVE[l].len);   // stages are never closer than SPACING px
+      SW[l] = Math.round(DIM[l][0] * SC[l]); SH[l] = Math.round(DIM[l][1] * SC[l]); TOP[l] = y; y += SH[l]; w = Math.max(w, SW[l]);
+    }
+    colW = w; colH = y; world.style.width = w + "px"; world.style.height = y + "px";
+    for (l = 0; l < LANDS; l++) {
+      SL[l] = Math.round((w - SW[l]) / 2);
+      var sg = segs[l]; if (sg) { sg.style.top = TOP[l] + "px"; sg.style.left = SL[l] + "px"; sg.style.width = SW[l] + "px"; sg.style.height = SH[l] + "px"; }
+      var bd = bands[l]; if (bd) { bd.style.top = Math.round(TOP[l] - CLOUD_H * .55) + "px"; bd.style.width = w + "px"; bd.style.height = CLOUD_H + "px"; }
+    }
   }
-  function nodePos(n) { var s = spot(n.land, n.k); return { x: isRtl() ? IMG_W - s[0] : s[0], y: s[1] }; }
+  function nodePos(n) { var s = spot(n.land, n.k); return { x: isRtl() ? DIM[n.land][0] - s[0] : s[0], y: s[1] }; }
   function scrollToNode(i, smooth) {
-    var n = nodes[Math.max(0, Math.min(nodes.length - 1, i))]; if (!n || n.land !== land) return;
-    var p = nodePos(n);
-    scroller.scrollTo({ left: Math.max(0, p.x * sc - scroller.clientWidth / 2), top: Math.max(0, p.y * sc - scroller.clientHeight * .6), behavior: smooth ? "smooth" : "auto" });
+    var n = nodes[Math.max(0, Math.min(nodes.length - 1, i))]; if (!n || !colH) return;
+    var p = nodePos(n), l = n.land;
+    scroller.scrollTo({ left: Math.max(0, SL[l] + p.x * SC[l] - scroller.clientWidth / 2), top: Math.max(0, TOP[l] + p.y * SC[l] - scroller.clientHeight * .6), behavior: smooth ? "smooth" : "auto" });
   }
   function goalIn(l) {                                                      // where to look in land l: its current stage, else its start / peak
     var st = status(nodes), ln = landNodes(l);
     if (st.cur >= 0 && nodes[st.cur].land === l) return st.cur;
     return l < curLand(st, nodes) || st.cur < 0 ? ln[ln.length - 1].i : ln[0].i;
   }
-  function scrollToGoal(smooth) { scrollToNode(goalIn(land), smooth); }
+  function scrollToGoal(smooth) { live(); scrollToNode(goalIn(land), smooth); }
+  function viewLandAt() {
+    var c = scroller.scrollTop + scroller.clientHeight * .55;
+    for (var l = 0; l < LANDS; l++) if (c >= TOP[l] && c < TOP[l] + SH[l]) return l;
+    return c < 0 ? LANDS - 1 : 0;
+  }
+  function live() {                                                         // only the land in view and its neighbours keep their picture in memory
+    for (var l = 0; l < LANDS; l++) {
+      var sg = segs[l]; if (!sg) continue;
+      var img = sg.firstChild, want = Math.abs(l - land) <= 1;
+      if (want && !img.getAttribute("src")) img.src = IMG[l];
+      else if (!want && img.getAttribute("src")) img.removeAttribute("src");
+      sg.classList.toggle("mp-live", l === land);
+    }
+  }
+  function syncView() { if (!colH) return; var v = viewLandAt(); if (v !== land) { land = v; paintBottom(); } live(); }
 
   function paintHud() {
     if (!hud) return;
@@ -198,30 +218,42 @@
   }
   function goLand(l) {
     if (l < 0 || l >= LANDS || l === land) return;
-    var st = status(nodes), cl = curLand(st, nodes);
-    land = l; render(); scrollToGoal(false);
-    world.classList.remove("mp-swap"); void world.offsetWidth; world.classList.add("mp-swap");
+    var st = status(nodes), cl = curLand(st, nodes), far = Math.abs(l - land) > 1;
+    land = l; live(); paintBottom(); scrollToNode(goalIn(l), !far);
     if (l > cl) toast(tx("llocked", { n: l }));
   }
 
-  function render() {
-    var st = status(nodes), cl = curLand(st, nodes), rtl = isRtl(), locked = land > cl;
-    world.innerHTML = ""; world.className = "mp-world" + (locked ? " zlock" : "");
-    var img = el("img", "mp-img"); img.src = IMG[land]; img.alt = ""; img.draggable = false; img.decoding = "async";
-    img.style.transform = rtl ? "scaleX(-1)" : "";
-    world.append(img, el("div", "mp-veil"));
-    landNodes(land).forEach(function (n) {
-      var done = st.isDone(n), now = n.i === st.cur, lock = !done && !now, p = nodePos(n);
-      var b = el("button", "mp-node " + (done ? "done" : now ? "now" : "locked"));
-      b.type = "button"; b.dataset.i = n.i;
-      b.style.left = (p.x / IMG_W * 100) + "%"; b.style.top = (p.y / IMG_H * 100) + "%";
-      b.setAttribute("aria-label", tx("level") + " " + (n.k + 1) + " - " + tx(done ? "state_done" : now ? "state_now" : "state_locked"));
-      b.innerHTML = (lock ? '<span class="mp-lock">🔒</span>' : "") + '<span class="mp-num">' + (n.k + 1) + '</span>';
-      b.onclick = function () { tap(n, lock, done); };
-      world.appendChild(b);
-    });
+  function cloudCover(l) {
+    var c = el("div", "mp-cover"); c.dataset.l = l;
+    c.append(el("div", "mp-cv mp-cv-a"), el("div", "mp-cv mp-cv-b"), el("div", "mp-cv-lbl", "🔒 " + tx("llocked", { n: l })));
+    c.onclick = function () { toast(tx("llocked", { n: l })); };
+    return c;
+  }
+  function render(o) {
+    o = o || {};
+    var st = status(nodes), cl = curLand(st, nodes), rtl = isRtl(), cv = o.coverFrom !== undefined ? o.coverFrom : cl, l;
+    world.innerHTML = ""; segs = []; bands = [];
+    for (l = LANDS - 1; l >= 0; l--) {
+      var seg = el("div", "mp-world" + (l > cl ? " zlock" : "")); seg.dataset.land = l;
+      var img = el("img", "mp-img"); img.alt = ""; img.draggable = false; img.decoding = "async";
+      img.style.transform = rtl ? "scaleX(-1)" : "";
+      seg.append(img, el("div", "mp-veil"));
+      landNodes(l).forEach(function (n) {
+        var done = st.isDone(n), now = n.i === st.cur, lock = !done && !now, p = nodePos(n);
+        var b = el("button", "mp-node " + (done ? "done" : now ? "now" : "locked"));
+        b.type = "button"; b.dataset.i = n.i;
+        b.style.left = (p.x / DIM[n.land][0] * 100) + "%"; b.style.top = (p.y / DIM[n.land][1] * 100) + "%";
+        b.setAttribute("aria-label", tx("level") + " " + (n.k + 1) + " - " + tx(done ? "state_done" : now ? "state_now" : "state_locked"));
+        b.innerHTML = (lock ? '<span class="mp-lock">🔒</span>' : "") + '<span class="mp-num">' + (n.k + 1) + '</span>';
+        b.onclick = function () { tap(n, lock, done); };
+        seg.appendChild(b);
+      });
+      if (l > cv) seg.appendChild(cloudCover(l));
+      segs[l] = seg; world.appendChild(seg);
+      if (l > 0) { var bd = el("div", "mp-band"); bd.setAttribute("aria-hidden", "true"); bands[l - 1] = bd; world.appendChild(bd); }
+    }
     if (st.cur < 0) { banner.textContent = tx("all"); banner.classList.remove("hidden"); }
-    fit(); paintHud(); paintBottom();
+    layout(); live(); paintHud(); paintBottom();
   }
 
   function tap(n, locked, done) {
@@ -265,13 +297,18 @@
     view.classList.remove("hidden");
     var prev = opts.from;
     bonus();
-    if (status(nodes).cur < 0 && window.ESSeason && !window.ESSeason.has("s1")) setTimeout(function () { window.ESSeason.celebrate("s1"); }, prev !== undefined ? 700 : 300);   // Season 1 finale reward
+    if (landDone(0) + landDone(1) + landDone(2) >= SEASON1 && window.ESSeason && !window.ESSeason.has("s1")) setTimeout(function () { window.ESSeason.celebrate("s1"); }, prev !== undefined ? 700 : 300);   // Season 1 finale reward
     var st = status(nodes), gl = curLand(st, nodes), goal = st.cur < 0 ? TOTAL - 1 : st.cur;
     var fromLand = prev !== undefined && prev >= 0 && nodes[prev] ? nodes[prev].land : -1;
-    if (fromLand >= 0 && fromLand !== gl) {                  // a land was just completed: show its last stage, then climb into the next land
-      land = fromLand; render(); scrollToNode(prev, false);
+    if (fromLand >= 0 && fromLand !== gl) {                  // a land was just completed: show its last stage, open the clouds, then climb into the next land
+      land = fromLand; render({ coverFrom: fromLand }); scrollToNode(prev, false);
       var pn = world.querySelector('.mp-node[data-i="' + prev + '"]'); if (pn) pn.classList.add("pop");
-      setTimeout(function () { land = gl; render(); scrollToGoal(false); world.classList.add("mp-swap"); }, 1500);
+      setTimeout(function () {
+        var cvr = world.querySelector('.mp-cover[data-l="' + gl + '"]');
+        if (cvr) { cvr.classList.add("opening"); setTimeout(function () { if (cvr.parentNode) cvr.remove(); }, 1600); }
+        var s2 = world.querySelector(".mp-world[data-land=\"" + gl + "\"]"); if (s2) s2.classList.remove("zlock");
+        land = gl; live(); paintBottom(); scrollToNode(goal, true);
+      }, 1000);
     } else {
       land = gl; render();
       if (fromLand >= 0 && prev !== goal) {
