@@ -6,7 +6,7 @@
 .mp-scroll:focus-visible{outline:2px solid var(--purple,#a78bfa);outline-offset:-2px}
 .mp-col{position:relative;overflow:hidden}
 .mp-world{position:absolute;contain:layout paint}
-.mp-world.mp-swap{animation:mpSwap .45s ease}
+.mp-col.mp-swap{animation:mpSwap .45s ease}
 @keyframes mpSwap{0%{opacity:.2}100%{opacity:1}}
 .mp-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none;user-select:none}
 .mp-veil{position:absolute;inset:0;pointer-events:none;background:transparent;transition:background .3s}
@@ -58,12 +58,14 @@ button.mp-chip{cursor:pointer}
 @media(max-width:480px){.mp-hright{gap:6px}.mp-chip{padding:0 8px;font-size:12px}.mp-hb{width:40px;height:40px}.mp-chip{height:40px}.mp-node{width:34px;height:34px;font-size:13px}.mp-node.now{width:44px;height:44px;font-size:16px}.mp-pill{font-size:12px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){.mp-node.now,.mp-banner.mp-fade,.mp-node.pop,.mp-world.mp-swap{animation:none}}
 
-/* clouds between the lands: ONE wall of clouds across the border of a land that is still locked; it parts when the last stage of the land below is solved */
-.mp-band{position:absolute;left:0;z-index:4;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
-.mp-cv{position:absolute;top:0;bottom:0;width:50%;background:url(fx/cloud_03.webp) repeat-x 0 6%/340px auto,url(fx/cloud_07.webp) repeat-x 110px 30%/400px auto,url(fx/cloud_08.webp) repeat-x 40px 56%/360px auto,url(fx/cloud_02.webp) repeat-x 190px 80%/320px auto,linear-gradient(180deg,#d8d2fb00,#d8d2fbf0 30%,#d8d2fbf0 70%,#d8d2fb00);will-change:transform,opacity}
-.mp-cv-a{left:0}.mp-cv-b{right:0;background-position:calc(0px - var(--hw,1000px)) 6%,calc(110px - var(--hw,1000px)) 30%,calc(40px - var(--hw,1000px)) 56%,calc(190px - var(--hw,1000px)) 80%,0 0}
-.mp-band.opening .mp-cv-a{animation:mpPartL 1.5s ease-in forwards}
-.mp-band.opening .mp-cv-b{animation:mpPartR 1.5s ease-in forwards}
-@keyframes mpPartL{to{transform:translateX(-105%);opacity:.2}}
-@keyframes mpPartR{to{transform:translateX(105%);opacity:.2}}
-@media(prefers-reduced-motion:reduce){.mp-band.opening .mp-cv-a,.mp-band.opening .mp-cv-b{animation-duration:.01s}}
+/* big "play" button: the one stage a player can start is the current one */
+.mp-play{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 54px);display:flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;border:2px solid #fff;background:linear-gradient(180deg,#ffe99a,#f7a92e);color:#5b3510;font:800 15px inherit;box-shadow:0 4px 0 #b76c26,0 8px 18px #0006;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.mp-play[hidden]{display:none}
+.mp-play b{background:#fff8;border-radius:999px;padding:1px 8px;font-size:12px}
+/* phones: lands zoomed out, small stage dots, a big current stage with a generous hit area */
+.mp-phone .mp-node{width:22px;height:22px;border-width:2px;font-size:10px;box-shadow:0 2px 0 #0004}
+.mp-phone .mp-node .mp-lock{display:none}
+.mp-phone .mp-node.done{box-shadow:0 0 0 2px #d9ffe455,0 2px 0 #27744e}
+.mp-phone .mp-node.now{width:56px;height:56px;font-size:21px;border-width:3px;box-shadow:0 0 0 7px #fff6a866,0 5px 0 #b76c26,0 10px 18px #172d4777}
+.mp-phone .mp-node.now::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+@media(max-width:480px){.mp-phone .mp-node{width:22px;height:22px;font-size:10px}.mp-phone .mp-node.now{width:56px;height:56px;font-size:21px}}
