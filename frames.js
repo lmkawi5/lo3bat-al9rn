@@ -228,7 +228,7 @@
     i.className = "pz-av" + (big ? " big" : ""); i.alt = ""; i.decoding = "async"; i.draggable = false; i.src = pz ? "avatars/pm_" + String(pz.month).padStart(2, "0") + ".webp" : ""; return i;
   }
   function banner() {
-    var box = h("div", { class: "fr-season" });
+    var box = h("div", { class: "pz-card" });
     seasonInfo().then(function (r) {
       if (!r) return;
       var AR = window.ESAvatarArt, pz = AR && AR.prize(r.bg, U.lang());
@@ -236,14 +236,21 @@
       var total = (r.coins || []).reduce(function (n, x) { return n + (x.to - x.from + 1) * x.coins; }, 0);
       var ladder = (r.coins || []).map(function (x) {
         var med = x.from === 1 ? "🥇" : x.from === 2 ? "🥈" : x.from === 3 ? "🥉" : null;
-        return h("span", { class: "pz-step" }, h("small", null, med || (x.from + "-" + x.to)), h("b", { dir: "ltr" }, x.coins.toLocaleString(U.lang()), " 🪙"));
+        var coin = new Image(); coin.src = "rewards/ok-coins.webp"; coin.alt = ""; coin.width = 24; coin.height = 21; coin.decoding = "async";
+        return h("span", { class: "pz-step" }, h("small", null, med || (x.from + " - " + x.to)), h("b", { dir: "ltr" }, x.coins.toLocaleString(U.lang()), coin));
       });
-      box.replaceChildren(h("div", { class: "fr-sh" }, h("strong", null, "🎁 " + t("pzTitle") + (pz ? " · " + pz.label : "")), h("small", null, t("endsIn", { d: d, h: hr }))),
-        h("p", { class: "pz-line" }, t("pzAll")),
-        h("div", { class: "pz-row" }, prizeAv(r.avatar, true), thumb(r.bg, "bg"), pz ? h("span", { class: "pz-name" }, pz.name) : null),
-        h("p", { class: "pz-line" }, t("pzCoins", { n: total.toLocaleString(U.lang()) })),
-        h("div", { class: "pz-ladder" }, ladder),
-        h("small", { class: "fr-note" }, t("pzNote")));
+      var av = prizeAv(r.avatar, true), ring = h("span", { class: "pz-ring" }, av);
+      box.replaceChildren(
+        h("span", { class: "pz-l pz-m" }), h("img", { class: "pz-l pz-t", src: "rewards/pc-top.webp", alt: "", decoding: "async" }),
+        h("img", { class: "pz-l pz-b", src: "rewards/pc-bot.webp", alt: "", decoding: "async" }),
+        h("div", { class: "pz-in" },
+          h("div", { class: "pz-title" }, h("span", { class: "pz-gift", "aria-hidden": "true" }, "🎁"), h("strong", null, t("pzTitle") + " - ", h("em", null, pz ? pz.label : r.season))),
+          h("small", { class: "pz-end" }, t("endsIn", { d: d, h: hr })),
+          h("p", { class: "pz-sub" }, h("i", null), t("pzAll"), h("i", null)),
+          h("div", { class: "pz-row" }, ring, thumb(r.bg, "bg"), pz ? h("span", { class: "pz-name" }, pz.name) : null),
+          h("p", { class: "pz-sub pz-sub2" }, h("u", null, "✦"), t("pzCoins", { n: total.toLocaleString(U.lang()) }), h("u", null, "✦")),
+          h("div", { class: "pz-ladder" }, ladder),
+          h("small", { class: "pz-note" }, t("pzNote"))));
     });
     return box;
   }
