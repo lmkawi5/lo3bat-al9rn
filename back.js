@@ -56,12 +56,32 @@
     }
     return false;
   }
+  /* ---- inside the Android app: use the native back-button event (Capacitor App plugin). History tricks are not reliable in a WebView ---- */
+  var nativeOn = false, lastBack = 0;
+  function nativePlugin() { var C = window.Capacitor; return C && C.Plugins && C.Plugins.App && C.Plugins.App.addListener ? C.Plugins.App : null; }
+  function setupNative() {
+    if (nativeOn) return true;
+    var App = nativePlugin(); if (!App) return false;
+    nativeOn = true;
+    App.addListener("backButton", function () {
+      if (handle()) return;                                         // closed a popup / menu, or went back to the map
+      var now = Date.now();
+      if (now - lastBack < 2000) { try { App.exitApp(); } catch (e) {} return; }   // second press within 2 s: leave
+      lastBack = now; toast();
+    });
+    return true;
+  }
+  if (!setupNative()) {
+    var tries = 0, iv = setInterval(function () { if (setupNative() || ++tries > 10) clearInterval(iv); }, 300);
+  }
+  if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) return;   // app: no history sentinel at all
   document.addEventListener("pointerdown", function () {   // user is active again: restore the sentinel
     if (history.state && history.state.es === 0) { clearTimeout(armed); push(); }
   }, true);
   try { history.replaceState({ es: 0 }, "", location.href); } catch (e) {}
   push();
   window.addEventListener("popstate", function () {
+    if (nativeOn) return;
     if (handle()) { push(); return; }
     // at home: first back shows a hint, a second one within 2s leaves the app
     toast();
