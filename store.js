@@ -172,7 +172,7 @@
   }
   function err(code) { var k = "err_" + code; return S.en[k] ? t(k) : t("err_server"); }
   var AV_NAMES = { avatar_bg_galaxy: ["Galaxy Background", "خلفية المجرة", "Fond galaxie"], avatar_bg_sunset: ["Sunset Background", "خلفية الغروب", "Fond coucher de soleil"], avatar_extra_sunglasses: ["Sunglasses", "نظارة شمسية", "Lunettes de soleil"], avatar_extra_monocle: ["Monocle", "نظارة أحادية", "Monocle"], avatar_hat_crown: ["Golden Crown", "تاج ذهبي", "Couronne dorée"], avatar_hat_wizard: ["Wizard Hat", "قبعة الساحر", "Chapeau de magicien"] };
-  function iname(it) { var e = ITEMS[it.slug], l = U.lang(); if (AV_NAMES[it.slug]) return AV_NAMES[it.slug][l === "ar" ? 1 : l === "fr" ? 2 : 0]; return e ? (e[l] || e.en)[0] : it.name; }
+  function iname(it) { var pz = window.ESAvatarArt && window.ESAvatarArt.prize && window.ESAvatarArt.prize(it.slug, U.lang()); if (pz) return pz.full; var e = ITEMS[it.slug], l = U.lang(); if (AV_NAMES[it.slug]) return AV_NAMES[it.slug][l === "ar" ? 1 : l === "fr" ? 2 : 0]; return e ? (e[l] || e.en)[0] : it.name; }
   function idesc(it) {
     var e = ITEMS[it.slug], l = U.lang();
     if (it.type === "avatar_pic") return t(RAR_DESC[it.effect] || "descCommon");
@@ -364,7 +364,7 @@
       artFor(it));
   }
   function grid(items, tall) { return h("div", { class: "sh-grid" + (tall ? " sh-grid3" : "") }, items.map(function (i) { return shopCard(i, tall); })); }
-  function ofType() { var a = arguments, items = (data && data.items) || []; return items.filter(function (i) { return Array.prototype.indexOf.call(a, i.type) >= 0 && !i.stackable; }); }
+  function ofType() { var a = arguments, items = (data && data.items) || []; return items.filter(function (i) { return Array.prototype.indexOf.call(a, i.type) >= 0 && !i.stackable && (i.owned || !/^avatar_pic_m\d{4}$/.test(i.slug)); }); }   // monthly prize avatars are never for sale
 
   function header() {
     return h("div", { class: "sh-head" },

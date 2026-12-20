@@ -127,8 +127,22 @@
   /* ---- Stage 9: store avatars. Stored in avatar_url as "ea1:<id>"; drawn as a small cached .webp (192px). ---- */
   var PICS = ["boy", "girl1", "girl2", "ghost", "panda", "cat", "cow", "king",
     "dice", "dfire", "dblack", "dgold", "dblue", "ddevil", "dsilver", "dviolet", "dpink", "dgreen", "dvolt", "delem", "dlegend", "droyal", "dsky"];   // Stage 13: dragons
-  function picId(v) { var m = typeof v === "string" && /^ea1:([a-z0-9]{2,8})$/.exec(v); return m && PICS.indexOf(m[1]) >= 0 ? m[1] : null; }
-  function picSrc(id) { return "avatars/" + id + ".webp"; }
+  function picId(v) { var m = typeof v === "string" && /^ea1:([a-z0-9]{2,8})$/.exec(v); return m && (PICS.indexOf(m[1]) >= 0 || /^m\d{4}$/.test(m[1])) ? m[1] : null; }
+  function picSrc(id) { return /^m\d{4}$/.test(id) ? "avatars/pm_" + id.slice(3) + ".webp" : "avatars/" + id + ".webp"; }   // monthly prize avatar m<YY><MM> -> pm_<MM>.webp
+  /* monthly leaderboard prizes: 12 characters (one per month), named with the month and year they were won */
+  var PZ_CHAR = [["Arctic Fox", "ثعلب القطب", "Renard polaire"], ["Moon Ninja", "نينجا القمر", "Ninja lunaire"], ["Sakura Fox", "ثعلب الساكورا", "Renard sakura"],
+    ["Little Sprout", "البرعم الصغير", "Petite pousse"], ["Bamboo Panda", "باندا الخيزران", "Panda de bambou"], ["Desert Explorer", "مستكشف الصحراء", "Explorateur du désert"],
+    ["Jellyfish", "قنديل البحر", "Méduse"], ["Star Wizard", "ساحر النجوم", "Mage des étoiles"], ["Sky Knight", "فارس السماء", "Chevalier du ciel"],
+    ["Lava Golem", "عملاق الحمم", "Golem de lave"], ["Cosmic Owl", "البومة الكونية", "Chouette cosmique"], ["Astro Cat", "القط رائد الفضاء", "Chat astronaute"]];
+  var PZ_MON = [["Jan", "يناير", "janv."], ["Feb", "فبراير", "févr."], ["Mar", "مارس", "mars"], ["Apr", "أبريل", "avr."], ["May", "ماي", "mai"], ["Jun", "يونيو", "juin"],
+    ["Jul", "يوليوز", "juil."], ["Aug", "غشت", "août"], ["Sep", "شتنبر", "sept."], ["Oct", "أكتوبر", "oct."], ["Nov", "نونبر", "nov."], ["Dec", "دجنبر", "déc."]];
+  // slug like avatar_pic_m2612 / bg_m2612 / m2612 -> { month: 12, year: 2026, label: "Dec 2026", name: "Astro Cat", full: "Dec 2026 · Astro Cat" }
+  function prize(slug, lang) {
+    var m = /m(\d\d)(\d\d)$/.exec(String(slug || "")); if (!m || !/^(avatar_pic_|bg_)?m\d{4}$/.test(String(slug))) return null;
+    var mo = +m[2]; if (mo < 1 || mo > 12) return null;
+    var i = lang === "ar" ? 1 : lang === "fr" ? 2 : 0, label = PZ_MON[mo - 1][i] + " " + (2000 + (+m[1])), name = PZ_CHAR[mo - 1][i];
+    return { month: mo, year: 2000 + (+m[1]), label: label, name: name, full: label + " · " + name };
+  }
   function pic(id) {
     var i = document.createElement("img");
     i.src = picSrc(id); i.alt = ""; i.width = 192; i.height = 192; i.decoding = "async"; i.loading = "lazy"; i.draggable = false;
@@ -137,7 +151,7 @@
   }
 
   window.ESAvatarArt = {
-    PICS: PICS, picId: picId, picSrc: picSrc,
+    PICS: PICS, picId: picId, picSrc: picSrc, prize: prize,
     KEYS: KEYS, COUNTS: COUNTS, DEFAULT: DEFAULT, PREMIUM: PREMIUM,
     isCode: function (v) { return !!parse(v) || !!picId(v); },
     parse: parse, stringify: stringify,

@@ -21,6 +21,9 @@
           congrats: "Bravo !", won: "Vous avez gagné les prix de la saison ({s})", tier_r1: "1re place", tier_r2: "2e place", tier_r3: "3e place", tier_r4_10: "Top 10", tier_part: "Participant", openMine: "Les porter",
           seasonTitle: "Les prix du mois", endsIn: "Fin dans {d} j {h} h", top: "Places 1-3", top10: "Places 4-10", part: "Tous les joueurs", note: "Les prix sont à vous pour toujours. Jouez pour participer (50 points de saison).", err: "Une erreur est survenue. Réessayez.", login: "Connectez-vous pour voir vos cadres.", bg: "Arrière-plan", shop: "Boutique de cadres", shopSub: "Achetez des cadres avec vos pièces. Ils sont à vous pour toujours.", buy: "Acheter", owned: "Possédé ✓", coins: "Vos pièces", buyAsk: "Acheter ce cadre pour {p} pièces ?", bought: "Acheté ! Portez-le depuis Mes cadres.", e_insufficient_coins: "Pas assez de pièces.", e_already_owned: "Vous le possédez déjà.", tCard: "Cartes de profil", tName: "Plaques de nom", tSq: "Cadres d'avatar (et des stats)", tBg: "Arrière-plans du profil", needLogin: "Connectez-vous pour acheter." }
   };
+  Object.assign(S.en, { pzTitle: "This month's prizes", pzAll: "Everyone who plays this month wins this avatar and background:", pzCoins: "The best 100 players also share {n} coins", pzRank: "Rank {r}", pzNote: "Prizes are yours forever. Play to take part (50 season points).", pzWon: "You won the {m} prizes!", pzGot: "Avatar + background", pzCoin: "+{n} coins", pzUse: "Wear them now" });
+  Object.assign(S.ar, { pzTitle: "جوائز هذا الشهر", pzAll: "كل من يلعب هذا الشهر يربح هذه الشخصية وهذه الخلفية:", pzCoins: "وأفضل 100 لاعب يتقاسمون أيضا {n} عملة", pzRank: "المركز {r}", pzNote: "الجوائز ملكك للأبد. العب لتشارك (50 نقطة في الموسم).", pzWon: "ربحت جوائز {m}!", pzGot: "شخصية + خلفية", pzCoin: "+{n} عملة", pzUse: "ارتدها الآن" });
+  Object.assign(S.fr, { pzTitle: "Les prix du mois", pzAll: "Tous ceux qui jouent ce mois-ci gagnent cet avatar et ce fond :", pzCoins: "Les 100 meilleurs se partagent aussi {n} pièces", pzRank: "Rang {r}", pzNote: "Les prix sont à vous pour toujours. Jouez pour participer (50 points de saison).", pzWon: "Vous avez gagné les prix de {m} !", pzGot: "Avatar + fond", pzCoin: "+{n} pièces", pzUse: "Les porter" });
   function t(k, v) {
     var l = U.lang(), s = (S[l] && S[l][k] !== undefined) ? S[l][k] : S.en[k]; if (s === undefined) return k;
     if (v) for (var x in v) s = s.split("{" + x + "}").join(String(v[x]));
@@ -29,10 +32,11 @@
 
   /* ---------------- catalogue helpers ---------------- */
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
-  function kind(slug) { return typeof slug !== "string" ? "" : /^bg_p\d\d$/.test(slug) ? "bg" : slug.indexOf("fr_card_") === 0 ? "card" : slug.indexOf("fr_sq_") === 0 ? "sq" : slug.indexOf("fr_name_") === 0 ? "name" : ""; }
+  function kind(slug) { return typeof slug !== "string" ? "" : /^bg_(p\d\d|m\d{4})$/.test(slug) ? "bg" : slug.indexOf("fr_card_") === 0 ? "card" : slug.indexOf("fr_sq_") === 0 ? "sq" : slug.indexOf("fr_name_") === 0 ? "name" : ""; }
   function def(slug) { var k = kind(slug); return k && Z[k] && own(Z[k], slug) ? Z[k][slug] : null; }
-  function url(slug) { if (kind(slug) === "bg") return "frames/" + slug + ".webp"; var d = def(slug); return d ? "frames/" + d[0] : ""; }
-  function isBg(s) { return typeof s === "string" && (BGS.indexOf(s) >= 0 || /^bg_p(0[1-9]|[1-9]\d)$/.test(s)); }
+  function bgFile(slug) { var m = /^bg_m\d\d(\d\d)$/.exec(slug); return m ? "bgm_" + m[1] : slug; }   // monthly backgrounds: 12 images reused every year
+  function url(slug) { if (kind(slug) === "bg") return "frames/" + bgFile(slug) + ".webp"; var d = def(slug); return d ? "frames/" + d[0] : ""; }
+  function isBg(s) { return typeof s === "string" && (BGS.indexOf(s) >= 0 || /^bg_p(0[1-9]|[1-9]\d)$/.test(s) || /^bg_m\d{4}$/.test(s)); }
   var SLOTS = [["card", "card"], ["avatar", "sq"], ["name", "name"], ["s1", "sq"], ["s2", "sq"], ["s3", "sq"], ["s4", "sq"]];
 
   /* ---------------- decorating ---------------- */
@@ -115,7 +119,7 @@
   var ov = null;
   function closeEq() { if (ov) { ov.remove(); ov = null; } if (!document.querySelector(".acct-overlay")) document.body.style.overflow = ""; }
   function thumb(slug, k) {
-    var i = new Image(); i.className = "fr-th fr-th-" + k; i.alt = ""; i.decoding = "async"; i.draggable = false; i.loading = "lazy"; i.src = k === "bg" ? "frames/" + slug + "_t.webp" : url(slug); return i;
+    var i = new Image(); i.className = "fr-th fr-th-" + k; i.alt = ""; i.decoding = "async"; i.draggable = false; i.loading = "lazy"; i.src = k === "bg" ? "frames/" + bgFile(slug) + "_t.webp" : url(slug); var pz = k === "bg" && window.ESAvatarArt && window.ESAvatarArt.prize(slug, U.lang()); if (pz) i.title = pz.label; return i;
   }
   function openEquip() { if (window.ESStore && window.ESStore.openVault) { closeEq(); window.ESStore.openVault("fr"); return; } openEquipOld(); }
   function openEquipOld() {
@@ -141,7 +145,7 @@
     var curBg = isBg(m.eq.bg) ? m.eq.bg : "bg_1";
     var ownBgs = (m.owned || []).filter(function (x) { return kind(x) === "bg"; }).sort();
     parts.push(h("h3", { class: "sc-sub" }, t("bg")), h("div", { class: "fr-row" }, BGS.concat(ownBgs).map(function (b) {
-      var i = new Image(); i.className = "fr-bgth"; i.alt = ""; i.decoding = "async"; i.loading = "lazy"; i.src = kind(b) === "bg" ? "frames/" + b + "_t.webp" : "frames/" + b + ".webp";
+      var i = new Image(); i.className = "fr-bgth"; i.alt = ""; i.decoding = "async"; i.loading = "lazy"; i.src = kind(b) === "bg" ? "frames/" + bgFile(b) + "_t.webp" : "frames/" + b + ".webp";
       return h("button", { class: "fr-pick" + (curBg === b ? " on" : ""), type: "button", "aria-pressed": curBg === b ? "true" : "false", onclick: function () { pickBg(b); } }, i);
     })));
     if (!m.owned.length) { parts.push(h("p", { class: "cm-note" }, t("empty")), msg); body.replaceChildren.apply(body, parts); return; }
@@ -219,19 +223,27 @@
     if (info && Date.now() - infoAt < 600000) return Promise.resolve(info);
     return A.call("get_season_info", {}).then(function (r) { if (r && r.ok) { info = r; infoAt = Date.now(); return r; } return null; }).catch(function () { return null; });
   }
+  function prizeAv(slug, big) {          // round picture of the monthly avatar
+    var AR = window.ESAvatarArt, pz = AR && AR.prize(slug, U.lang()), i = new Image();
+    i.className = "pz-av" + (big ? " big" : ""); i.alt = ""; i.decoding = "async"; i.draggable = false; i.src = pz ? "avatars/pm_" + String(pz.month).padStart(2, "0") + ".webp" : ""; return i;
+  }
   function banner() {
     var box = h("div", { class: "fr-season" });
     seasonInfo().then(function (r) {
-      if (!r || !box.isConnected && false) return;
+      if (!r) return;
+      var AR = window.ESAvatarArt, pz = AR && AR.prize(r.bg, U.lang());
       var left = Math.max(0, new Date(r.ends_at).getTime() - Date.now()), d = Math.floor(left / 864e5), hr = Math.floor(left % 864e5 / 36e5);
-      function group(tier, label) {
-        var sl = (r.prizes || []).filter(function (p) { return p.tier === tier; }).map(function (p) { return p.slug; });
-        if (!sl.length) return null;
-        return h("div", { class: "fr-grp" }, h("small", null, label), h("div", { class: "fr-grp-row" }, sl.map(function (s) { return thumb(s, kind(s)); })));
-      }
-      box.replaceChildren(h("div", { class: "fr-sh" }, h("strong", null, "🎁 " + t("seasonTitle")), h("small", null, t("endsIn", { d: d, h: hr }))),
-        h("div", { class: "fr-grps" }, group("r1", t("tier_r1")), group("r2", t("tier_r2")), group("r3", t("tier_r3")), group("r4_10", t("top10")), group("part", t("part"))),
-        h("small", { class: "fr-note" }, t("note")));
+      var total = (r.coins || []).reduce(function (n, x) { return n + (x.to - x.from + 1) * x.coins; }, 0);
+      var ladder = (r.coins || []).map(function (x) {
+        var med = x.from === 1 ? "🥇" : x.from === 2 ? "🥈" : x.from === 3 ? "🥉" : null;
+        return h("span", { class: "pz-step" }, h("small", null, med || (x.from + "-" + x.to)), h("b", { dir: "ltr" }, x.coins.toLocaleString(U.lang()), " 🪙"));
+      });
+      box.replaceChildren(h("div", { class: "fr-sh" }, h("strong", null, "🎁 " + t("pzTitle") + (pz ? " · " + pz.label : "")), h("small", null, t("endsIn", { d: d, h: hr }))),
+        h("p", { class: "pz-line" }, t("pzAll")),
+        h("div", { class: "pz-row" }, prizeAv(r.avatar, true), thumb(r.bg, "bg"), pz ? h("span", { class: "pz-name" }, pz.name) : null),
+        h("p", { class: "pz-line" }, t("pzCoins", { n: total.toLocaleString(U.lang()) })),
+        h("div", { class: "pz-ladder" }, ladder),
+        h("small", { class: "fr-note" }, t("pzNote")));
     });
     return box;
   }
@@ -242,7 +254,7 @@
     if (claiming || !A.isLoggedIn()) return; claiming = true;
     A.call("claim_season_prizes", { p_session_token: A.getToken() }).then(function (r) {
       claiming = false; if (!r || !r.ok || !r.awards || !r.awards.length) return;
-      cache = {}; mineP = null; show(r.awards);
+      cache = {}; mineP = null; show(r.awards); try { if (A.refresh) A.refresh(); } catch (e) {}
     }).catch(function () { claiming = false; });
   }
   function show(awards) {
@@ -251,12 +263,14 @@
       var a = q.shift(); if (!a) return;
       var o = h("div", { class: "acct-overlay fr-ov", role: "dialog", "aria-modal": "true" });
       function done() { o.remove(); if (!document.querySelector(".acct-overlay")) document.body.style.overflow = ""; next(); }
-      var items = (a.slugs || []).map(function (s) { return thumb(s, kind(s)); });
+      var pz = window.ESAvatarArt && window.ESAvatarArt.prize(a.bg || (a.slugs || [])[0], U.lang());
       o.append(h("div", { class: "game-card acct-card fr-congrats" },
         h("div", { class: "fr-conf" }, "🎉"), h("h2", { class: "acct-title" }, t("congrats")),
-        h("p", { class: "acct-sub" }, t("won", { s: a.season }) + " · " + t("tier_" + a.tier)),
-        h("div", { class: "fr-grp-row fr-big" }, items),
-        h("button", { class: "primary-btn full-btn", type: "button", onclick: function () { done(); openEquip(); } }, "🎖️ " + t("openMine")),
+        h("p", { class: "acct-sub" }, t("pzWon", { m: pz ? pz.label : a.season }) + (a.coins ? " · " + t("pzRank", { r: a.rank }) : "")),
+        h("div", { class: "pz-row" }, prizeAv(a.avatar || a.bg, true), a.bg ? thumb(a.bg, "bg") : null),
+        pz ? h("p", { class: "pz-line" }, pz.name) : null,
+        a.coins ? h("p", { class: "pz-coin", dir: "ltr" }, "🪙 " + t("pzCoin", { n: Number(a.coins).toLocaleString(U.lang()) })) : null,
+        h("button", { class: "primary-btn full-btn", type: "button", onclick: function () { done(); openEquip(); } }, "🎖️ " + t("pzUse")),
         h("button", { class: "soft-btn full-btn", type: "button", onclick: done }, t("close"))));
       document.body.appendChild(o); document.body.style.overflow = "hidden";
     })();
