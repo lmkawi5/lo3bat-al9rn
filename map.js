@@ -60,17 +60,17 @@
       cleared: "{z} cleared! +{n} ⭐", unlocked: "Land {n} unlocked 🔓", llocked: "Complete Land {n} first to unlock this land.", all: "You finished every level! 🏆", lands: "Lands",
       level: "Level", state_locked: "locked", state_done: "done", state_now: "current", stars: "Stars", reveals: "Reveal uses", account: "Profile", menu: "Menu",
       prev: "Previous land", next: "Next land", close: "Close",
-      swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
+      hop: "Show the map between puzzles", swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
     ar: { play: "العب المرحلة", title: "خريطة المراحل", land: "المنطقة", locked: "أكمل المرحلة السابقة لفتح هذه المرحلة.", done: "لقد أنجزت هذه المرحلة ✓",
       cleared: "اكتملت {z}! +{n} ⭐", unlocked: "تم فتح المنطقة {n} 🔓", llocked: "أكمل المنطقة {n} أولاً لفتح هذه المنطقة.", all: "أنهيت جميع المراحل! 🏆", lands: "المناطق",
       level: "المرحلة", state_locked: "مقفلة", state_done: "مكتملة", state_now: "الحالية", stars: "النجوم", reveals: "مرات كشف الحل", account: "الحساب", menu: "القائمة",
       prev: "المنطقة السابقة", next: "المنطقة التالية", close: "إغلاق",
-      swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
+      hop: "إظهار الخريطة بين الألغاز", swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
     fr: { play: "Jouer le niveau", title: "Carte des niveaux", land: "Région", locked: "Terminez le niveau précédent pour débloquer celui-ci.", done: "Vous avez déjà réussi ce niveau ✓",
       cleared: "{z} terminée ! +{n} ⭐", unlocked: "Région {n} débloquée 🔓", llocked: "Terminez d'abord la région {n} pour débloquer celle-ci.", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Régions",
       level: "Niveau", state_locked: "verrouillé", state_done: "terminé", state_now: "en cours", stars: "Étoiles", reveals: "Révélations", account: "Profil", menu: "Menu",
       prev: "Région précédente", next: "Région suivante", close: "Fermer",
-      swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
+      hop: "Afficher la carte entre les énigmes", swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
   };
   var LN = [["Moonlit Citadel", "قلعة ضوء القمر", "Citadelle Lunaire"], ["Sunrise Highlands", "مرتفعات الشروق", "Hauts de l'Aube"], ["Golden Sands", "الرمال الذهبية", "Sables Dorés"],
     ["Enchanted Meadow", "المرج المسحور", "Prairie Enchantée"], ["Frost Kingdom", "مملكة الصقيع", "Royaume de Givre"], ["Coral Depths", "أعماق المرجان", "Abysses de Corail"], ["Starlight Realm", "عالم النجوم", "Royaume Stellaire"]];
@@ -216,7 +216,9 @@
       var off = l > cl, d = landDone(l);
       html += '<button type="button" class="mp-zrow' + (off ? " off" : "") + (l === land ? " on" : "") + '" data-l="' + l + '"><span class="mp-zn">' + (off ? "🔒" : l + 1) + '</span><span class="mp-zt">' + lname(l) + '</span><span class="mp-zp">' + (d === COUNTS[l] ? "✓" : d + "/" + COUNTS[l]) + '</span></button>';
     }
+    html += '<button type="button" class="mp-hoprow" aria-pressed="' + hopOn() + '"><span>🎬 ' + tx("hop") + '</span><b>' + (hopOn() ? "ON" : "OFF") + '</b></button>';
     sheet.innerHTML = html;
+    sheet.querySelector(".mp-hoprow").onclick = function () { try { localStorage.setItem("es_hop", hopOn() ? "0" : "1"); } catch (e) {} toggleSheet(true); };
     sheet.querySelector(".mp-x").onclick = function () { toggleSheet(false); };
     sheet.querySelectorAll(".mp-zrow").forEach(function (b) { b.onclick = function () { toggleSheet(false); goLand(+b.dataset.l); }; });
   }
@@ -281,8 +283,32 @@
     return got.length > 0;
   }
 
+  /* ---------- the little traveller: after a correct answer the map shows the player hopping to the next stage, then the next puzzle opens ---------- */
+  function hopOn() { try { return localStorage.getItem("es_hop") !== "0"; } catch (e) { return true; } }
+  var hopT = [], hopCb = null;
+  function hopStop(runCb) {
+    hopT.forEach(clearTimeout); hopT = [];
+    var h = world && world.querySelector(".mp-hero"); if (h) h.remove();
+    var cb = hopCb; hopCb = null; if (runCb && cb) cb();
+  }
+  function hop(prev, next, cb) {
+    hopStop(false); hopCb = cb;
+    var a = nodes[prev], b = nodes[next], seg = segs[land];
+    if (!a || !b || !seg || a.land !== land || b.land !== land) { hopStop(true); return; }
+    var pa = nodePos(a), pb = nodePos(b), d = DIM[land];
+    var me = $("mpProfile"), hero = el("div", "mp-hero");
+    hero.innerHTML = me && me.innerHTML && me.firstElementChild ? me.innerHTML : "🧭";
+    hero.style.left = (pa.x / d[0] * 100) + "%"; hero.style.top = (pa.y / d[1] * 100) + "%";
+    seg.appendChild(hero); void hero.offsetWidth;
+    var skip = function () { view.removeEventListener("pointerdown", skip, true); hopStop(true); };
+    view.addEventListener("pointerdown", skip, true);
+    hopT.push(setTimeout(function () { hero.style.left = (pb.x / d[0] * 100) + "%"; hero.style.top = (pb.y / d[1] * 100) + "%"; hero.classList.add("go"); }, 350));
+    hopT.push(setTimeout(function () { var nn = world.querySelector('.mp-node[data-i="' + next + '"]'); if (nn) { nn.classList.remove("pop"); void nn.offsetWidth; nn.classList.add("pop"); } hero.classList.add("arrived"); }, 1350));
+    hopT.push(setTimeout(function () { view.removeEventListener("pointerdown", skip, true); hopStop(true); }, 1750));
+  }
+
   function open(opts) {
-    opts = opts || {}; ensureView();
+    opts = opts || {}; ensureView(); if (hopCb && !opts.from) hopStop(false);
     nodes = buildNodes();
     banner.classList.add("hidden"); sheet.classList.add("hidden");
     setView("map");                                          // hides the built-in sections; Store/Community hide themselves on their own tabs
@@ -386,7 +412,16 @@
         setTimeout(function () {
           // solving a stage unlocks the next one and moves straight to it; a finished land goes back to the map (bonus + next land unlocked)
           var st = status(nodes);
-          if (st.cur >= 0 && nodes[st.cur].land === nodes[prev].land) start(nodes[st.cur]);
+          if (st.cur >= 0 && nodes[st.cur].land === nodes[prev].land) {
+            var nx = st.cur;
+            if (!hopOn()) { start(nodes[nx]); return; }
+            var tries = 0, go = function () {                                      // wait until the "Well done" window is closed, then show the map and the hop, then open the next puzzle
+              if (document.querySelector(".ok-modal") && ++tries < 400) { setTimeout(go, 120); return; }
+              if ((view && !view.classList.contains("hidden")) || target !== null || ($("playView") && $("playView").classList.contains("hidden"))) return;      // the player went elsewhere meanwhile
+              open({ from: prev }); hop(prev, nx, function () { start(nodes[nx]); });
+            };
+            go();
+          }
           else open({ from: prev });
         }, 1100);
       }
