@@ -9,7 +9,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#100b20",
+  "background_color": "#8b13fb",
   "theme_color": "#100b20",
   "categories": ["games", "puzzle", "entertainment"],
   "prefer_related_applications": false,
