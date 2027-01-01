@@ -74,7 +74,7 @@
   var BGS = ["bg_1", "bg_2", "bg_3", "bg_4", "bg_5"];
   function paintBg(card, slug) {
     if (!card) return; var b = isBg(slug) ? slug : "bg_1";
-    card.classList.add("fr-bg"); card.style.backgroundImage = (kind(b) === "bg" ? "linear-gradient(rgba(8,5,28,.5),rgba(8,5,28,.5)), " : "") + "url(frames/" + b + ".webp)"; card.style.backgroundSize = "cover"; card.style.backgroundPosition = "center"; card.style.backgroundColor = "#1a0c4a";
+    card.classList.add("fr-bg"); card.style.backgroundImage = (kind(b) === "bg" ? "linear-gradient(rgba(8,5,28,.5),rgba(8,5,28,.5)), " : "") + "url(" + (kind(b) === "bg" ? url(b) : "frames/" + b + ".webp") + ")"; card.style.backgroundSize = "cover"; card.style.backgroundPosition = "center"; card.style.backgroundColor = "#1a0c4a";
   }
   function styleButtons(card) {            // the fixed game buttons share one look (never customizable)
     if (!card) return;
