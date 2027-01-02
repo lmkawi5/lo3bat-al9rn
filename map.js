@@ -8,7 +8,7 @@
   "use strict";
   if (typeof puzzles === "undefined" || typeof state === "undefined" || typeof showPuzzle !== "function" || typeof setView !== "function") return;
 
-  var BONUS = 50, SEASON1 = 300, OLD_LANDS = 7, NW = 8;
+  var BONUS = 50, SEASON1 = 300, OLD_LANDS = 3, NW = 8;
   var BATCH_ENDS = [1876];                 // puzzles with an index below this were on the map from the start; every later batch of puzzles is appended as new blocks (add the new total here when you add puzzles)
   var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];
   var LANDS = 0, TOTAL = 0;
@@ -16,20 +16,20 @@
   /* ---------- text (EN / AR / FR) ---------- */
   var TX = {
     en: { play: "Play level", title: "Level map", world: "World", locked: "Finish the previous level to unlock this one.", done: "You already solved this level ✓",
-      cleared: "{z} cleared! +{n} ⭐", all: "You finished every level! 🏆", lands: "Worlds", levels: "Levels",
+      cleared: "{z} cleared! +{n} ⭐", coinsWon: "+{n} 🪙 coins for clearing {z}!", loginNeed: "Log in to collect your coin reward", all: "You finished every level! 🏆", lands: "Worlds", levels: "Levels",
       level: "Level", state_locked: "locked", state_done: "done", state_now: "current", stars: "Stars", reveals: "Reveal uses", account: "Profile", menu: "Menu",
       here: "Go to my level", close: "Close",
-      hop: "Show the map between puzzles", swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
+      hop: "Show the map between puzzles", fx: "Light mode (for slow phones)", swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
     ar: { play: "العب المرحلة", title: "خريطة المراحل", world: "العالم", locked: "أكمل المرحلة السابقة لفتح هذه المرحلة.", done: "لقد أنجزت هذه المرحلة ✓",
-      cleared: "اكتملت {z}! +{n} ⭐", all: "أنهيت جميع المراحل! 🏆", lands: "العوالم", levels: "المراحل",
+      cleared: "اكتملت {z}! +{n} ⭐", coinsWon: "+{n} 🪙 عملة لإكمال {z}!", loginNeed: "سجّل الدخول لتستلم مكافأة العملات", all: "أنهيت جميع المراحل! 🏆", lands: "العوالم", levels: "المراحل",
       level: "المرحلة", state_locked: "مقفلة", state_done: "مكتملة", state_now: "الحالية", stars: "النجوم", reveals: "مرات كشف الحل", account: "الحساب", menu: "القائمة",
       here: "اذهب إلى مرحلتي", close: "إغلاق",
-      hop: "إظهار الخريطة بين الألغاز", swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
+      hop: "إظهار الخريطة بين الألغاز", fx: "الوضع الخفيف (للهواتف البطيئة)", swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
     fr: { play: "Jouer le niveau", title: "Carte des niveaux", world: "Monde", locked: "Terminez le niveau précédent pour débloquer celui-ci.", done: "Vous avez déjà réussi ce niveau ✓",
-      cleared: "{z} terminés ! +{n} ⭐", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Mondes", levels: "Niveaux",
+      cleared: "{z} terminés ! +{n} ⭐", coinsWon: "+{n} 🪙 pièces pour avoir terminé {z} !", loginNeed: "Connectez-vous pour recevoir vos pièces", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Mondes", levels: "Niveaux",
       level: "Niveau", state_locked: "verrouillé", state_done: "terminé", state_now: "en cours", stars: "Étoiles", reveals: "Révélations", account: "Profil", menu: "Menu",
       here: "Aller à mon niveau", close: "Fermer",
-      hop: "Afficher la carte entre les énigmes", swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
+      hop: "Afficher la carte entre les énigmes", fx: "Mode léger (téléphones lents)", swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
   };
   var WN = [["Spring Village", "قرية الربيع", "Village du Printemps"], ["Kiosk Meadow", "مرج الكشك", "Prairie des Kiosques"], ["Temples", "المعابد", "Temples"], ["Volcano", "البركان", "Volcan"],
     ["Snow", "الثلج", "Neige"], ["Crystal Garden", "حديقة الكريستال", "Jardin de Cristal"], ["Purple City", "المدينة البنفسجية", "Ville Violette"], ["Star Palace", "قصر النجوم", "Palais des Étoiles"]];
@@ -49,20 +49,25 @@
     if (Math.abs(p - .67) < .07) return k % 2 ? 3 : 2;
     return base;
   }
-  function schedule(ids, land0, out) {                                 // blocks of ~100 stages: modes in proportion to how many puzzles each has, easy -> hard inside each block
+  function hash01(n) { var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  function schedule(ids, land0, out) {                                 // blocks of ~100 stages; easy / medium / hard are mixed everywhere, the mix getting harder from world to world
     var n = ids.length; if (!n) return land0;
-    var q = {}, tot = {}, given = {}, rem = {};
+    var q = {}, tot = {}, given = {}, rem = {}, cnt = [0, 0, 0, 0];
     CYCLE.forEach(function (c) { tot[c] = 0; given[c] = 0; rem[c] = 0; });
-    ids.forEach(function (id) { var p = puzzles[id], key = p.c + p.l; (q[key] = q[key] || []).push(id); tot[p.c] = (tot[p.c] || 0) + 1; rem[p.c] = (rem[p.c] || 0) + 1; });
-    var nb = Math.max(1, Math.round(n / 100)), pos = 0, b, k;
-    for (b = 0; b < nb; b++) {
+    ids.forEach(function (id) { var p = puzzles[id], key = p.c + p.l; (q[key] = q[key] || []).push(id); tot[p.c]++; rem[p.c]++; cnt[p.l]++; });
+    var s0 = out.length, span = s0 + n, seq = [], pos, k;
+    for (pos = 0; pos < n; pos++) seq.push({ pos: pos, key: (s0 + pos) / span + (hash01(s0 + pos + 1) - .5) * 1.4 });   // rank by "position + noise": early stages mostly easy, late ones mostly hard, everything mixed
+    seq.slice().sort(function (x, y) { return x.key - y.key; }).forEach(function (o, r) { o.lvl = r < cnt[1] ? 1 : r < cnt[1] + cnt[2] ? 2 : 3; });
+    var nb = Math.max(1, Math.round(n / 100)), b;
+    for (b = 0, pos = 0; b < nb; b++) {
       var m = Math.floor(n * (b + 1) / nb) - Math.floor(n * b / nb);
       for (k = 0; k < m; k++, pos++) {
-        var lvl = levelFor(k, m), best = null, bd = -1e9;
-        CYCLE.forEach(function (c) { if (!rem[c]) return; var d = (tot[c] || 0) * (pos + 1) / n - given[c]; if (d > bd + 1e-9) { bd = d; best = c; } });
-        if (!best) continue;
-        var got = -1, L = lvl, offs = [0, 1, -1, 2, -2], oi;
-        for (oi = 0; oi < offs.length && got < 0; oi++) { L = lvl + offs[oi]; if (L >= 1 && L <= 3 && q[best + L] && q[best + L].length) got = q[best + L].shift(); }
+        var lvl = seq[pos].lvl, best = null, bd = -1e9, got = -1, offs = [0, 1, -1, 2, -2], oi, tries = 0;
+        var order = CYCLE.filter(function (c) { return rem[c]; }).sort(function (x, y) { return ((tot[y] * (pos + 1) / n - given[y]) - (tot[x] * (pos + 1) / n - given[x])); });
+        for (oi = 0; oi < offs.length && got < 0; oi++) {
+          var L = lvl + offs[oi]; if (L < 1 || L > 3) continue;
+          for (var ci = 0; ci < order.length && got < 0; ci++) { var c = order[ci]; if (q[c + L] && q[c + L].length) { got = q[c + L].shift(); best = c; } }
+        }
         if (got < 0) continue;
         given[best]++; rem[best]--;
         out.push({ i: out.length, land: land0 + b, k: k, cat: best, lvl: puzzles[got].l, id: got });
@@ -73,7 +78,7 @@
   function buildNodes() {
     var out = [], used = {}, counters = {}, pools = {}, g = 0, l, k, j;
     for (j = 0; j < puzzles.length; j++) { var kk = puzzles[j].c + puzzles[j].l; (pools[kk] = pools[kk] || []).push(j); }
-    for (l = 0; l < OLD_LANDS; l++) for (k = 0; k < 100; k++, g++) {       // stages 1-700: exactly the old 7 lands
+    for (l = 0; l < OLD_LANDS; l++) for (k = 0; k < 100; k++, g++) {       // stages 1-300: exactly the old first 3 lands
       var lvl = levelFor(k, 100), c = CYCLE[g % CYCLE.length], key = c + lvl, pool = pools[key] || [];
       var n = counters[key] = (counters[key] || 0) + 1;
       if (!pool.length) continue;
@@ -241,8 +246,10 @@
       html += '<button type="button" class="mp-zrow' + (off ? " off" : "") + '" data-i="' + a + '"><span class="mp-zn">' + (off ? "🔒" : w + 1) + '</span><span class="mp-zt">' + wname(w) + '</span><span class="mp-zp">' + (d === z - a ? "✓" : d + "/" + (z - a)) + '</span></button>';
     }
     html += '<button type="button" class="mp-hoprow" aria-pressed="' + hopOn() + '"><span>🎬 ' + tx("hop") + '</span><b>' + (hopOn() ? "ON" : "OFF") + '</b></button>';
+    if (eng && eng.setLow) html += '<button type="button" class="mp-hoprow mp-fxrow" aria-pressed="' + eng.isLow() + '"><span>⚡ ' + tx("fx") + '</span><b>' + (eng.isLow() ? "ON" : "OFF") + '</b></button>';
     sheet.innerHTML = html;
     sheet.querySelector(".mp-hoprow").onclick = function () { try { localStorage.setItem("es_hop", hopOn() ? "0" : "1"); } catch (e) {} toggleSheet(true); };
+    var fxr = sheet.querySelector(".mp-fxrow"); if (fxr) fxr.onclick = function () { eng.setLow(!eng.isLow()); toggleSheet(true); };
     sheet.querySelector(".mp-x").onclick = function () { toggleSheet(false); };
     sheet.querySelectorAll(".mp-zrow").forEach(function (b) { b.onclick = function () { toggleSheet(false); goTo(+b.dataset.i); }; });
   }
@@ -275,8 +282,32 @@
       banner.classList.remove("hidden", "mp-fade"); void banner.offsetWidth; banner.classList.add("mp-fade");
       setTimeout(function () { banner.classList.add("hidden"); }, 4600);
     }
+    setTimeout(claimPending, got.length ? 4800 : 1500);
     return got.length > 0;
   }
+
+  /* ---------- 500 coins for every cleared block (the server decides the amount and pays each block once per account) ---------- */
+  var paying = false;
+  function rangeText(l) { var ln = landNodes(l); return tx("levels") + " " + (ln[0].i + 1) + "–" + (ln[ln.length - 1].i + 1); }
+  function claimPending() {
+    var A = window.ESAuth; if (paying || !A || !A.call || !A.isLoggedIn() || !nodes.length) return;
+    if (!Array.isArray(state.mapPaid)) state.mapPaid = [];
+    var l = -1; for (var x = 0; x < LANDS; x++) if (state.mapPaid.indexOf(x) < 0 && landDone(x) >= landSize(x)) { l = x; break; }
+    if (l < 0) return;
+    paying = true;
+    A.call("claim_stage_block_reward", { p_session_token: A.getToken(), p_block: l }).then(function (r) {
+      paying = false;
+      if (r && (r.ok || r.error === "already_claimed")) {
+        state.mapPaid.push(l); try { save(); } catch (e) {}
+        if (r.ok) {
+          try { if (A.refresh) A.refresh(); } catch (e) {}
+          if (banner) { banner.textContent = "🪙 " + tx("coinsWon", { n: r.coins, z: rangeText(l) }); banner.classList.remove("hidden", "mp-fade"); void banner.offsetWidth; banner.classList.add("mp-fade"); setTimeout(function () { banner.classList.add("hidden"); }, 4600); }
+        }
+        setTimeout(claimPending, r && r.ok ? 5000 : 0);
+      }
+    }).catch(function () { paying = false; });
+  }
+  document.addEventListener("emojisecret:auth", function () { setTimeout(claimPending, 2000); });
 
   /* ---------- the little traveller: after a correct answer the map shows the player hopping to the next stage, then the next puzzle opens ---------- */
   var hopT = [], hopCb = null;

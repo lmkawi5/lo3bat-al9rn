@@ -18,8 +18,10 @@ const WORLDS=[['قرية الربيع',0x5f9e34,0x6e5138,0x5a72b8,0x2c3a78],['م
 let ZONE=Math.ceil(TOTAL/WORLDS.length);const zoneOf=i=>Math.max(0,Math.min(WORLDS.length-1,Math.floor(i/ZONE))),worldOf=i=>WORLDS[zoneOf(i)];
 
 /* ===== renderer ===== */
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputEncoding=THREE.sRGBEncoding;
+const renderer=new THREE.WebGLRenderer({antialias:!LOWMEM,alpha:true,powerPreference:'high-performance'});
+let LOW=(function(){try{var v=localStorage.getItem('es_fx');return v==='low'||(v!=='high'&&localStorage.getItem('es_fxauto')==='low')||(v!=='high'&&LOWMEM)}catch(e){return LOWMEM}})();
+const DPR=function(){var d=window.devicePixelRatio||1;return LOW?Math.min(d,1.25):Math.min(d,2)};
+renderer.setPixelRatio(DPR());renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 if(!renderer.getContext())throw new Error("no webgl");
 renderer.domElement.className="mp3-canvas";container.prepend(renderer.domElement);
@@ -32,6 +34,10 @@ scene.add(new THREE.HemisphereLight(0xaabbff,0x50363c,.72));
 const sun=new THREE.DirectionalLight(0xffd9a0,1.15);sun.castShadow=true;sun.shadow.mapSize.set(LOWMEM?1024:2048,LOWMEM?1024:2048);sun.shadow.bias=-.001;
 Object.assign(sun.shadow.camera,{left:-25,right:25,top:35,bottom:-35,near:1,far:90});scene.add(sun,sun.target);
 const rim=new THREE.DirectionalLight(0x8c78ff,.6);rim.position.set(14,6,-40);scene.add(rim);
+function applyQuality(){renderer.setPixelRatio(DPR());renderer.shadowMap.enabled=!LOW;sun.castShadow=!LOW;scene.fog.near=LOW?38:55;scene.fog.far=LOW?95:130;
+ scene.traverse(function(o){if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){m.needsUpdate=true})}});
+ if(typeof W!=='undefined'&&W){renderer.setSize(W,H,false)}dirty=true}
+
 
 /* ===== أداة التجميع: بزاف ديال الأشكال = مجسم واحد ===== */
 const litMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82}),glowMat=new THREE.MeshBasicMaterial({vertexColors:true}),
@@ -385,7 +391,13 @@ function frame(t){
  water.uniforms.t.value=t/1000;darkSpin();
  renderer.render(scene,cam);
  if(frameCb)frameCb(wid)}
-function loop(t){if(!running)return;raf=requestAnimationFrame(loop);if(t-last<30)return;last=t;frame(t)}
+let perfN=0,perfSum=0,perfDone=false;
+function loop(t){if(!running)return;raf=requestAnimationFrame(loop);const dt=t-last;if(dt<(LOW?45:30))return;last=t;
+ if(!perfDone&&dt<400&&dt>0){perfN++;if(perfN>20){perfSum+=dt}if(perfN>=140){perfDone=true;const avg=perfSum/120;
+  try{if(!LOW&&avg>46&&localStorage.getItem('es_fx')!=='high'){LOW=true;localStorage.setItem('es_fxauto','low');applyQuality()}}catch(e){}}}   /* frames slower than ~22 fps: switch to the light look by itself */
+ frame(t)}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else if(!document.hidden&&running&&!raf){last=0;raf=requestAnimationFrame(loop)}});
+if(LOW)applyQuality();
 const P3=new THREE.Vector3();
 /* where is stage i (0-based) on the screen? h = height above the road. Returns pixels + a size factor */
 function project(i,h){P3.copy(at(i,0,h||.3));const d=P3.distanceTo(cam.position);P3.project(cam);
@@ -400,6 +412,7 @@ return{
  project:project,onFrame:function(fn){frameCb=fn},
  start:function(){if(running)return;running=true;resize();last=0;raf=requestAnimationFrame(loop)},
  stop:function(){running=false;if(raf)cancelAnimationFrame(raf);raf=0},
+ setLow:function(v){LOW=!!v;try{localStorage.setItem('es_fx',LOW?'low':'high');localStorage.removeItem('es_fxauto')}catch(e){}perfDone=true;applyQuality()},isLow:function(){return LOW},
  resize:resize,isRunning:function(){return running},
  renderOnce:function(){resize();frame(performance.now())}
 }}

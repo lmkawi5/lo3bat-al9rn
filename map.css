@@ -112,3 +112,7 @@ button.mp-chip{cursor:pointer}
 .m3z.on{opacity:1;background:#ffd84a;box-shadow:0 0 0 3px #fff8}
 .m3layer{z-index:1}
 .mp-sheet{z-index:8}
+/* language list and other native dropdowns: readable on every browser */
+select{color-scheme:dark}
+select option,select optgroup{background:#1b1430;color:#fff}
+.mp-fxrow[aria-pressed="true"] b{background:#f59e0b;color:#2a1600}.mp-fxrow[aria-pressed="false"] b{background:#64748b;color:#fff}
