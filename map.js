@@ -1,133 +1,136 @@
-/* Emoji Secret - Level map: 3 sequential lands, each a mountain climb from the bottom (stage 1) to the peak.
-   300 stages in total (100 per land). Each stage is one existing puzzle, no puzzle is used twice (riddle, emoji, quiz, word, math in rotation);
-   the first stages of every land are the lighter ones, blending into harder ones towards the peak.
+/* Emoji Secret - Level map (3D). One long road through 8 worlds; every puzzle of the game is a stage, no free play.
+   The first 700 stages keep exactly the order of the old 7 lands (so nobody's progress moves); all other puzzles follow in blocks of ~100,
+   mixing the five modes in proportion to how many puzzles each one has, easy -> hard inside every block.
    Progress is derived from state.done, so it can never disagree with the game. The only saved field this file adds is
-   state.mapLands3 (lands whose +50 star bonus was already paid). Loaded after the game scripts. */
+   state.mapLands3 (blocks of ~100 stages whose +50 star bonus was already paid). The 3D scene lives in map3d.js (Three.js);
+   without WebGL the same stages are shown as a plain grid. Loaded after the game scripts. */
 (function () {
   "use strict";
   if (typeof puzzles === "undefined" || typeof state === "undefined" || typeof showPuzzle !== "function" || typeof setView !== "function") return;
 
-  var LANDS = 7, COUNTS = [100, 100, 100, 100, 100, 100, 100], TOTAL = 700, BONUS = 50, SEASON1 = 300;
-  var SPACING = 46, SP_PC = 46, SP_PHONE = 26, AMP = 30, WAVE = 140, CLOUD_H = 420;   // stages are spaced SPACING px apart along a gently snaking line over the stone path
-  var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];            // every land mixes all modes
-  var IMG = ["./land1.webp", "./land2.webp", "./land3.webp", "./land4.webp", "./land5.webp", "./land6.webp", "./land7.webp"];
-  var DIM = [[1024, 1536], [1024, 1536], [1024, 1536], [887, 1774], [941, 1672], [941, 1672], [856, 1836]];   // picture size of each land (w, h)
-  // stone path of each backdrop (pixels of the 1024x1536 picture), bottom -> peak; stages are spaced evenly along it
-  var PATHS = [
-    [[560,1345],[558,1300],[500,1250],[435,1215],[395,1170],[405,1125],[470,1085],[560,1040],[640,990],[700,950],[715,900],[680,860],[610,805],[540,765],[430,710],[405,660],[450,620],[530,590],[610,560],[690,520],[680,490],[630,470],[560,440],[500,400],[450,360],[430,335],[500,320],[570,295],[610,270]],
-    [[390,1450],[430,1345],[445,1250],[470,1180],[540,1120],[600,1060],[580,1000],[520,950],[520,890],[555,830],[620,790],[700,765],[745,710],[720,650],[650,600],[590,560],[580,510],[615,460],[560,425],[490,390],[430,350],[395,300],[370,240],[345,185]],
-    [[505,1335],[530,1245],[560,1170],[620,1110],[580,1050],[500,1010],[420,960],[360,910],[345,860],[420,815],[480,780],[525,735],[525,690],[520,650],[500,600],[500,550],[480,500],[500,450],[520,400],[500,360],[430,320],[370,280],[340,235]],
-    [[600,1740],[580,1650],[520,1570],[470,1500],[400,1440],[330,1390],[400,1330],[500,1290],[600,1240],[650,1200],[600,1140],[520,1100],[450,1060],[440,1020],[520,985],[600,960],[700,930],[760,870],[770,830],[700,800],[620,765],[540,730],[460,690],[410,655],[470,625],[540,590],[570,560],[500,520],[420,490],[360,455],[430,425],[520,405],[610,385],[640,340],[600,300]],
-    [[700,1635],[620,1585],[540,1545],[430,1500],[340,1450],[300,1400],[350,1330],[370,1265],[460,1235],[540,1215],[600,1170],[700,1140],[740,1080],[680,1030],[600,1000],[540,960],[470,930],[400,900],[360,870],[380,840],[440,820],[520,780],[600,760],[690,740],[720,700],[660,660],[590,630],[540,600],[520,570],[580,540],[660,520],[720,490],[740,460],[700,440],[640,420],[650,385]],
-    [[700,1640],[580,1590],[470,1530],[400,1470],[340,1420],[280,1380],[260,1315],[330,1275],[420,1230],[520,1200],[600,1150],[680,1120],[650,1060],[560,1030],[470,1010],[400,970],[340,925],[410,895],[480,870],[560,830],[610,785],[690,745],[740,700],[690,670],[600,640],[520,610],[470,570],[440,540],[520,505],[600,490],[690,465],[760,440],[700,410],[620,385],[580,360],[630,330]],
-    [[430,1700],[440,1600],[430,1540],[380,1490],[300,1440],[270,1385],[330,1345],[420,1310],[500,1280],[560,1240],[610,1200],[560,1160],[480,1130],[400,1090],[340,1050],[310,1010],[370,980],[440,950],[520,920],[580,890],[640,845],[620,790],[590,740],[560,700],[480,670],[400,640],[330,610],[290,580],[350,560],[430,545],[520,525],[600,500],[660,470],[630,430],[560,400],[480,370],[430,345],[500,325],[540,300]]
-  ];
-  // each land's stage line: the stone path (smoothed) with a gentle sideways wiggle that fades in/out at both ends
-  function smooth(p) {                                                  // Catmull-Rom through the hand-placed points
-    var q = [p[0]].concat(p, [p[p.length - 1]]), out = [], i, k;
-    for (i = 1; i < q.length - 2; i++) {
-      var p0 = q[i - 1], p1 = q[i], p2 = q[i + 1], p3 = q[i + 2], n = Math.max(2, Math.floor(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 2));
-      for (k = 0; k < n; k++) {
-        var t = k / n, t2 = t * t, t3 = t2 * t, pt = [];
-        for (var j = 0; j < 2; j++) pt.push(.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3));
-        out.push(pt);
-      }
-    }
-    out.push(p[p.length - 1]); return out;
-  }
-  var CURVE = PATHS.map(function (p) {
-    var base = smooth(p), cum = [0], i, pts = [], W = 7;
-    for (i = 1; i < base.length; i++) cum.push(cum[i - 1] + Math.hypot(base[i][0] - base[i - 1][0], base[i][1] - base[i - 1][1]));
-    var L = cum[cum.length - 1];
-    for (i = 0; i < base.length; i++) {
-      var a = Math.max(0, i - W), b = Math.min(base.length - 1, i + W), dx = base[b][0] - base[a][0], dy = base[b][1] - base[a][1], dl = Math.hypot(dx, dy) || 1;
-      var env = Math.min(1, cum[i] / 70, (L - cum[i]) / 70), off = AMP * env * Math.sin(2 * Math.PI * cum[i] / WAVE);
-      pts.push([base[i][0] - dy / dl * off, base[i][1] + dx / dl * off]);
-    }
-    var c = [0]; for (i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-    return { pts: pts, cum: c, len: c[c.length - 1] };
-  });
-  function spot(l, k) {                                                // k-th stage of land l -> point on its line (equal arc length)
-    var c = CURVE[l], d = c.len * k / (COUNTS[l] - 1), lo = 0, hi = c.cum.length - 1;
-    while (lo < hi - 1) { var mid = (lo + hi) >> 1; if (c.cum[mid] <= d) lo = mid; else hi = mid; }
-    var seg = c.cum[hi] - c.cum[lo] || 1, t = Math.min(1, Math.max(0, (d - c.cum[lo]) / seg));
-    return [c.pts[lo][0] + (c.pts[hi][0] - c.pts[lo][0]) * t, c.pts[lo][1] + (c.pts[hi][1] - c.pts[lo][1]) * t];
-  }
+  var BONUS = 50, SEASON1 = 300, OLD_LANDS = 7, NW = 8;
+  var BATCH_ENDS = [1876];                 // puzzles with an index below this were on the map from the start; every later batch of puzzles is appended as new blocks (add the new total here when you add puzzles)
+  var CYCLE = ["riddle", "emoji", "quiz", "word", "math"];
+  var LANDS = 0, TOTAL = 0;
 
   /* ---------- text (EN / AR / FR) ---------- */
   var TX = {
-    en: { play: "Play level", title: "Level map", land: "Land", locked: "Finish the previous level to unlock this one.", done: "You already solved this level ✓",
-      cleared: "{z} cleared! +{n} ⭐", unlocked: "Land {n} unlocked 🔓", llocked: "Complete Land {n} first to unlock this land.", all: "You finished every level! 🏆", lands: "Lands",
+    en: { play: "Play level", title: "Level map", world: "World", locked: "Finish the previous level to unlock this one.", done: "You already solved this level ✓",
+      cleared: "{z} cleared! +{n} ⭐", all: "You finished every level! 🏆", lands: "Worlds", levels: "Levels",
       level: "Level", state_locked: "locked", state_done: "done", state_now: "current", stars: "Stars", reveals: "Reveal uses", account: "Profile", menu: "Menu",
-      prev: "Previous land", next: "Next land", close: "Close",
+      here: "Go to my level", close: "Close",
       hop: "Show the map between puzzles", swap: "Change puzzle", swapNone: "No changes left today. Come back tomorrow!", swapSolved: "Change the puzzle? It will not count as solved." },
-    ar: { play: "العب المرحلة", title: "خريطة المراحل", land: "المنطقة", locked: "أكمل المرحلة السابقة لفتح هذه المرحلة.", done: "لقد أنجزت هذه المرحلة ✓",
-      cleared: "اكتملت {z}! +{n} ⭐", unlocked: "تم فتح المنطقة {n} 🔓", llocked: "أكمل المنطقة {n} أولاً لفتح هذه المنطقة.", all: "أنهيت جميع المراحل! 🏆", lands: "المناطق",
+    ar: { play: "العب المرحلة", title: "خريطة المراحل", world: "العالم", locked: "أكمل المرحلة السابقة لفتح هذه المرحلة.", done: "لقد أنجزت هذه المرحلة ✓",
+      cleared: "اكتملت {z}! +{n} ⭐", all: "أنهيت جميع المراحل! 🏆", lands: "العوالم", levels: "المراحل",
       level: "المرحلة", state_locked: "مقفلة", state_done: "مكتملة", state_now: "الحالية", stars: "النجوم", reveals: "مرات كشف الحل", account: "الحساب", menu: "القائمة",
-      prev: "المنطقة السابقة", next: "المنطقة التالية", close: "إغلاق",
+      here: "اذهب إلى مرحلتي", close: "إغلاق",
       hop: "إظهار الخريطة بين الألغاز", swap: "تغيير اللغز", swapNone: "انتهت محاولات التغيير لهذا اليوم. عُد غداً!", swapSolved: "" },
-    fr: { play: "Jouer le niveau", title: "Carte des niveaux", land: "Région", locked: "Terminez le niveau précédent pour débloquer celui-ci.", done: "Vous avez déjà réussi ce niveau ✓",
-      cleared: "{z} terminée ! +{n} ⭐", unlocked: "Région {n} débloquée 🔓", llocked: "Terminez d'abord la région {n} pour débloquer celle-ci.", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Régions",
+    fr: { play: "Jouer le niveau", title: "Carte des niveaux", world: "Monde", locked: "Terminez le niveau précédent pour débloquer celui-ci.", done: "Vous avez déjà réussi ce niveau ✓",
+      cleared: "{z} terminés ! +{n} ⭐", all: "Vous avez terminé tous les niveaux ! 🏆", lands: "Mondes", levels: "Niveaux",
       level: "Niveau", state_locked: "verrouillé", state_done: "terminé", state_now: "en cours", stars: "Étoiles", reveals: "Révélations", account: "Profil", menu: "Menu",
-      prev: "Région précédente", next: "Région suivante", close: "Fermer",
+      here: "Aller à mon niveau", close: "Fermer",
       hop: "Afficher la carte entre les énigmes", swap: "Changer l'énigme", swapNone: "Plus de changements aujourd'hui. Revenez demain !", swapSolved: "" }
   };
-  var LN = [["Moonlit Citadel", "قلعة ضوء القمر", "Citadelle Lunaire"], ["Sunrise Highlands", "مرتفعات الشروق", "Hauts de l'Aube"], ["Golden Sands", "الرمال الذهبية", "Sables Dorés"],
-    ["Enchanted Meadow", "المرج المسحور", "Prairie Enchantée"], ["Frost Kingdom", "مملكة الصقيع", "Royaume de Givre"], ["Coral Depths", "أعماق المرجان", "Abysses de Corail"], ["Starlight Realm", "عالم النجوم", "Royaume Stellaire"]];
+  var WN = [["Spring Village", "قرية الربيع", "Village du Printemps"], ["Kiosk Meadow", "مرج الكشك", "Prairie des Kiosques"], ["Temples", "المعابد", "Temples"], ["Volcano", "البركان", "Volcan"],
+    ["Snow", "الثلج", "Neige"], ["Crystal Garden", "حديقة الكريستال", "Jardin de Cristal"], ["Purple City", "المدينة البنفسجية", "Ville Violette"], ["Star Palace", "قصر النجوم", "Palais des Étoiles"]];
   function lg() { return (typeof lang === "string" && TX[lang]) ? lang : "en"; }
   function tx(k, v) { var s = TX[lg()][k] || TX.en[k] || k; if (v) for (var x in v) s = s.split("{" + x + "}").join(String(v[x])); return s; }
-  function lname(l) { return LN[l][{ en: 0, ar: 1, fr: 2 }[lg()]]; }
+  function wname(w) { return WN[Math.max(0, Math.min(NW - 1, w))][{ en: 0, ar: 1, fr: 2 }[lg()]]; }
+  function zone() { return Math.max(1, Math.ceil(TOTAL / NW)); }            // the 8 worlds split the road into equal parts (same rule as the 3D scene)
+  function worldOf(i) { return Math.min(NW - 1, Math.floor(i / zone())); }
   function isRtl() { return lg() === "ar"; }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
 
-  /* ---------- the 100 stages ---------- */
-  function levelFor(k, n) {                                            // light stages first, blending into harder ones towards the peak
+  /* ---------- the stages ---------- */
+  function levelFor(k, n) {                                            // light stages first, blending into harder ones towards the end of a block
     var p = k / (n - 1), base = p < .34 ? 1 : p < .67 ? 2 : 3;
     if (Math.abs(p - .34) < .07) return k % 2 ? 2 : 1;
     if (Math.abs(p - .67) < .07) return k % 2 ? 3 : 2;
     return base;
   }
-  function buildNodes() {
-    var counters = {}, out = [], g = 0;
-    for (var l = 0; l < LANDS; l++) for (var k = 0; k < COUNTS[l]; k++, g++) {
-      var lvl = levelFor(k, COUNTS[l]), c = CYCLE[g % CYCLE.length], key = c + lvl;
-      var n = counters[key] = (counters[key] || 0) + 1, pool = [];
-      for (var j = 0; j < puzzles.length; j++) if (puzzles[j].c === c && puzzles[j].l === lvl) pool.push(j);
-      if (!pool.length) continue;
-      out.push({ i: out.length, land: l, k: k, cat: c, lvl: lvl, id: pool[(n - 1) % pool.length] });
+  function schedule(ids, land0, out) {                                 // blocks of ~100 stages: modes in proportion to how many puzzles each has, easy -> hard inside each block
+    var n = ids.length; if (!n) return land0;
+    var q = {}, tot = {}, given = {}, rem = {};
+    CYCLE.forEach(function (c) { tot[c] = 0; given[c] = 0; rem[c] = 0; });
+    ids.forEach(function (id) { var p = puzzles[id], key = p.c + p.l; (q[key] = q[key] || []).push(id); tot[p.c] = (tot[p.c] || 0) + 1; rem[p.c] = (rem[p.c] || 0) + 1; });
+    var nb = Math.max(1, Math.round(n / 100)), pos = 0, b, k;
+    for (b = 0; b < nb; b++) {
+      var m = Math.floor(n * (b + 1) / nb) - Math.floor(n * b / nb);
+      for (k = 0; k < m; k++, pos++) {
+        var lvl = levelFor(k, m), best = null, bd = -1e9;
+        CYCLE.forEach(function (c) { if (!rem[c]) return; var d = (tot[c] || 0) * (pos + 1) / n - given[c]; if (d > bd + 1e-9) { bd = d; best = c; } });
+        if (!best) continue;
+        var got = -1, L = lvl, offs = [0, 1, -1, 2, -2], oi;
+        for (oi = 0; oi < offs.length && got < 0; oi++) { L = lvl + offs[oi]; if (L >= 1 && L <= 3 && q[best + L] && q[best + L].length) got = q[best + L].shift(); }
+        if (got < 0) continue;
+        given[best]++; rem[best]--;
+        out.push({ i: out.length, land: land0 + b, k: k, cat: best, lvl: puzzles[got].l, id: got });
+      }
     }
+    return land0 + nb;
+  }
+  function buildNodes() {
+    var out = [], used = {}, counters = {}, pools = {}, g = 0, l, k, j;
+    for (j = 0; j < puzzles.length; j++) { var kk = puzzles[j].c + puzzles[j].l; (pools[kk] = pools[kk] || []).push(j); }
+    for (l = 0; l < OLD_LANDS; l++) for (k = 0; k < 100; k++, g++) {       // stages 1-700: exactly the old 7 lands
+      var lvl = levelFor(k, 100), c = CYCLE[g % CYCLE.length], key = c + lvl, pool = pools[key] || [];
+      var n = counters[key] = (counters[key] || 0) + 1;
+      if (!pool.length) continue;
+      var id = pool[(n - 1) % pool.length]; used[id] = 1;
+      out.push({ i: out.length, land: l, k: k, cat: c, lvl: lvl, id: id });
+    }
+    var land0 = OLD_LANDS, prevEnd = 0, ends = BATCH_ENDS.concat([Infinity]);
+    ends.forEach(function (e) {
+      var ids = []; for (var x = 0; x < puzzles.length; x++) if (x >= prevEnd && x < e && !used[x]) ids.push(x);
+      land0 = schedule(ids, land0, out); prevEnd = e;
+    });
+    TOTAL = out.length; LANDS = out.length ? out[out.length - 1].land + 1 : 0;
     return out;
   }
-  function status(nodes) {
-    var cur = -1;
-    for (var i = 0; i < nodes.length; i++) if (state.done.indexOf(nodes[i].id) < 0) { cur = i; break; }
-    return { cur: cur, isDone: function (n) { return state.done.indexOf(n.id) >= 0; } };
+  function doneSet() { var s = {}, d = state.done || []; for (var i = 0; i < d.length; i++) s[d[i]] = 1; return s; }
+  function status(ns) {
+    var ds = doneSet(), cur = -1;
+    for (var i = 0; i < ns.length; i++) if (!ds[ns[i].id]) { cur = i; break; }
+    return { cur: cur, isDone: function (n) { return !!ds[n.id]; } };
   }
-  function curLand(st, nodes) { return st.cur < 0 ? LANDS - 1 : nodes[st.cur].land; }
   function landNodes(l) { return nodes.filter(function (n) { return n.land === l; }); }
-  function landDone(l) { var c = 0; landNodes(l).forEach(function (n) { if (state.done.indexOf(n.id) >= 0) c++; }); return c; }
+  function landDone(l) { var ds = doneSet(), c = 0; nodes.forEach(function (n) { if (n.land === l && ds[n.id]) c++; }); return c; }
+  function landSize(l) { var c = 0; nodes.forEach(function (n) { if (n.land === l) c++; }); return c; }
 
   /* ---------- view ---------- */
-  var view = null, stage = null, scroller = null, world = null, pill = null, sheet = null, banner = null, hud = null, prevB = null, nextB = null;
-  var playB = null, nodes = [], nodePuz = null, target = null, land = 0, SC = [], TOP = [], SW = [], SH = [], SL = [], segs = [], colW = 0, colH = 0;
+  var view = null, stage = null, box = null, layer = null, hud = null, pill = null, sheet = null, banner = null, locB = null, playB = null, heroEl = null, grid = null;
+  var nodes = [], nodePuz = null, target = null, eng = null, live = {}, moved = false, shownWorld = -1, zonesEl = null;
+  function hopOn() { try { return localStorage.getItem("es_hop") !== "0"; } catch (e) { return true; } }
 
   function ensureView() {
     if (view) return;
     view = el("section", "view hidden mp-view"); view.id = "mapView";
     stage = el("div", "mp-stage");
-    scroller = el("div", "mp-scroll"); scroller.setAttribute("dir", "ltr"); scroller.tabIndex = 0;
-    world = el("div", "mp-col"); scroller.appendChild(world);
-    // swipe past the edge of a land to change land
-    var sx0 = 0, sy0 = 0, sl0 = 0;
-    scroller.addEventListener("touchstart", function (e) { var t = e.touches[0]; sx0 = t.clientX; sy0 = t.clientY; sl0 = scroller.scrollLeft; }, { passive: true });
-    scroller.addEventListener("touchend", function (e) {
-      var t = e.changedTouches[0], dx = t.clientX - sx0, dy = t.clientY - sy0;
-      if (Math.abs(dx) < 90 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
-      var max = scroller.scrollWidth - scroller.clientWidth, atEdge = max <= 2 || (dx < 0 ? scroller.scrollLeft >= max - 2 && sl0 >= max - 2 : scroller.scrollLeft <= 2 && sl0 <= 2);
-      if (!atEdge) return;
-      var fwd = isRtl() ? dx > 0 : dx < 0; goLand(land + (fwd ? 1 : -1));
-    }, { passive: true });
+    box = el("div", "mp3"); stage.appendChild(box);
+    try { if (window.ESMap3D) eng = window.ESMap3D.create(box, { total: TOTAL }); } catch (e) { eng = null; }
+    if (eng) {
+      layer = el("div", "m3layer"); box.appendChild(layer);
+      heroEl = el("div", "mp-hero m3hero"); layer.appendChild(heroEl);
+      var drag = null;                                                   // drag up/down = fly along the road
+      box.addEventListener("pointerdown", function (e) { drag = e.clientY; moved = false; });
+      window.addEventListener("pointermove", function (e) {
+        if (drag === null) return; var d = e.clientY - drag;
+        if (moved || Math.abs(d) > 8) { moved = true; drag = e.clientY; eng.nudge(d * .015); }
+      });
+      var end = function () { drag = null; setTimeout(function () { moved = false; }, 60); };
+      window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+      box.addEventListener("wheel", function (e) { eng.nudge(-e.deltaY * .005); }, { passive: true });
+      eng.onFrame(onFrame);
+      zonesEl = el("div", "m3zones"); stage.appendChild(zonesEl);             // 1..8 = jump to that world
+      for (var zi = 0; zi < NW; zi++) (function (w) {
+        var zb = el("button", "m3z", String(w + 1)); zb.type = "button"; zb.dataset.w = w;
+        zb.onclick = function () { eng.setTarget(w * zone() + 6, true); };
+        zonesEl.prepend(zb);
+      })(zi);
+    } else {
+      grid = el("div", "mp-gridwrap"); stage.appendChild(grid);
+    }
     hud = el("div", "mp-hud");
     var menu = el("button", "mp-hb mp-hmenu", "☰"); menu.type = "button"; menu.id = "mpMenu"; menu.onclick = function () { if (window.ESDrawer) window.ESDrawer.open(); };
     var right = el("div", "mp-hright");
@@ -137,57 +140,75 @@
     prof.onclick = function () { var a = document.querySelector(".acct-btn"); if (a) a.click(); };
     right.append(chS, chR, prof); if (window.ESAudio && window.ESAudio.button) right.prepend(window.ESAudio.button()); hud.append(menu, right);
     var bar = el("div", "mp-bottom");
-    prevB = el("button", "mp-hb mp-prev"); nextB = el("button", "mp-hb mp-next"); prevB.type = nextB.type = "button";
-    prevB.onclick = function () { goLand(land - 1); }; nextB.onclick = function () { goLand(land + 1); };
+    locB = el("button", "mp-hb mp-loc", "📍"); locB.type = "button"; locB.onclick = function () { var st = status(nodes); goTo(st.cur >= 0 ? st.cur : TOTAL - 1); };
     pill = el("button", "mp-pill"); pill.type = "button"; pill.onclick = function () { toggleSheet(); };
     playB = el("button", "mp-play"); playB.type = "button";
     playB.onclick = function () { var st = status(nodes); if (st.cur >= 0) start(nodes[st.cur]); };
-    bar.append(prevB, pill, nextB); stage.appendChild(playB);
+    bar.append(locB, pill); stage.appendChild(playB);
     sheet = el("div", "mp-sheet hidden");
     banner = el("div", "mp-banner hidden"); banner.setAttribute("role", "status");
-    stage.append(scroller, hud, bar, banner, sheet);
+    stage.append(hud, bar, banner, sheet);
     view.appendChild(stage);
     var anchor = $("playView"); (anchor && anchor.parentNode ? anchor.parentNode : document.querySelector("main.shell")).appendChild(view);
-    // any main tab leaves the map
-    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { if (view) view.classList.add("hidden"); nodePuz = null; lvl = 0; }); });
-    world.addEventListener("click", function (e) {                          // smart tap: the stage nearest to the finger wins (stage dots are small on phones)
-      var best = null, bd = 1e9, near = view.querySelectorAll(".mp-world.mp-live .mp-node"), reach = stage.classList.contains("mp-phone") ? 30 : 26, i;
-      for (i = 0; i < near.length; i++) {
-        var r = near[i].getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
-        if (near[i].classList.contains("now")) d = d <= 40 ? -1 : d - 14;       // the current stage gets a bigger target
-        if (d < bd) { bd = d; best = near[i]; }
-      }
-      if (!best || bd > reach) return;
-      var st = status(nodes), n = nodes[+best.dataset.i], done = st.isDone(n), now = n.i === st.cur;
-      tap(n, !done && !now, done);
-    });
+    document.querySelectorAll(".tab").forEach(function (b) { b.addEventListener("click", function () { if (view) view.classList.add("hidden"); nodePuz = null; lvl = 0; }); });   // any main tab leaves the map
+    if (window.MutationObserver) new MutationObserver(syncEngine).observe(view, { attributes: true, attributeFilter: ["class"] });
     var rz = 0;
-    window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (view && !view.classList.contains("hidden")) { layout(); scrollToGoal(false); } }, 120); });
+    window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (eng && view && !view.classList.contains("hidden")) eng.resize(); }, 120); });
     var top = document.querySelector(".top-actions");                    // keep the HUD profile button in step with the header's account button
     if (top && window.MutationObserver) new MutationObserver(paintHud).observe(top, { subtree: true, childList: true, characterData: true });
   }
+  function syncEngine() {
+    if (!eng || !view) return;
+    if (view.classList.contains("hidden")) eng.stop(); else { eng.start(); requestAnimationFrame(function () { eng.resize(); }); }   // the 3D scene only runs while the map is on screen
+  }
+  function goTo(i) { if (eng) eng.setTarget(i); else gridScroll(i); }
 
-  function layout() {                                                       // one land at a time: the picture always covers the screen, stages are never closer than SPACING px
-    var vw = stage.clientWidth || window.innerWidth, vh = stage.clientHeight || window.innerHeight, l = land, phone = vw < 700;
-    SPACING = phone ? SP_PHONE : SP_PC; stage.classList.toggle("mp-phone", phone);          // phone: land zoomed out (about 3 screens wide) with small stage dots
-    var s = Math.max(vw / DIM[l][0], vh / DIM[l][1], SPACING * (COUNTS[l] - 1) / CURVE[l].len);
-    SC[l] = s; SW[l] = Math.round(DIM[l][0] * s); SH[l] = Math.round(DIM[l][1] * s); TOP[l] = 0; SL[l] = 0; colW = SW[l]; colH = SH[l];
-    world.style.width = colW + "px"; world.style.height = colH + "px";
-    var sg = segs[l]; if (sg) { sg.style.top = "0px"; sg.style.left = "0px"; sg.style.width = colW + "px"; sg.style.height = colH + "px"; }
+  /* stage buttons floating over the 3D road: only the ~14 nearest are in the page */
+  var RANGE = 15, stSnap = null;
+  function makeNode(i) {
+    var n = nodes[i], b = el("button", "m3n"); b.type = "button"; b.dataset.i = i;
+    b.innerHTML = '<span class="m3t">' + (i + 1) + "</span>"; if (i >= 999) b.classList.add("m3-4");
+    b.addEventListener("click", function () { if (moved) return; var st = status(nodes); tap(nodes[i], !st.isDone(nodes[i]) && i !== st.cur, st.isDone(nodes[i])); });
+    layer.appendChild(b); live[i] = b; paintNode(b, i); return b;
   }
-  function nodePos(n) { var s = spot(n.land, n.k); return { x: isRtl() ? DIM[n.land][0] - s[0] : s[0], y: s[1] }; }
-  function scrollToNode(i, smooth) {
-    var n = nodes[Math.max(0, Math.min(nodes.length - 1, i))]; if (!n || !colH) return;
-    var p = nodePos(n), l = n.land;
-    scroller.scrollTo({ left: Math.max(0, SL[l] + p.x * SC[l] - scroller.clientWidth / 2), top: Math.max(0, TOP[l] + p.y * SC[l] - scroller.clientHeight * .6), behavior: smooth ? "smooth" : "auto" });
+  function paintNode(b, i) {
+    var st = stSnap || (stSnap = status(nodes)), d = st.isDone(nodes[i]), now = i === st.cur;
+    b.classList.toggle("done", d); b.classList.toggle("now", now); b.classList.toggle("locked", !d && !now);
+    b.setAttribute("aria-label", tx("level") + " " + (i + 1) + " - " + tx(d ? "state_done" : now ? "state_now" : "state_locked"));
   }
-  function goalIn(l) {                                                      // where to look in land l: its current stage, else its start / peak
-    var st = status(nodes), ln = landNodes(l);
-    if (st.cur >= 0 && nodes[st.cur].land === l) return st.cur;
-    return l < curLand(st, nodes) || st.cur < 0 ? ln[ln.length - 1].i : ln[0].i;
+  function refreshNodes() { stSnap = status(nodes); for (var k in live) paintNode(live[k], +k); }
+  function onFrame(wid) {
+    if (!nodes.length) return;
+    var v = eng.view(), first = Math.max(0, Math.floor(v) - 1), last = Math.min(TOTAL - 1, first + RANGE), i;
+    for (var k in live) if (+k < first || +k > last) { live[k].remove(); delete live[k]; }
+    for (i = first; i <= last; i++) {
+      var b = live[i] || makeNode(i), p = eng.project(i, .3);
+      var dia = Math.max(20, 140 * p.s), sc = dia / 64;
+      b.style.display = (p.behind || p.y < 64 || p.y > stage.clientHeight + 40) ? "none" : "";
+      b.style.transform = "translate(" + (p.x - 32).toFixed(1) + "px," + (p.y - 32).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
+      b.style.zIndex = String(2000 - Math.round(p.d * 10));
+    }
+    var hv = eng.hero(), f = hv - Math.floor(hv), hp = eng.project(hv, .3 + Math.sin(f * Math.PI) * 1.5), hd = Math.max(28, 90 * hp.s), hdia = Math.max(20, 140 * hp.s);
+    heroEl.style.display = hp.behind ? "none" : "";
+    heroEl.style.width = heroEl.style.height = hd + "px"; heroEl.style.margin = "0";
+    heroEl.style.transform = "translate(" + (hp.x - hd / 2).toFixed(1) + "px," + (hp.y - hdia * .42 - hd * .95).toFixed(1) + "px)";
+    heroEl.style.zIndex = "2100";
+    if (wid !== shownWorld) { shownWorld = wid; paintBottom(); }
   }
-  function scrollToGoal(smooth) { live(); scrollToNode(goalIn(land), smooth); }
-  function live() { var sg = segs[land]; if (!sg) return; var img = sg.firstChild; if (!img.getAttribute("src")) img.src = IMG[land]; sg.classList.add("mp-live"); }
+
+  /* fallback without WebGL: the same stages as a plain grid, world by world */
+  function renderGrid() {
+    var st = status(nodes), html = "";
+    for (var w = 0; w < NW; w++) {
+      var a = w * zone(), z = Math.min(TOTAL, (w + 1) * zone()); if (a >= TOTAL) break;
+      html += '<h3 class="mp-gh">' + wname(w) + '</h3><div class="mp-grid">';
+      for (var i = a; i < z; i++) { var d = st.isDone(nodes[i]), now = i === st.cur; html += '<button type="button" class="mp-gb ' + (d ? "done" : now ? "now" : "locked") + '" data-i="' + i + '">' + (i + 1) + "</button>"; }
+      html += "</div>";
+    }
+    grid.innerHTML = html;
+    grid.onclick = function (e) { var b = e.target.closest("[data-i]"); if (!b) return; var n = nodes[+b.dataset.i], s2 = status(nodes); tap(n, !s2.isDone(n) && n.i !== s2.cur, s2.isDone(n)); };
+  }
+  function gridScroll(i) { var b = grid && grid.querySelector('[data-i="' + i + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "center" }); }
 
   function paintHud() {
     if (!hud) return;
@@ -196,59 +217,34 @@
     $("mpMenu").setAttribute("aria-label", tx("menu"));
     var a = document.querySelector(".acct-btn"), mini = a && a.querySelector(".acct-mini"), p = $("mpProfile");
     p.innerHTML = mini ? mini.outerHTML : "👤"; p.setAttribute("aria-label", a ? (a.getAttribute("aria-label") || tx("account")) : tx("account"));
+    if (heroEl) heroEl.innerHTML = mini ? mini.outerHTML : "🧭";
   }
   function paintBottom() {
     if (!nodes.length) return;
-    var st = status(nodes), locked = land > curLand(st, nodes);
-    pill.innerHTML = '<span class="mp-pz">' + (locked ? "🔒 " : "") + tx("land") + ' ' + (land + 1) + '/' + LANDS + '</span><b>' + lname(land) + '</b><i>' + landDone(land) + '/' + COUNTS[land] + '</i>';
-    var rtl = isRtl();
-    prevB.textContent = rtl ? "▶" : "◀"; nextB.textContent = rtl ? "◀" : "▶";
-    prevB.setAttribute("aria-label", tx("prev")); nextB.setAttribute("aria-label", tx("next"));
-    prevB.disabled = land <= 0; nextB.disabled = land >= LANDS - 1;
-    playB.hidden = st.cur < 0; if (st.cur >= 0) playB.innerHTML = "▶ " + tx("play", { n: nodes[st.cur].k + 1 }) + " <b>" + (nodes[st.cur].land + 1) + "·" + (nodes[st.cur].k + 1) + "</b>";
+    var st = status(nodes), w = eng ? eng.worldId(Math.floor(eng.view())) : (st.cur >= 0 ? worldOf(st.cur) : NW - 1);
+    var a = w * zone(), z = Math.min(TOTAL, (w + 1) * zone()), ds = doneSet(), d = 0;
+    for (var i = a; i < z; i++) if (ds[nodes[i].id]) d++;
+    pill.innerHTML = '<span class="mp-pz">' + tx("world") + ' ' + (w + 1) + '/' + NW + '</span><b>' + wname(w) + '</b><i>' + d + '/' + (z - a) + '</i>';
+    if (zonesEl) zonesEl.querySelectorAll(".m3z").forEach(function (b) { b.title = wname(+b.dataset.w); b.setAttribute("aria-label", wname(+b.dataset.w)); b.classList.toggle("on", +b.dataset.w === w); });
+    locB.setAttribute("aria-label", tx("here"));
+    playB.hidden = st.cur < 0; if (st.cur >= 0) playB.innerHTML = "▶ " + tx("play") + " <b>" + (st.cur + 1) + "</b>";
   }
   function toggleSheet(force) {
     var open = force !== undefined ? force : sheet.classList.contains("hidden");
     sheet.classList.toggle("hidden", !open);
     if (!open) return;
-    var st = status(nodes), cl = curLand(st, nodes), html = '<div class="mp-sh-head"><strong>' + tx("lands") + '</strong><button type="button" class="mp-x" aria-label="' + tx("close") + '">✕</button></div>';
-    for (var l = 0; l < LANDS; l++) {
-      var off = l > cl, d = landDone(l);
-      html += '<button type="button" class="mp-zrow' + (off ? " off" : "") + (l === land ? " on" : "") + '" data-l="' + l + '"><span class="mp-zn">' + (off ? "🔒" : l + 1) + '</span><span class="mp-zt">' + lname(l) + '</span><span class="mp-zp">' + (d === COUNTS[l] ? "✓" : d + "/" + COUNTS[l]) + '</span></button>';
+    var st = status(nodes), ds = doneSet(), html = '<div class="mp-sh-head"><strong>' + tx("lands") + ' · ' + (st.cur < 0 ? TOTAL : st.cur) + "/" + TOTAL + ' ' + tx("levels") + '</strong><button type="button" class="mp-x" aria-label="' + tx("close") + '">✕</button></div>';
+    for (var w = 0; w < NW; w++) {
+      var a = w * zone(), z = Math.min(TOTAL, (w + 1) * zone()); if (a >= TOTAL) break;
+      var d = 0; for (var i = a; i < z; i++) if (ds[nodes[i].id]) d++;
+      var off = st.cur >= 0 && a > st.cur;
+      html += '<button type="button" class="mp-zrow' + (off ? " off" : "") + '" data-i="' + a + '"><span class="mp-zn">' + (off ? "🔒" : w + 1) + '</span><span class="mp-zt">' + wname(w) + '</span><span class="mp-zp">' + (d === z - a ? "✓" : d + "/" + (z - a)) + '</span></button>';
     }
     html += '<button type="button" class="mp-hoprow" aria-pressed="' + hopOn() + '"><span>🎬 ' + tx("hop") + '</span><b>' + (hopOn() ? "ON" : "OFF") + '</b></button>';
     sheet.innerHTML = html;
     sheet.querySelector(".mp-hoprow").onclick = function () { try { localStorage.setItem("es_hop", hopOn() ? "0" : "1"); } catch (e) {} toggleSheet(true); };
     sheet.querySelector(".mp-x").onclick = function () { toggleSheet(false); };
-    sheet.querySelectorAll(".mp-zrow").forEach(function (b) { b.onclick = function () { toggleSheet(false); goLand(+b.dataset.l); }; });
-  }
-  function goLand(l) {
-    if (l < 0 || l >= LANDS || l === land) return;
-    var st = status(nodes), cl = curLand(st, nodes);
-    land = l; render(); scrollToGoal(false);
-    world.classList.remove("mp-swap"); void world.offsetWidth; world.classList.add("mp-swap");
-    if (l > cl) toast(tx("llocked", { n: l }));
-  }
-
-  function render() {
-    var st = status(nodes), cl = curLand(st, nodes), rtl = isRtl(), l = land;
-    world.innerHTML = ""; segs = [];
-    var seg = el("div", "mp-world" + (l > cl ? " zlock" : "")); seg.dataset.land = l;
-    var img = el("img", "mp-img"); img.alt = ""; img.draggable = false; img.decoding = "async";
-    img.style.transform = rtl ? "scaleX(-1)" : "";
-    seg.append(img, el("div", "mp-veil"));
-    landNodes(l).forEach(function (n) {
-      var done = st.isDone(n), now = n.i === st.cur, lock = !done && !now, p = nodePos(n);
-      var b = el("button", "mp-node " + (done ? "done" : now ? "now" : "locked"));
-      b.type = "button"; b.dataset.i = n.i;
-      b.style.left = (p.x / DIM[l][0] * 100) + "%"; b.style.top = (p.y / DIM[l][1] * 100) + "%";
-      b.setAttribute("aria-label", tx("level") + " " + (n.k + 1) + " - " + tx(done ? "state_done" : now ? "state_now" : "state_locked"));
-      b.innerHTML = (lock ? '<span class="mp-lock">🔒</span>' : "") + '<span class="mp-num">' + (n.k + 1) + '</span>';
-      seg.appendChild(b);
-    });
-    segs[l] = seg; world.appendChild(seg);
-    if (st.cur < 0) { banner.textContent = tx("all"); banner.classList.remove("hidden"); }
-    layout(); live(); paintHud(); paintBottom();
+    sheet.querySelectorAll(".mp-zrow").forEach(function (b) { b.onclick = function () { toggleSheet(false); goTo(+b.dataset.i); }; });
   }
 
   function tap(n, locked, done) {
@@ -267,15 +263,14 @@
 
   function bonus() {
     if (!Array.isArray(state.mapLands3)) state.mapLands3 = [];
-    var got = [];
+    var got = [], last = null;
     for (var l = 0; l < LANDS; l++) {
-      if (state.mapLands3.indexOf(l) >= 0 || landDone(l) < COUNTS[l]) continue;
-      state.mapLands3.push(l); state.points += BONUS; state.earned = (state.earned || 0) + BONUS; state.best = Math.max(state.best, state.points); got.push(l);
+      if (state.mapLands3.indexOf(l) >= 0 || landDone(l) < landSize(l)) continue;
+      state.mapLands3.push(l); state.points += BONUS; state.earned = (state.earned || 0) + BONUS; state.best = Math.max(state.best, state.points); got.push(l); last = l;
     }
     if (got.length) {
       try { save(); } catch (e) {}
-      var l0 = got[got.length - 1], msg = "🎉 " + tx("cleared", { z: lname(l0), n: BONUS * got.length });
-      if (l0 + 1 < LANDS) msg += " · " + tx("unlocked", { n: l0 + 2 });
+      var ln = landNodes(last), msg = "🎉 " + tx("cleared", { z: tx("levels") + " " + (ln[0].i + 1) + "–" + (ln[ln.length - 1].i + 1), n: BONUS * got.length });
       banner.textContent = msg;
       banner.classList.remove("hidden", "mp-fade"); void banner.offsetWidth; banner.classList.add("mp-fade");
       setTimeout(function () { banner.classList.add("hidden"); }, 4600);
@@ -284,32 +279,27 @@
   }
 
   /* ---------- the little traveller: after a correct answer the map shows the player hopping to the next stage, then the next puzzle opens ---------- */
-  function hopOn() { try { return localStorage.getItem("es_hop") !== "0"; } catch (e) { return true; } }
   var hopT = [], hopCb = null;
   function hopStop(runCb) {
     hopT.forEach(clearTimeout); hopT = [];
-    var h = world && world.querySelector(".mp-hero"); if (h) h.remove();
-    var cb = hopCb; hopCb = null; if (runCb && cb) cb();
+    if (heroEl) heroEl.classList.remove("arrived");
+    var cb = hopCb; hopCb = null;
+    if (eng && runCb) { var st = status(nodes); eng.heroTo(st.cur >= 0 ? st.cur : TOTAL - 1, true); }   // a skipped hop: the traveller is already at the new stage
+    if (runCb && cb) cb();
   }
   function hop(prev, next, cb) {
     hopStop(false); hopCb = cb;
-    var a = nodes[prev], b = nodes[next], seg = segs[land];
-    if (!a || !b || !seg || a.land !== land || b.land !== land) { hopStop(true); return; }
-    var pa = nodePos(a), pb = nodePos(b), d = DIM[land];
-    var me = $("mpProfile"), hero = el("div", "mp-hero");
-    hero.innerHTML = me && me.innerHTML && me.firstElementChild ? me.innerHTML : "🧭";
-    hero.style.left = (pa.x / d[0] * 100) + "%"; hero.style.top = (pa.y / d[1] * 100) + "%";
-    seg.appendChild(hero); void hero.offsetWidth;
+    if (!eng || !nodes[prev] || !nodes[next]) { hopStop(true); return; }
+    eng.heroTo(prev, true);
     var skip = function () { view.removeEventListener("pointerdown", skip, true); hopStop(true); };
     view.addEventListener("pointerdown", skip, true);
-    hopT.push(setTimeout(function () { hero.style.left = (pb.x / d[0] * 100) + "%"; hero.style.top = (pb.y / d[1] * 100) + "%"; hero.classList.add("go"); }, 350));
-    hopT.push(setTimeout(function () { var nn = world.querySelector('.mp-node[data-i="' + next + '"]'); if (nn) { nn.classList.remove("pop"); void nn.offsetWidth; nn.classList.add("pop"); } hero.classList.add("arrived"); }, 1350));
+    hopT.push(setTimeout(function () { eng.heroTo(next); eng.setTarget(next); }, 350));
+    hopT.push(setTimeout(function () { var nn = live[next]; if (nn) { nn.classList.remove("pop"); void nn.offsetWidth; nn.classList.add("pop"); } heroEl.classList.add("arrived"); }, 1350));
     hopT.push(setTimeout(function () { view.removeEventListener("pointerdown", skip, true); hopStop(true); }, 1750));
   }
 
   function open(opts) {
-    opts = opts || {}; ensureView(); if (hopCb && !opts.from) hopStop(false);
-    nodes = buildNodes();
+    opts = opts || {}; nodes = buildNodes(); ensureView(); if (hopCb && !opts.from) hopStop(false);
     banner.classList.add("hidden"); sheet.classList.add("hidden");
     setView("map");                                          // hides the built-in sections; Store/Community hide themselves on their own tabs
     ["communityView", "leaderboardView", "storeView"].forEach(function (id) { var e = $(id); if (e) e.classList.add("hidden"); });
@@ -317,24 +307,19 @@
     var prev = opts.from;
     bonus();
     if (landDone(0) + landDone(1) + landDone(2) >= SEASON1 && window.ESSeason && !window.ESSeason.has("s1")) setTimeout(function () { window.ESSeason.celebrate("s1"); }, prev !== undefined ? 700 : 300);   // Season 1 finale reward
-    var st = status(nodes), gl = curLand(st, nodes), goal = st.cur < 0 ? TOTAL - 1 : st.cur;
-    var fromLand = prev !== undefined && prev >= 0 && nodes[prev] ? nodes[prev].land : -1;
-    if (fromLand >= 0 && fromLand !== gl) {                  // a land was just completed: show its last stage, then climb into the next land
-      land = fromLand; render(); scrollToNode(prev, false);
-      var pn = world.querySelector('.mp-node[data-i="' + prev + '"]'); if (pn) pn.classList.add("pop");
-      setTimeout(function () { land = gl; render(); scrollToGoal(false); world.classList.remove("mp-swap"); void world.offsetWidth; world.classList.add("mp-swap"); }, 1500);
-    } else {
-      land = gl; render();
-      if (fromLand >= 0 && prev !== goal) {
-        scrollToNode(prev, false);
-        var pn2 = world.querySelector('.mp-node[data-i="' + prev + '"]'); if (pn2) pn2.classList.add("pop");
-        setTimeout(function () { scrollToNode(goal, true); }, 600);
-      } else scrollToGoal(false);
-    }
+    var st = status(nodes), goal = st.cur < 0 ? TOTAL - 1 : st.cur;
+    if (st.cur < 0) { banner.textContent = tx("all"); banner.classList.remove("hidden"); }
+    paintHud(); paintBottom();
+    if (eng) {
+      eng.setTotal(TOTAL); stSnap = null; for (var k in live) { live[k].remove(); delete live[k]; } syncEngine();
+      if (prev !== undefined && prev >= 0 && nodes[prev]) {
+        eng.setTarget(prev, true); eng.heroTo(prev, true);
+        setTimeout(function () { eng.setTarget(goal); }, 600);
+      } else { eng.setTarget(goal, true); eng.heroTo(goal, true); }
+    } else { renderGrid(); setTimeout(function () { gridScroll(goal); }, 50); }
   }
 
   /* ---------- hooks (wrap the game's own functions; nothing in app.js changes) ---------- */
-  // Level play: the Play card is headed "Land n - name / Category / Level k"
   /* ---------- change puzzle: 3 swaps per day ---------- */
   var SWAPS = 3;
   function swapUsed() { return state.swapDay === todayKey ? (state.swapUsed | 0) : 0; }
@@ -381,7 +366,7 @@
     if (nodePuz && cur === nodePuz) {
       var ni = -1, ns = nodes.length ? nodes : (nodes = buildNodes());
       for (var i = 0; i < ns.length; i++) if (ns[i].id === target) ni = i;
-      if (ni >= 0) { eb.textContent = tx("land") + " " + (ns[ni].land + 1) + " · " + lname(ns[ni].land); num.textContent = tx("level") + " " + (ns[ni].k + 1) + "/" + COUNTS[ns[ni].land]; }
+      if (ni >= 0) { eb.textContent = tx("world") + " " + (worldOf(ni) + 1) + " · " + wname(worldOf(ni)); num.textContent = tx("level") + " " + (ni + 1) + "/" + ns.length; }
     } else if (typeof t === "function") eb.textContent = t("dailyLabel");
     paintSwap();
   }
@@ -410,9 +395,9 @@
         var prev = -1; for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) prev = i;
         target = null;
         setTimeout(function () {
-          // solving a stage unlocks the next one and moves straight to it; a finished land goes back to the map (bonus + next land unlocked)
+          // solving a stage unlocks the next one and moves straight to it (after the map hop); the last stage of a block of 100 returns to the map (bonus banner)
           var st = status(nodes);
-          if (st.cur >= 0 && nodes[st.cur].land === nodes[prev].land) {
+          if (st.cur >= 0 && nodes[prev] && nodes[st.cur].land === nodes[prev].land) {
             var nx = st.cur;
             if (!hopOn()) { start(nodes[nx]); return; }
             var tries = 0, go = function () {                                      // wait until the "Well done" window is closed, then show the map and the hop, then open the next puzzle
@@ -422,12 +407,12 @@
             };
             go();
           }
-          else open({ from: prev });
+          else { open({ from: prev }); if (st.cur >= 0) hop(prev, st.cur, null); }
         }, 1100);
       }
     } catch (e) { /* never break the game */ }
     return r;
   };
 
-  window.ESMap = { open: open, inLevel: function () { return !!nodePuz && cur === nodePuz; }, owns: function (p) { return !!nodePuz && p === nodePuz; }, nodes: function () { return nodes.length ? nodes : (nodes = buildNodes()); }, land: function () { return land; }, goLand: goLand };
+  window.ESMap = { open: open, inLevel: function () { return !!nodePuz && cur === nodePuz; }, owns: function (p) { return !!nodePuz && p === nodePuz; }, nodes: function () { return nodes.length ? nodes : (nodes = buildNodes()); }, land: function () { return eng ? eng.worldId(Math.floor(eng.view())) : 0; }, goTo: goTo, engine: function () { return eng; } };
 })();

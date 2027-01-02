@@ -49,7 +49,6 @@
     ["create", "✏️", function () { return label("create", "Create"); }],
     ["leaderboard", "🏆", function () { return label("leaderboard", "Ranking"); }],
     ["store", "🛒", function () { return label("store", "Store"); }],
-    ["free", "🎮", function () { return tx("free"); }],
     ["how", "❓", function () { return label("how", "How to play"); }],
     ["admin", "🛡️", function () { return window.ESAdmin ? window.ESAdmin.label() : "Admin"; }]
   ];
